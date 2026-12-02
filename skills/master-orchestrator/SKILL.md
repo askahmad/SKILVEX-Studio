@@ -13,7 +13,7 @@ compatibility: >-
   Apps, Gemini CLI, Codex). Pure-Markdown workflow and references; no scripts,
   telemetry, or external integrations required.
 metadata:
-  author: omniforge-ai
+  author: skilvex-studio
   version: "0.1.0"
   category: orchestration
   phase: "1"

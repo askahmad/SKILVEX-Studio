@@ -12,7 +12,7 @@ compatibility: >-
   Apps, Gemini CLI, Codex). Pure-Markdown design & engineering playbook; browser
   rendering verification requires a local dev server or user review.
 metadata:
-  author: omniforge-ai
+  author: skilvex-studio
   version: "0.1.0"
   category: frontend-design
   phase: "1"

@@ -1,6 +1,6 @@
-# Releasing OmniForge AI
+# Releasing SKILVEX Studio
 
-OmniForge AI uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html) for the ecosystem repository and individual skill metadata versions.
+SKILVEX Studio uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html) for the ecosystem repository and individual skill metadata versions.
 
 ---
 
@@ -51,7 +51,7 @@ git checkout main
 git pull origin main
 npm run check
 npm run package
-git tag -a v0.1.0 -m "OmniForge AI v0.1.0"
+git tag -a v0.1.0 -m "SKILVEX Studio v0.1.0"
 git push origin v0.1.0
 ```
 

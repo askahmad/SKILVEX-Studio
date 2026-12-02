@@ -133,7 +133,7 @@ export function validateRepository(repoRoot = DEFAULT_REPO_ROOT) {
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const result = validateRepository(DEFAULT_REPO_ROOT);
 
-  console.log("OmniForge AI Repository Validation");
+  console.log("SKILVEX Studio Repository Validation");
   console.log("==================================");
   for (const skill of result.skills) {
     console.log(`- ${skill.dirName}: ${skill.lineCount} body lines, ${skill.fileCount} files`);

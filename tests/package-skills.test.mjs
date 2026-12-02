@@ -8,8 +8,8 @@ import { listZipEntries, packageSkills } from "../scripts/package-skills.mjs";
 import { DEFAULT_REPO_ROOT } from "../scripts/validate-repo.mjs";
 
 test("packageSkills creates flat-root, clean ZIP archives compatible with Claude.ai and Gemini Apps", () => {
-  const outDir = fs.mkdtempSync(path.join(os.tmpdir(), "omniforge-pkg-"));
-  const extractDir = fs.mkdtempSync(path.join(os.tmpdir(), "omniforge-unzip-"));
+  const outDir = fs.mkdtempSync(path.join(os.tmpdir(), "skilvex-pkg-"));
+  const extractDir = fs.mkdtempSync(path.join(os.tmpdir(), "skilvex-unzip-"));
 
   try {
     const manifest = packageSkills(DEFAULT_REPO_ROOT, outDir);

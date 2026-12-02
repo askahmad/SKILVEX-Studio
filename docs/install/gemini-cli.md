@@ -1,4 +1,4 @@
-# Installing OmniForge AI in Gemini CLI
+# Installing SKILVEX Studio in Gemini CLI
 
 Gemini CLI discovers skills adhering to the Agent Skills open standard from both workspace-scoped and user-scoped directories, loading YAML frontmatter at startup and activating full instructions on demand.
 
@@ -20,17 +20,17 @@ Gemini CLI searches skill directories in precedence order:
 **macOS / Linux (Bash):**
 ```bash
 mkdir -p .gemini/skills
-cp -R path/to/omniforge-ai/skills/master-orchestrator .gemini/skills/
-cp -R path/to/omniforge-ai/skills/premium-frontend-designer .gemini/skills/
-cp -R path/to/omniforge-ai/skills/fullstack-engineer .gemini/skills/
+cp -R path/to/SKILVEX-Studio/skills/master-orchestrator .gemini/skills/
+cp -R path/to/SKILVEX-Studio/skills/premium-frontend-designer .gemini/skills/
+cp -R path/to/SKILVEX-Studio/skills/fullstack-engineer .gemini/skills/
 ```
 
 **Windows (PowerShell):**
 ```powershell
 New-Item -ItemType Directory -Force -Path ".gemini\skills" | Out-Null
-Copy-Item -Recurse -Force "path\to\omniforge-ai\skills\master-orchestrator" ".gemini\skills\"
-Copy-Item -Recurse -Force "path\to\omniforge-ai\skills\premium-frontend-designer" ".gemini\skills\"
-Copy-Item -Recurse -Force "path\to\omniforge-ai\skills\fullstack-engineer" ".gemini\skills\"
+Copy-Item -Recurse -Force "path\to\SKILVEX-Studio\skills\master-orchestrator" ".gemini\skills\"
+Copy-Item -Recurse -Force "path\to\SKILVEX-Studio\skills\premium-frontend-designer" ".gemini\skills\"
+Copy-Item -Recurse -Force "path\to\SKILVEX-Studio\skills\fullstack-engineer" ".gemini\skills\"
 ```
 
 *(Using `.agents/skills/` instead of `.gemini/skills/` also enables sharing the exact same installed folder with OpenAI Codex in the same repository.)*
@@ -47,5 +47,5 @@ Copy the skill folders to:
 
 - **Filesystem Access:** Full local repository read/write subject to Gemini CLI approval prompts and workspace boundaries.
 - **Script Execution:** Supports running local commands (`node`, `npm`, `git`, test suites) via tool calls with user approval / sandbox policies.
-- **Network Access:** Follows host or sandbox network configuration; OmniForge skills make zero network calls themselves.
-- **Progressive Disclosure:** Gemini CLI injects only `name` and `description` at session startup and loads `SKILL.md` + `references/` on activation. Keep `SKILL.md` concise (<500 lines) — all OmniForge skills enforce this via CI.
+- **Network Access:** Follows host or sandbox network configuration; SKILVEX Studio skills make zero network calls themselves.
+- **Progressive Disclosure:** Gemini CLI injects only `name` and `description` at session startup and loads `SKILL.md` + `references/` on activation. Keep `SKILL.md` concise (<500 lines) — all SKILVEX Studio skills enforce this via CI.

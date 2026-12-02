@@ -1,4 +1,4 @@
-# OmniForge AI — Skill Evaluation Scenarios
+# SKILVEX Studio — Skill Evaluation Scenarios
 
 Every active skill in `skills/` maintains a structured evaluation suite in `evals/<skill-name>.evals.json`. Evaluations verify that a skill's documented workflows, decision rules, references, and guardrails handle realistic engineering and boundary challenges cleanly.
 

@@ -1,14 +1,14 @@
-# Installing OmniForge AI in Claude.ai (Custom Skills)
+# Installing SKILVEX Studio in Claude.ai (Custom Skills)
 
 Claude.ai imports custom skills via **Settings -> Capabilities -> Skills** (or **Customize -> Skills**) using `.zip` archives.
 
-> **Important:** Do **not** zip the entire `omniforge-ai` repository into a single archive. Claude.ai expects one self-contained skill per `.zip` upload and enforces strict archive layout and file-count limits.
+> **Important:** Do **not** zip the entire `SKILVEX-Studio` repository into a single archive. Claude.ai expects one self-contained skill per `.zip` upload and enforces strict archive layout and file-count limits.
 
 ---
 
 ## Step 1: Build Clean Flat-Root Skill Archives
 
-From the `omniforge-ai` repository root (requires Node.js >= 20):
+From the `SKILVEX-Studio` repository root (requires Node.js >= 20):
 
 ```bash
 npm run package
@@ -39,7 +39,7 @@ Each archive places `SKILL.md` directly at the ZIP root alongside `references/` 
 
 - **ZIP Structure & File Limits:**
   - `SKILL.md` must sit at archive root (or single clean top-level folder); nested outer parent folders break recognition.
-  - Bundles exceeding ~200 files fail upload; every OmniForge Phase 1 skill contains <= 5 files.
+  - Bundles exceeding ~200 files fail upload; every SKILVEX Studio Phase 1 skill contains <= 5 files.
 - **Filesystem Access:** Claude.ai runs inside an isolated cloud container and **cannot read or edit your local project repository** directly. Provide relevant source files, schemas, or specs via chat attachments or Claude Projects.
 - **Scripts & Code Execution:** If **Code Execution** is enabled, Claude.ai provides Python and Bash in an isolated container (1 CPU, ~5 GiB RAM/disk) with pre-installed libraries only.
-- **Network Access:** Outbound network access inside the container is **disabled by default**—runtime `pip install` or `npm install` will fail unless explicitly permitted by an Enterprise/Team network policy. OmniForge Phase 1 skills require zero runtime installs or external network calls.
+- **Network Access:** Outbound network access inside the container is **disabled by default**—runtime `pip install` or `npm install` will fail unless explicitly permitted by an Enterprise/Team network policy. SKILVEX Studio Phase 1 skills require zero runtime installs or external network calls.

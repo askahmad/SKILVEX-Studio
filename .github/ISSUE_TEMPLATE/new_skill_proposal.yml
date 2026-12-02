@@ -1,5 +1,5 @@
 name: New Skill Proposal
-description: Propose a new specialist skill or Phase 2 skill implementation for OmniForge AI.
+description: Propose a new specialist skill or Phase 2 skill implementation for SKILVEX Studio.
 title: "[Skill Proposal]: "
 labels: ["enhancement", "skill-proposal"]
 body:
@@ -17,7 +17,7 @@ body:
     id: scope
     attributes:
       label: Role, Scope & Non-Overlap
-      description: What specialist domain does this skill cover, and how does it stay distinct from existing OmniForge skills?
+      description: What specialist domain does this skill cover, and how does it stay distinct from existing SKILVEX Studio skills?
     validations:
       required: true
   - type: textarea

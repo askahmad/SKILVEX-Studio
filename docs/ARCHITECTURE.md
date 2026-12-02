@@ -1,11 +1,11 @@
-# OmniForge AI — System Architecture
+# SKILVEX Studio — System Architecture
 
 > **Status:** Foundation Architecture (v0.1.0)
 > **Standard:** [Agent Skills Open Standard](https://agentskills.io) (`SKILL.md`)
 
 ## 1. Executive Summary
 
-**OmniForge AI** is a modular, cross-platform, open-source ecosystem of specialized Agent Skills built on the Agent Skills open standard (`SKILL.md`). Instead of bundling monolithic system prompts or vendor-locked plugins, OmniForge AI packages verifiable engineering, creative, and orchestration workflows into self-contained, auditable skill directories that run portably across:
+**SKILVEX Studio** is a modular, cross-platform, open-source ecosystem of specialized Agent Skills built on the Agent Skills open standard (`SKILL.md`). Instead of bundling monolithic system prompts or vendor-locked plugins, SKILVEX Studio packages verifiable engineering, creative, and orchestration workflows into self-contained, auditable skill directories that run portably across:
 
 - **Claude Code** (`.claude/skills/`, `~/.claude/skills/`)
 - **Claude.ai** (ZIP skill uploads under Settings / Capabilities / Skills)
@@ -44,7 +44,7 @@ Every skill is designed around **truthful capability boundaries**: workflows nev
 ## 3. Repository Topology
 
 ```text
-omniforge-ai/
+SKILVEX-Studio/
 ├── .github/                  # Issue forms, PR checklist, CI validation workflow
 ├── docs/
 │   ├── ARCHITECTURE.md       # System design, standards, security, orchestration model
@@ -80,7 +80,7 @@ skills/<skill-name>/
 
 ### Frontmatter Contract
 
-| Field | Required | Rule in OmniForge AI |
+| Field | Required | Rule in SKILVEX Studio |
 | :--- | :--- | :--- |
 | `name` | Yes | Lowercase alphanumeric + single hyphens (`^[a-z0-9]+(-[a-z0-9]+)*$`), max 64 chars, must equal directory name. |
 | `description` | Yes | Non-empty, max 1024 chars; states both capability scope and explicit activation triggers. |
@@ -93,7 +93,7 @@ skills/<skill-name>/
 
 ## 5. Modular 7-Skill Ecosystem Architecture
 
-OmniForge AI decomposes complex digital product and AI workflows into **one central orchestrator** and **six domain specialists**, phased cleanly so each skill is validated before expansion:
+SKILVEX Studio decomposes complex digital product and AI workflows into **one central orchestrator** and **six domain specialists**, phased cleanly so each skill is validated before expansion:
 
 ```mermaid
 flowchart TD
@@ -139,7 +139,7 @@ When `master-orchestrator` coordinates multiple specialists, it enforces explici
 
 Skills must remain functional even when the host environment restricts local files, shell execution, or outbound network access:
 
-| Capability Dimension | Local Coding Agents (Claude Code, Gemini CLI, Codex) | Hosted Web Skill Environments (Claude.ai, Gemini Apps) | OmniForge Design Rule |
+| Capability Dimension | Local Coding Agents (Claude Code, Gemini CLI, Codex) | Hosted Web Skill Environments (Claude.ai, Gemini Apps) | SKILVEX Studio Design Rule |
 | :--- | :--- | :--- | :--- |
 | **Filesystem** | Workspace read/write access (subject to user approval/sandbox). | Isolated container or chat attachment context only; no user repo persistence. | Never hardcode `~/.` paths inside skill workflows; describe inputs/outputs declaratively. |
 | **Scripts** | Local runtimes if installed (`node`, `python`, `bash`, etc.). | Container Python/Bash (Claude.ai Code Execution) or none in standard chat. | Core workflow works purely via `SKILL.md` + `references/`; helper scripts are optional and self-contained. |

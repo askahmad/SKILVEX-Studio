@@ -1,12 +1,12 @@
-# OmniForge AI
+# SKILVEX Studio
 
 **An open-source, cross-platform Agent Skills ecosystem built on the [Agent Skills open standard](https://agentskills.io) (`SKILL.md`).**
 
-OmniForge AI transforms fragile, ad-hoc prompts into modular, versioned, security-scanned, and scenario-tested specialist skills that work across **Claude Code**, **Claude.ai**, **Gemini Apps**, **Gemini CLI**, **OpenAI Codex**, and other `SKILL.md`-compatible agents.
+SKILVEX Studio transforms fragile, ad-hoc prompts into modular, versioned, security-scanned, and scenario-tested specialist skills that work across **Claude Code**, **Claude.ai**, **Gemini Apps**, **Gemini CLI**, **OpenAI Codex**, and other `SKILL.md`-compatible agents.
 
 ---
 
-## Why OmniForge AI?
+## Why SKILVEX Studio?
 
 Teams and solo builders routinely struggle with:
 - **Context Bloat:** Stuffing giant system rules into `CLAUDE.md`, `GEMINI.md`, or `AGENTS.md` wastes context tokens on every unrelated prompt.
@@ -14,13 +14,13 @@ Teams and solo builders routinely struggle with:
 - **Superficial Advice:** Generic "act as an expert" prompts skip concrete workflows, accessibility budgets, error envelopes, migration safety, and verification gates.
 - **Hallucinated Capabilities:** Unsafe prompts pretend external tools, shell environments, or integrations exist when they do not.
 
-OmniForge AI solves this with **progressive disclosure** (`SKILL.md` + on-demand `references/` and `assets/`), **zero-dependency automated validation**, **strict security hygiene**, and **honest runtime boundaries**.
+SKILVEX Studio solves this with **progressive disclosure** (`SKILL.md` + on-demand `references/` and `assets/`), **zero-dependency automated validation**, **strict security hygiene**, and **honest runtime boundaries**.
 
 ---
 
 ## Specialist Skills Catalog
 
-OmniForge AI follows a phased release model so every skill is thoroughly tested and validated before expansion. See [`skills/README.md`](skills/README.md) and [`docs/IMPLEMENTATION_PLAN.md`](docs/IMPLEMENTATION_PLAN.md).
+SKILVEX Studio follows a phased release model so every skill is thoroughly tested and validated before expansion. See [`skills/README.md`](skills/README.md) and [`docs/IMPLEMENTATION_PLAN.md`](docs/IMPLEMENTATION_PLAN.md).
 
 ### Phase 1 — Available Now (`v0.1.0`)
 
@@ -43,7 +43,7 @@ OmniForge AI follows a phased release model so every skill is thoroughly tested 
 
 ## Supported Platforms
 
-Every OmniForge skill uses portable Markdown instructions and zero external runtime dependencies.
+Every SKILVEX Studio skill uses portable Markdown instructions and zero external runtime dependencies.
 
 | Platform | Install Target | Invocation | Key Environment Difference | Guide |
 | :--- | :--- | :--- | :--- | :--- |
@@ -65,19 +65,19 @@ Clone the repository and copy the Phase 1 skill directories into your workspace 
 
 **macOS / Linux (example using `.agents/skills/` shared by Gemini CLI & Codex):**
 ```bash
-git clone https://github.com/omniforge-ai/omniforge-ai.git
+git clone https://github.com/askahmad/SKILVEX-Studio.git
 mkdir -p .agents/skills
-cp -R omniforge-ai/skills/master-orchestrator .agents/skills/
-cp -R omniforge-ai/skills/premium-frontend-designer .agents/skills/
-cp -R omniforge-ai/skills/fullstack-engineer .agents/skills/
+cp -R SKILVEX-Studio/skills/master-orchestrator .agents/skills/
+cp -R SKILVEX-Studio/skills/premium-frontend-designer .agents/skills/
+cp -R SKILVEX-Studio/skills/fullstack-engineer .agents/skills/
 ```
 
 **Windows (PowerShell):**
 ```powershell
 New-Item -ItemType Directory -Force -Path ".agents\skills" | Out-Null
-Copy-Item -Recurse -Force ".\omniforge-ai\skills\master-orchestrator" ".agents\skills\"
-Copy-Item -Recurse -Force ".\omniforge-ai\skills\premium-frontend-designer" ".agents\skills\"
-Copy-Item -Recurse -Force ".\omniforge-ai\skills\fullstack-engineer" ".agents\skills\"
+Copy-Item -Recurse -Force ".\SKILVEX-Studio\skills\master-orchestrator" ".agents\skills\"
+Copy-Item -Recurse -Force ".\SKILVEX-Studio\skills\premium-frontend-designer" ".agents\skills\"
+Copy-Item -Recurse -Force ".\SKILVEX-Studio\skills\fullstack-engineer" ".agents\skills\"
 ```
 
 For Claude Code use `.claude/skills/` instead of `.agents/skills/`. For Gemini CLI user-wide install, copy into `~/.gemini/skills/`.
@@ -96,7 +96,7 @@ Upload individual archives from `dist/<skill-name>.zip` in Claude.ai (**Settings
 
 ## Validation, Security & Testing
 
-OmniForge AI ships with a zero-dependency Node.js validation, security-scanning, packaging, and evaluation suite:
+SKILVEX Studio ships with a zero-dependency Node.js validation, security-scanning, packaging, and evaluation suite:
 
 ```bash
 # Validate SKILL.md metadata, naming, relative links, duplication, conflicts & security rules
@@ -127,7 +127,7 @@ We welcome contributors worldwide.
 ## Known Limitations
 
 - **Cross-Platform Feature Parity:** Hosted web environments (Claude.ai, Gemini Apps) do not have direct access to your local machine's repository or dev servers, and Claude.ai containers disable outbound network access by default.
-- **No Built-In External Tool Integrations:** OmniForge skills guide engineering and design workflows using available agent tools; they do not bundle API keys, Figma connectors, database credentials, or video-editing software plugins.
+- **No Built-In External Tool Integrations:** SKILVEX Studio skills guide engineering and design workflows using available agent tools; they do not bundle API keys, Figma connectors, database credentials, or video-editing software plugins.
 - **Phase 2 Specialists Not Yet Shipped:** Only the 3 Phase 1 skills (`master-orchestrator`, `premium-frontend-designer`, `fullstack-engineer`) are currently implemented; the remaining 4 specialists are on the Phase 2 roadmap. `master-orchestrator` verifies installed skills before delegating and falls back transparently when a specialist is absent.
 - **Model Judgment Still Requires Verification:** Skills enforce rigorous review checklists and test practices, yet users remain responsible for final security review, browser verification, and production deployment checks.
 

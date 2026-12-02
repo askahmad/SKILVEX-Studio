@@ -2,7 +2,7 @@
 
 ## Threat Model for Agent Skills
 
-Agent Skills (`SKILL.md`, `references/`, `assets/`, `scripts/`) directly shape how an AI agent reasons, reads workspace files, and executes commands. Because skills act as high-trust procedural context, OmniForge AI enforces strict supply-chain and instruction-hygiene guarantees:
+Agent Skills (`SKILL.md`, `references/`, `assets/`, `scripts/`) directly shape how an AI agent reasons, reads workspace files, and executes commands. Because skills act as high-trust procedural context, SKILVEX Studio enforces strict supply-chain and instruction-hygiene guarantees:
 
 1. **Zero Telemetry or Undisclosed Network Calls:** No skill or repository helper may phone home, send usage analytics, or fetch remote code at runtime.
 2. **No Obfuscation or Dynamic Execution:** Helper scripts must be plain, human-readable source files. Obfuscated payloads, encoded command strings, `curl | bash` / `wget | sh` patterns, `Invoke-Expression`, and dynamic `eval` constructs are strictly prohibited.

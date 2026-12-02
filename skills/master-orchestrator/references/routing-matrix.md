@@ -1,6 +1,6 @@
 # Master Orchestrator — Routing Matrix
 
-Use this matrix during **Phase 2 (Task Classification & Skill Discovery)** to map requests to OmniForge AI skills accurately and honestly.
+Use this matrix during **Phase 2 (Task Classification & Skill Discovery)** to map requests to SKILVEX Studio skills accurately and honestly.
 
 ---
 

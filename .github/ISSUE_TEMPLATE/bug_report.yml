@@ -5,7 +5,7 @@ labels: ["bug", "triage"]
 body:
   - type: markdown
     attributes:
-      value: Thank you for helping keep OmniForge AI accurate and reliable.
+      value: Thank you for helping keep SKILVEX Studio accurate and reliable.
   - type: dropdown
     id: component
     attributes:

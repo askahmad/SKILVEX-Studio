@@ -1,4 +1,4 @@
-# Contributing to OmniForge AI
+# Contributing to SKILVEX Studio
 
 Thank you for helping build an open, vendor-neutral, production-grade Agent Skills ecosystem. Every contribution — from new specialist skills and realistic evaluation scenarios to platform compatibility fixes — follows a clear, verifiable workflow.
 

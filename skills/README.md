@@ -1,4 +1,4 @@
-# OmniForge AI Skills Registry
+# SKILVEX Studio Skills Registry
 
 This directory houses self-contained Agent Skill packages compliant with the [Agent Skills open standard](https://agentskills.io).
 
@@ -12,7 +12,7 @@ This directory houses self-contained Agent Skill packages compliant with the [Ag
 
 ## Phase 2 — Planned Specialists
 
-These skills are part of the OmniForge AI architecture ([`docs/ARCHITECTURE.md`](../docs/ARCHITECTURE.md)) and are scheduled for Phase 2 implementation after Phase 1 validation completes:
+These skills are part of the SKILVEX Studio architecture ([`docs/ARCHITECTURE.md`](../docs/ARCHITECTURE.md)) and are scheduled for Phase 2 implementation after Phase 1 validation completes:
 
 - `professional-video-director` — Video production workflows, shot design, pacing, audio clarity, and NLE-agnostic edit specifications.
 - `motion-graphics-expert` — Keyframe physics, kinetic typography, CSS/SVG/Canvas/Remotion/After Effects motion blueprints, and 60fps performance budgets.

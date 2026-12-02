@@ -12,7 +12,7 @@ compatibility: >-
   Apps, Gemini CLI, Codex). Pure-Markdown engineering playbook; executing tests
   or migrations requires an appropriate local runtime or user execution.
 metadata:
-  author: omniforge-ai
+  author: skilvex-studio
   version: "0.1.0"
   category: software-engineering
   phase: "1"

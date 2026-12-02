@@ -1,6 +1,6 @@
 # Skill Authoring Guide
 
-This guide explains how to author a production-grade, cross-platform Agent Skill for **OmniForge AI** following the [Agent Skills open standard](https://agentskills.io).
+This guide explains how to author a production-grade, cross-platform Agent Skill for **SKILVEX Studio** following the [Agent Skills open standard](https://agentskills.io).
 
 ---
 
@@ -39,7 +39,7 @@ compatibility: >-
   Apps, Gemini CLI, Codex). Pure-Markdown instructions and references; no
   network access or runtime scripts required.
 metadata:
-  author: omniforge-ai
+  author: skilvex-studio
   version: "0.1.0"
   category: engineering
   phase: "2"
@@ -55,7 +55,7 @@ metadata:
 
 ## 3. Mandatory 10-Pillar Content Architecture
 
-OmniForge skills are engineering playbooks, not shallow prompt snippets. Every `SKILL.md` (supported by `references/`) must cover:
+SKILVEX Studio skills are engineering playbooks, not shallow prompt snippets. Every `SKILL.md` (supported by `references/`) must cover:
 
 1. **Role & Scope:** Precise technical mandate and boundaries without claiming personal human experience.
 2. **Task-Specific Workflows:** Numbered phases with clear inputs, outputs, and decision gates.

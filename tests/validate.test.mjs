@@ -8,7 +8,7 @@ import { validateSkillDirectory } from "../scripts/lib/skill-validator.mjs";
 import { DEFAULT_REPO_ROOT, validateRepository } from "../scripts/validate-repo.mjs";
 
 function makeTempSkill(skillName, files) {
-  const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), "omniforge-test-"));
+  const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), "skilvex-test-"));
   const skillDir = path.join(tmpRoot, "skills", skillName);
   fs.mkdirSync(skillDir, { recursive: true });
   for (const [relPath, content] of Object.entries(files)) {
@@ -65,7 +65,7 @@ description: >-
   line two.
 license: Apache-2.0
 metadata:
-  author: omniforge-ai
+  author: skilvex-studio
   version: "0.1.0"
 ---
 
@@ -75,7 +75,7 @@ Hello`;
   assert.equal(parsed.parseErrors.length, 0);
   assert.equal(parsed.frontmatter.name, "sample-skill");
   assert.equal(parsed.frontmatter.description, "Line one line two.");
-  assert.deepEqual(parsed.frontmatter.metadata, { author: "omniforge-ai", version: "0.1.0" });
+  assert.deepEqual(parsed.frontmatter.metadata, { author: "skilvex-studio", version: "0.1.0" });
 
   const broken = parseSkillDocument("---\nname: oops\n# missing closer");
   assert.ok(broken.parseErrors.length > 0);

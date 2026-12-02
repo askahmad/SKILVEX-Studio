@@ -1,4 +1,4 @@
-# OmniForge AI — Implementation Plan
+# SKILVEX Studio — Implementation Plan
 
 ## Objective
 
