@@ -20,17 +20,14 @@ Gemini CLI searches skill directories in precedence order:
 **macOS / Linux (Bash):**
 ```bash
 mkdir -p .gemini/skills
-cp -R path/to/SKILVEX-Studio/skills/master-orchestrator .gemini/skills/
-cp -R path/to/SKILVEX-Studio/skills/premium-frontend-designer .gemini/skills/
-cp -R path/to/SKILVEX-Studio/skills/fullstack-engineer .gemini/skills/
+cp -R path/to/SKILVEX-Studio/skills/* .gemini/skills/
+rm -f .gemini/skills/README.md
 ```
 
 **Windows (PowerShell):**
 ```powershell
 New-Item -ItemType Directory -Force -Path ".gemini\skills" | Out-Null
-Copy-Item -Recurse -Force "path\to\SKILVEX-Studio\skills\master-orchestrator" ".gemini\skills\"
-Copy-Item -Recurse -Force "path\to\SKILVEX-Studio\skills\premium-frontend-designer" ".gemini\skills\"
-Copy-Item -Recurse -Force "path\to\SKILVEX-Studio\skills\fullstack-engineer" ".gemini\skills\"
+Get-ChildItem "path\to\SKILVEX-Studio\skills" -Directory | ForEach-Object { Copy-Item -Recurse -Force $_.FullName ".gemini\skills\" }
 ```
 
 *(Using `.agents/skills/` instead of `.gemini/skills/` also enables sharing the exact same installed folder with OpenAI Codex in the same repository.)*

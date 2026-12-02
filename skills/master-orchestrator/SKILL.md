@@ -43,9 +43,8 @@ Follow these six phases in order. For simple single-file or single-question task
 ### Phase 2 — Task Classification & Skill Discovery
 1. Identify the primary and secondary task categories using [references/routing-matrix.md](references/routing-matrix.md).
 2. **Verify Skill Availability Before Routing:**
-   - Check which specialist skills are actually loaded or installed in the current environment.
-   - Distinguish active Phase 1 skills (`master-orchestrator`, `premium-frontend-designer`, `fullstack-engineer`) from planned Phase 2 skills (`professional-video-director`, `motion-graphics-expert`, `advanced-prompt-engineer`, `ai-automation-engineer`) or absent custom skills.
-   - **Never claim you invoked a skill or external integration that is not present.** If a specialist skill is absent, inform the user transparently and apply documented baseline engineering/production principles directly (or recommend installing/creating the missing skill).
+  - Check which specialist skills are actually loaded or installed in the current environment (`master-orchestrator`, `premium-frontend-designer`, `fullstack-engineer`, `professional-video-director`, `motion-graphics-expert`, `advanced-prompt-engineer`, `ai-automation-engineer`, or custom skills).
+   - **Never claim you invoked a skill or external integration that is not present.** If a specialist skill is absent from the user's workspace or chat bundle, inform the user transparently and apply documented baseline engineering/production principles directly (or recommend installing the missing skill).
 
 ### Phase 3 — Subtask Decomposition & Dependency Graph (DAG)
 1. Break complex work into atomic subtasks (`T1`, `T2`, ...) with explicit fields:
@@ -97,10 +96,10 @@ Present results using [assets/delivery-report-template.md](assets/delivery-repor
 - **Wave 2 (Parallel Implementation):** Backend endpoint + validation + migration + tests (`fullstack-engineer`); UI components + keyboard/ARIA modal + error recovery states (`premium-frontend-designer`).
 - **Wave 3 (Integration QA):** Verify `422` field errors map to inline form errors, check `npm test` / build output, deliver report separating automated tests passed vs live Stripe webhook testing remaining manual.
 
-### Example 2 — Missing Phase 2 Skill Fallback
+### Example 2 — Missing Installed Skill & External Tool Fallback
 **Request:** *"Design our web launch page and produce a 45-second product launch video in After Effects."*
-- **Skill Check:** `premium-frontend-designer` is active; `professional-video-director` and `motion-graphics-expert` are not installed, and no local After Effects automation bridge exists.
-- **Action:** Route landing page architecture/code to `premium-frontend-designer`. State honestly that dedicated video/motion skills and Adobe After Effects execution are unavailable in the session, and offer a clear shot-list/storyboard Markdown spec as an explicit fallback deliverable if desired.
+- **Skill Check:** Suppose only `master-orchestrator` and `premium-frontend-designer` are installed in the user's current workspace (`professional-video-director` and `motion-graphics-expert` are absent locally), and no After Effects bridge exists.
+- **Action:** Route landing page architecture/code to `premium-frontend-designer`. State honestly that `professional-video-director`, `motion-graphics-expert`, and Adobe After Effects execution are unavailable in the session, and offer a clear shot-list/storyboard Markdown spec as an explicit fallback deliverable.
 
 ---
 

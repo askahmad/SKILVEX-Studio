@@ -20,24 +20,19 @@ SKILVEX Studio solves this with **progressive disclosure** (`SKILL.md` + on-dema
 
 ## Specialist Skills Catalog
 
-SKILVEX Studio follows a phased release model so every skill is thoroughly tested and validated before expansion. See [`skills/README.md`](skills/README.md) and [`docs/IMPLEMENTATION_PLAN.md`](docs/IMPLEMENTATION_PLAN.md).
+All **7 core specialist skills** across Phase 1 and Phase 2 are implemented, validated, and packaged in `v0.2.0`. See [`skills/README.md`](skills/README.md) and [`docs/IMPLEMENTATION_PLAN.md`](docs/IMPLEMENTATION_PLAN.md).
 
-### Phase 1 — Available Now (`v0.1.0`)
+### Available Specialists (`v0.2.0`)
 
 | Skill | Role | Core Capabilities | Status |
 | :--- | :--- | :--- | :--- |
 | [`master-orchestrator`](skills/master-orchestrator/SKILL.md) | Central Coordinator | Requirement intake, installed-skill detection, DAG subtask planning, contract synchronization, cross-skill QA, final delivery reporting. | Active |
 | [`premium-frontend-designer`](skills/premium-frontend-designer/SKILL.md) | UI/UX & Frontend Systems | Design tokens, visual hierarchy, WCAG 2.2 accessibility, full state matrices, responsive systems, Core Web Vitals hygiene, anti-cliché review. | Active |
 | [`fullstack-engineer`](skills/fullstack-engineer/SKILL.md) | Full-Stack Systems | Modular boundaries, RFC 9457 API contracts, schema & expand/contract migrations, OWASP Top 10 defenses, test pyramids, incident recovery. | Active |
-
-### Phase 2 — Planned Roadmap
-
-| Planned Skill | Domain | Planned Focus |
-| :--- | :--- | :--- |
-| `professional-video-director` | Video Production | Scripting, shot lists, storyboards, retention pacing, audio engineering specs, edit decision lists. |
-| `motion-graphics-expert` | Motion Design | Keyframe easing physics, kinetic typography, CSS/SVG/WebGL/Remotion specs, 60fps budgets. |
-| `advanced-prompt-engineer` | Prompt Systems | Structured prompt architecture, tool schemas, evaluation matrices, context compression, injection defense. |
-| `ai-automation-engineer` | AI Workflows | Idempotent LLM pipelines, retries/circuit breakers, human-in-the-loop gates, cost/latency governance. |
+| [`professional-video-director`](skills/professional-video-director/SKILL.md) | Video Production | Scripting, shot lists, storyboards, retention pacing, `-14 LUFS` audio targets, `9:16` / `16:9` safe zones, edit decision sheets. | Active |
+| [`motion-graphics-expert`](skills/motion-graphics-expert/SKILL.md) | Motion Design | Keyframe easing physics, kinetic typography, 60fps CSS/SVG/WebGL specs, deterministic Remotion code, Lottie/ProRes blueprints. | Active |
+| [`advanced-prompt-engineer`](skills/advanced-prompt-engineer/SKILL.md) | Prompt Systems | Layered prompt architecture, strict JSON schemas, tool disambiguation, evaluation matrices, context caching, injection defense. | Active |
+| [`ai-automation-engineer`](skills/ai-automation-engineer/SKILL.md) | AI Workflows | Deterministic state machines, idempotency, retries/circuit breakers, human-in-the-loop gates, cost/latency governance, PII-safe tracing. | Active |
 
 ---
 
@@ -61,23 +56,20 @@ Read [`docs/PLATFORMS.md`](docs/PLATFORMS.md) for the complete compatibility and
 
 ### 1. Local CLI Agents (Claude Code, Gemini CLI, Codex)
 
-Clone the repository and copy the Phase 1 skill directories into your workspace or user skills path:
+Clone the repository and copy all skill directories (or any subset you need) into your workspace or user skills path:
 
 **macOS / Linux (example using `.agents/skills/` shared by Gemini CLI & Codex):**
 ```bash
 git clone https://github.com/askahmad/SKILVEX-Studio.git
 mkdir -p .agents/skills
-cp -R SKILVEX-Studio/skills/master-orchestrator .agents/skills/
-cp -R SKILVEX-Studio/skills/premium-frontend-designer .agents/skills/
-cp -R SKILVEX-Studio/skills/fullstack-engineer .agents/skills/
+cp -R SKILVEX-Studio/skills/* .agents/skills/
+rm -f .agents/skills/README.md
 ```
 
 **Windows (PowerShell):**
 ```powershell
 New-Item -ItemType Directory -Force -Path ".agents\skills" | Out-Null
-Copy-Item -Recurse -Force ".\SKILVEX-Studio\skills\master-orchestrator" ".agents\skills\"
-Copy-Item -Recurse -Force ".\SKILVEX-Studio\skills\premium-frontend-designer" ".agents\skills\"
-Copy-Item -Recurse -Force ".\SKILVEX-Studio\skills\fullstack-engineer" ".agents\skills\"
+Get-ChildItem ".\SKILVEX-Studio\skills" -Directory | ForEach-Object { Copy-Item -Recurse -Force $_.FullName ".agents\skills\" }
 ```
 
 For Claude Code use `.claude/skills/` instead of `.agents/skills/`. For Gemini CLI user-wide install, copy into `~/.gemini/skills/`.
@@ -127,8 +119,8 @@ We welcome contributors worldwide.
 ## Known Limitations
 
 - **Cross-Platform Feature Parity:** Hosted web environments (Claude.ai, Gemini Apps) do not have direct access to your local machine's repository or dev servers, and Claude.ai containers disable outbound network access by default.
-- **No Built-In External Tool Integrations:** SKILVEX Studio skills guide engineering and design workflows using available agent tools; they do not bundle API keys, Figma connectors, database credentials, or video-editing software plugins.
-- **Phase 2 Specialists Not Yet Shipped:** Only the 3 Phase 1 skills (`master-orchestrator`, `premium-frontend-designer`, `fullstack-engineer`) are currently implemented; the remaining 4 specialists are on the Phase 2 roadmap. `master-orchestrator` verifies installed skills before delegating and falls back transparently when a specialist is absent.
+- **No Built-In External Tool Integrations:** SKILVEX Studio skills guide engineering, AI, video, and design workflows using available agent tools; they do not bundle API keys, Figma connectors, After Effects/Premiere bridges, database credentials, or live LLM provider runtimes.
+- **Subset Installations:** When installing only selected skills rather than all 7, `master-orchestrator` checks installed skill folders dynamically and discloses any absent specialist rather than fabricating delegation.
 - **Model Judgment Still Requires Verification:** Skills enforce rigorous review checklists and test practices, yet users remain responsible for final security review, browser verification, and production deployment checks.
 
 ---

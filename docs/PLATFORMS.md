@@ -23,8 +23,8 @@ This document defines verified operational differences so contributors and users
 ## Key Portability Rules in SKILVEX Studio
 
 1. **Pure-Markdown Core Workflows:**
-   - Every Phase 1 SKILVEX Studio skill (`master-orchestrator`, `premium-frontend-designer`, `fullstack-engineer`) delivers complete engineering workflows, decision matrices, checklists, and deliverable templates using **portable Markdown only** (`SKILL.md`, `references/*.md`, `assets/*.md`).
-   - None of the Phase 1 skills require Python, Node.js, shell execution, or outbound internet access at agent runtime.
+   - Every SKILVEX Studio skill (`master-orchestrator`, `premium-frontend-designer`, `fullstack-engineer`, `professional-video-director`, `motion-graphics-expert`, `advanced-prompt-engineer`, `ai-automation-engineer`) delivers complete engineering and creative workflows, decision matrices, checklists, and deliverable templates using **portable Markdown only** (`SKILL.md`, `references/*.md`, `assets/*.md`).
+   - None of the 7 built-in skills require Python, Node.js, shell execution, or outbound internet access at agent runtime.
 
 2. **Avoid Harness-Locked Frontmatter in Universal Skills:**
    - Features like Claude Code's `context: fork` or tool-specific `allowed-tools` identifiers (`Read`, `Grep`, `run_command`) are not portable across all five platforms.

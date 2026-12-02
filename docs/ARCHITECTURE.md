@@ -1,6 +1,6 @@
 # SKILVEX Studio — System Architecture
 
-> **Status:** Foundation Architecture (v0.1.0)
+> **Status:** Complete 7-Skill Ecosystem Architecture (v0.2.0)
 > **Standard:** [Agent Skills Open Standard](https://agentskills.io) (`SKILL.md`)
 
 ## 1. Executive Summary
@@ -98,12 +98,12 @@ SKILVEX Studio decomposes complex digital product and AI workflows into **one ce
 ```mermaid
 flowchart TD
     User["User Request"] --> MO["master-orchestrator (Phase 1)"]
-    MO -->|"UI / UX / Design Systems"| PFD["premium-frontend-designer (Phase 1)"]
-    MO -->|"APIs / DB / Auth / Tests"| FSE["fullstack-engineer (Phase 1)"]
-    MO -->|"Video Production & Cuts"| PVD["professional-video-director (Phase 2)"]
-    MO -->|"Motion & Kinetic Systems"| MGE["motion-graphics-expert (Phase 2)"]
-    MO -->|"Prompt & Eval Systems"| APE["advanced-prompt-engineer (Phase 2)"]
-    MO -->|"Agentic & Workflow Pipelines"| AAE["ai-automation-engineer (Phase 2)"]
+    MO -->|"UI / UX / Design Systems"| PFD["premium-frontend-designer (Active)"]
+    MO -->|"APIs / DB / Auth / Tests"| FSE["fullstack-engineer (Active)"]
+    MO -->|"Video Production & Cuts"| PVD["professional-video-director (Active)"]
+    MO -->|"Motion & Kinetic Systems"| MGE["motion-graphics-expert (Active)"]
+    MO -->|"Prompt & Eval Systems"| APE["advanced-prompt-engineer (Active)"]
+    MO -->|"Agentic & Workflow Pipelines"| AAE["ai-automation-engineer (Active)"]
 
     PFD <-->|"Design Tokens & API Contracts"| FSE
     PVD <-->|"Timing & Brand Visual System"| MGE
@@ -118,10 +118,10 @@ flowchart TD
 | `master-orchestrator` | **Phase 1 (Active)** | Requirement intake, domain classification, installed-skill discovery, DAG subtask planning, contract synchronization, cross-skill QA, final delivery reporting. |
 | `premium-frontend-designer` | **Phase 1 (Active)** | Design system architecture, typography/spacing/color tokens, WCAG 2.2 accessibility, state completeness, responsive layouts, Core Web Vitals performance, anti-cliché UI craftsmanship. |
 | `fullstack-engineer` | **Phase 1 (Active)** | System boundaries, API contract design (RFC 9457 errors, validation), relational schema & safe expand/contract migrations, OWASP security, testing pyramid, observability, failure recovery. |
-| `professional-video-director` | **Phase 2 (Planned)** | Scripting, shot lists, storyboards, pacing, audio/dialogue clarity, retention hooks, edit assembly specs (without claiming live NLE execution unless local CLI tools exist). |
-| `motion-graphics-expert` | **Phase 2 (Planned)** | Keyframe easing physics, kinetic typography specs, SVG/CSS/WebGL/Remotion/After Effects motion blueprints, 60fps performance budgets. |
-| `advanced-prompt-engineer` | **Phase 2 (Planned)** | Structured system/developer prompt architecture, tool-use schemas, deterministic eval matrices, failure-mode red-teaming, context compression. |
-| `ai-automation-engineer` | **Phase 2 (Planned)** | Reliable multi-step LLM pipelines, idempotency, retries/circuit breakers, HITL checkpoints, cost/latency budgeting, structured logging. |
+| `professional-video-director` | **Phase 2 (Active)** | Scripting, shot lists, storyboards, retention pacing, `-14 LUFS` audio targets, aspect safe zones, edit cue sheets (without claiming live NLE execution unless local CLI tools exist). |
+| `motion-graphics-expert` | **Phase 2 (Active)** | Keyframe easing physics, kinetic typography specs, 60fps SVG/CSS/WebGL/Remotion/After Effects/Lottie motion blueprints, reduced-motion fallbacks. |
+| `advanced-prompt-engineer` | **Phase 2 (Active)** | Layered cache-friendly prompt architecture, strict JSON schemas, tool-use disambiguation, delimiter-based injection defense, rubric evaluation matrices. |
+| `ai-automation-engineer` | **Phase 2 (Active)** | Deterministic vs agentic topology selection, idempotent state machines, retries/circuit breakers, HITL checkpoints, cost/latency budgeting, PII-redacted tracing. |
 
 ### Cross-Skill Contract & Handoff Protocol
 

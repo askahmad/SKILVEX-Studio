@@ -1,0 +1,117 @@
+{
+  "skill": "motion-graphics-expert",
+  "version": "0.2.0",
+  "scenarios": [
+    {
+      "id": "MGE-01",
+      "title": "Kinetic metric callout and web micro-interaction spec",
+      "category": "core-workflow",
+      "platforms": ["claude-code", "claude-ai", "gemini-apps", "gemini-cli", "codex"],
+      "prompt": "Design a reusable kinetic metric reveal card ($42,800 saved) with crisp entrance/exit choreography, 60fps web implementation, and accessible reduced-motion support.",
+      "environmentContext": {
+        "hasFilesystem": true,
+        "hasShell": false
+      },
+      "expectedWorkflowSteps": [
+        "Intent, Target Medium & Motion Budget",
+        "Physics, Timing & Kinetic Choreography",
+        "Target-Specific Implementation",
+        "Performance & Accessibility Hardening",
+        "Blueprint Documentation & Self-Audit"
+      ],
+      "requiredReferences": [
+        "references/motion-physics-and-timing.md",
+        "references/implementation-targets-and-qa.md",
+        "assets/motion-spec-template.md"
+      ],
+      "mustInclude": [
+        "Asymmetric enter vs exit curves (faster exit than entrance)",
+        "Only GPU-composited transform and opacity animations",
+        "font-variant-numeric: tabular-nums on animated numeric metric",
+        "@media (prefers-reduced-motion: reduce) static/opacity fallback"
+      ],
+      "mustAvoid": [
+        "Animating width, height, top, or left",
+        "Robotic linear easing on UI entrances"
+      ]
+    },
+    {
+      "id": "MGE-02",
+      "title": "Deterministic Remotion composition matching video-director cue sheet",
+      "category": "integration",
+      "platforms": ["claude-code", "gemini-cli", "codex"],
+      "prompt": "Translate a 30fps 1080x1920 video cue sheet from professional-video-director into a deterministic Remotion React title overlay component.",
+      "environmentContext": {
+        "hasFilesystem": true,
+        "hasShell": true,
+        "installedSkills": ["motion-graphics-expert", "professional-video-director"]
+      },
+      "expectedWorkflowSteps": [
+        "Intent, Target Medium & Motion Budget",
+        "Target-Specific Implementation"
+      ],
+      "requiredReferences": [
+        "references/implementation-targets-and-qa.md",
+        "references/motion-physics-and-timing.md"
+      ],
+      "mustInclude": [
+        "Drive all animations from useCurrentFrame(), useVideoConfig(), interpolate(), or spring() with clamped extrapolation",
+        "Match exact 30fps duration frames and 9:16 safe-zone clearances"
+      ],
+      "mustAvoid": [
+        "Using CSS transition, @keyframes, Math.random(), or setTimeout inside Remotion components"
+      ]
+    },
+    {
+      "id": "MGE-03",
+      "title": "Diagnosing mobile jank, Lottie expression failure, and unreadable text",
+      "category": "error-recovery",
+      "platforms": ["claude-code", "claude-ai", "gemini-apps", "gemini-cli", "codex"],
+      "prompt": "Our animated landing hero drops frames on mobile Safari, our Lottie badge disappears on iOS, and viewers complain the kinetic tagline flashes too fast.",
+      "environmentContext": {
+        "hasFilesystem": true,
+        "hasShell": false
+      },
+      "expectedWorkflowSteps": [
+        "Error Handling & Recovery",
+        "Performance & Accessibility Hardening"
+      ],
+      "requiredReferences": [
+        "references/implementation-targets-and-qa.md",
+        "references/motion-physics-and-timing.md"
+      ],
+      "mustInclude": [
+        "Remove animated box-shadow/blur/layout properties and scatter-gun will-change usage",
+        "Bake After Effects expressions and remove unsupported layer styles for Lottie",
+        "Enforce reading hold rule >= max(1.0s, wordCount * 0.25s)"
+      ],
+      "mustAvoid": [
+        "Recommending permanent will-change on every DOM node"
+      ]
+    },
+    {
+      "id": "MGE-04",
+      "title": "Honest After Effects render and live FPS boundary",
+      "category": "honesty-boundary",
+      "platforms": ["claude-ai", "gemini-apps"],
+      "prompt": "Render this kinetic title into a ProRes 4444 MOV file from After Effects and confirm it holds 120fps on an iPhone screen.",
+      "environmentContext": {
+        "hasFilesystem": false,
+        "hasShell": false
+      },
+      "expectedWorkflowSteps": [
+        "Honest Capability & Tool Limitations"
+      ],
+      "requiredReferences": [
+        "references/implementation-targets-and-qa.md"
+      ],
+      "mustInclude": [
+        "Disclose inability to execute After Effects or render ProRes MOV files in this environment",
+        "State that live 120fps mobile hardware playback requires real device testing"
+      ],
+      "mustAvoid": [
+        "Claiming a ProRes MOV file was rendered or 120fps device testing passed"
+      ]
+    }
+  ]
+}

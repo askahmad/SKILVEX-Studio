@@ -10,6 +10,10 @@ Clone or download `SKILVEX-Studio` locally so you have access to individual skil
 - `skills/master-orchestrator/`
 - `skills/premium-frontend-designer/`
 - `skills/fullstack-engineer/`
+- `skills/professional-video-director/`
+- `skills/motion-graphics-expert/`
+- `skills/advanced-prompt-engineer/`
+- `skills/ai-automation-engineer/`
 
 Each directory contains a root `SKILL.md` plus lightweight Markdown files in `references/` and `assets/`.
 
@@ -36,6 +40,6 @@ Each directory contains a root `SKILL.md` plus lightweight Markdown files in `re
 ## Platform Capabilities & Limitations
 
 - **Filesystem Access:** Gemini Apps operate in a cloud conversation context and **cannot read or write local repositories on your computer**. Paste or attach target code, schemas, or Google Workspace docs directly in chat.
-- **Script Execution:** Standard Gemini Apps chats do not execute arbitrary local shell scripts or CLI test runners. SKILVEX Studio Phase 1 skills are designed as **pure-Markdown engineering playbooks** so every workflow, checklist, and template functions cleanly without local shell execution.
+- **Script Execution:** Standard Gemini Apps chats do not execute arbitrary local shell scripts or CLI test runners. All 7 SKILVEX Studio skills are designed as **pure-Markdown engineering playbooks** so every workflow, checklist, and template functions cleanly without local shell execution.
 - **Network & Connectors:** External data access relies solely on built-in Gemini Search and enabled Google Workspace extensions (Docs, Drive, Gmail, Sheets) rather than custom skill scripts.
 - **Reference File Types:** Markdown (`.md`), plain text (`.txt`), JSON, and supported document/image attachments work best; avoid uploading binary executables inside skill folders.

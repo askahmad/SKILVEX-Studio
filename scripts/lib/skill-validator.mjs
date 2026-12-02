@@ -14,12 +14,6 @@ const ALLOWED_FRONTMATTER_KEYS = new Set([
 ]);
 const BANNED_OS_FILES = new Set([".DS_Store", "Thumbs.db", "desktop.ini", "__MACOSX"]);
 const CLAUDE_TOOL_NAMES = new Set(["Read", "Write", "Edit", "Grep", "Glob", "Bash", "WebFetch", "WebSearch"]);
-const PHASE_2_PLANNED_SKILLS = [
-  "professional-video-director",
-  "motion-graphics-expert",
-  "advanced-prompt-engineer",
-  "ai-automation-engineer",
-];
 
 const REQUIRED_EXPERTISE_PATTERNS = [
   { label: "Role / Mandate", regex: /^##\s+.*role/im },
@@ -371,16 +365,16 @@ export function validateSkillDirectory(skillDir, repoRoot, options = {}) {
     });
   }
 
-  // Verify installed vs planned skill references in active registry
-  if (options.installedSkillNames) {
-    for (const planned of PHASE_2_PLANNED_SKILLS) {
+  // Verify installed vs unimplemented skill claims when caller supplies a roadmap list
+  if (options.installedSkillNames && Array.isArray(options.unimplementedSkills)) {
+    for (const planned of options.unimplementedSkills) {
       if (!options.installedSkillNames.has(planned)) {
-        const falseActivePattern = new RegExp(`\\b${planned}\\b[^\\n]*(?:Phase 1\\s*[—-]\\s*Active|currently installed)`, "i");
+        const falseActivePattern = new RegExp(`\\b${planned}\\b[^\\n]*(?:Phase [12]\\s*[—-]\\s*Active|currently installed)`, "i");
         if (falseActivePattern.test(rawSkillMd)) {
           errors.push({
             file: relSkillMd,
             rule: "conflicting-skill-availability",
-            message: `Marks unimplemented Phase 2 skill "${planned}" as active/installed.`,
+            message: `Marks unimplemented skill "${planned}" as active/installed.`,
           });
         }
       }

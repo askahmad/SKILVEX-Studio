@@ -1,20 +1,15 @@
 # SKILVEX Studio Skills Registry
 
-This directory houses self-contained Agent Skill packages compliant with the [Agent Skills open standard](https://agentskills.io).
+This directory houses 7 self-contained Agent Skill packages compliant with the [Agent Skills open standard](https://agentskills.io).
 
-## Phase 1 — Active Skills (`v0.1.0`)
+## Active Specialist Ecosystem (`v0.2.0`)
 
-| Directory | Category | Description | Bundle Entry |
-| :--- | :--- | :--- | :--- |
-| `master-orchestrator` | Orchestration | Central intake, skill discovery verification, subtask DAG planning, contract synchronization, cross-domain QA, and delivery reporting. | [SKILL.md](master-orchestrator/SKILL.md) |
-| `premium-frontend-designer` | UI/UX & Frontend | Design token architecture, typography/spacing hierarchy, WCAG 2.2 accessibility, state matrices, Core Web Vitals, and anti-cliché engineering. | [SKILL.md](premium-frontend-designer/SKILL.md) |
-| `fullstack-engineer` | Full-Stack Engineering | Modular boundaries, RFC 9457 API contracts, relational schemas & expand/contract migrations, OWASP security, testing pyramids, and incident recovery. | [SKILL.md](fullstack-engineer/SKILL.md) |
-
-## Phase 2 — Planned Specialists
-
-These skills are part of the SKILVEX Studio architecture ([`docs/ARCHITECTURE.md`](../docs/ARCHITECTURE.md)) and are scheduled for Phase 2 implementation after Phase 1 validation completes:
-
-- `professional-video-director` — Video production workflows, shot design, pacing, audio clarity, and NLE-agnostic edit specifications.
-- `motion-graphics-expert` — Keyframe physics, kinetic typography, CSS/SVG/Canvas/Remotion/After Effects motion blueprints, and 60fps performance budgets.
-- `advanced-prompt-engineer` — Structured system prompts, tool schemas, rubric-driven prompt evaluation, and injection hardening.
-- `ai-automation-engineer` — Idempotent agent/LLM workflows, retry/circuit-breaker patterns, human-in-the-loop gates, and cost/latency governance.
+| Directory | Category | Phase | Description | Bundle Entry |
+| :--- | :--- | :--- | :--- | :--- |
+| `master-orchestrator` | Orchestration | Phase 1 | Central intake, skill discovery verification, subtask DAG planning, contract synchronization, cross-domain QA, and delivery reporting. | [SKILL.md](master-orchestrator/SKILL.md) |
+| `premium-frontend-designer` | UI/UX & Frontend | Phase 1 | Design token architecture, typography/spacing hierarchy, WCAG 2.2 accessibility, state matrices, Core Web Vitals, and anti-cliché engineering. | [SKILL.md](premium-frontend-designer/SKILL.md) |
+| `fullstack-engineer` | Full-Stack Engineering | Phase 1 | Modular boundaries, RFC 9457 API contracts, relational schemas & expand/contract migrations, OWASP security, testing pyramids, and incident recovery. | [SKILL.md](fullstack-engineer/SKILL.md) |
+| `professional-video-director` | Video Production | Phase 2 | Scripting, shot lists, storyboards, retention pacing, audio loudness targets (`-14 LUFS`), aspect-ratio safe zones, and edit assembly blueprints. | [SKILL.md](professional-video-director/SKILL.md) |
+| `motion-graphics-expert` | Motion Graphics | Phase 2 | Easing physics, kinetic typography, 60fps CSS/SVG/Canvas/WebGL transitions, deterministic Remotion compositions, and Lottie/ProRes blueprints. | [SKILL.md](motion-graphics-expert/SKILL.md) |
+| `advanced-prompt-engineer` | Prompt Engineering | Phase 2 | Layered cache-friendly prompts, strict JSON schemas, tool-call disambiguation, injection isolation, and rubric-driven evaluation matrices. | [SKILL.md](advanced-prompt-engineer/SKILL.md) |
+| `ai-automation-engineer` | AI Engineering | Phase 2 | Deterministic vs agentic topologies, idempotent state machines, retries/circuit breakers, HITL approval gates, cost budgets, and PII-safe traces. | [SKILL.md](ai-automation-engineer/SKILL.md) |

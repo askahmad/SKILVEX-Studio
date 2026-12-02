@@ -54,7 +54,7 @@ test("repository validation passes with zero errors and zero warnings", () => {
   const result = validateRepository(DEFAULT_REPO_ROOT);
   assert.equal(result.errors.length, 0, `Unexpected validation errors: ${JSON.stringify(result.errors, null, 2)}`);
   assert.equal(result.warnings.length, 0, `Unexpected validation warnings: ${JSON.stringify(result.warnings, null, 2)}`);
-  assert.equal(result.skills.length, 3);
+  assert.equal(result.skills.length, 7);
 });
 
 test("frontmatter parser handles folded scalars, nested metadata, and syntax errors", () => {

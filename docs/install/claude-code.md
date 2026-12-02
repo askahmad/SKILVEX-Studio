@@ -13,17 +13,14 @@ Copy the desired skill directories into your target repository's `.claude/skills
 **macOS / Linux (Bash):**
 ```bash
 mkdir -p .claude/skills
-cp -R path/to/SKILVEX-Studio/skills/master-orchestrator .claude/skills/
-cp -R path/to/SKILVEX-Studio/skills/premium-frontend-designer .claude/skills/
-cp -R path/to/SKILVEX-Studio/skills/fullstack-engineer .claude/skills/
+cp -R path/to/SKILVEX-Studio/skills/* .claude/skills/
+rm -f .claude/skills/README.md
 ```
 
 **Windows (PowerShell):**
 ```powershell
 New-Item -ItemType Directory -Force -Path ".claude\skills" | Out-Null
-Copy-Item -Recurse -Force "path\to\SKILVEX-Studio\skills\master-orchestrator" ".claude\skills\"
-Copy-Item -Recurse -Force "path\to\SKILVEX-Studio\skills\premium-frontend-designer" ".claude\skills\"
-Copy-Item -Recurse -Force "path\to\SKILVEX-Studio\skills\fullstack-engineer" ".claude\skills\"
+Get-ChildItem "path\to\SKILVEX-Studio\skills" -Directory | ForEach-Object { Copy-Item -Recurse -Force $_.FullName ".claude\skills\" }
 ```
 
 ### Option B: User-Scoped Installation (Global Across Projects)
@@ -38,7 +35,7 @@ Copy the skill folders to `~/.claude/skills/`:
 ## Usage in Claude Code
 
 - **Automatic Discovery:** Start a session and describe a task matching a skill's `description` (e.g., *"Design a WCAG-compliant billing dashboard"* or *"Plan the architecture and API contracts for multi-tenant invoices"*).
-- **Direct Slash Invocation:** Invoke any installed skill explicitly with `/master-orchestrator`, `/premium-frontend-designer`, or `/fullstack-engineer`.
+- **Direct Slash Invocation:** Invoke any installed skill explicitly with `/master-orchestrator`, `/premium-frontend-designer`, `/fullstack-engineer`, `/professional-video-director`, `/motion-graphics-expert`, `/advanced-prompt-engineer`, or `/ai-automation-engineer`.
 
 ---
 

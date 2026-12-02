@@ -6,7 +6,7 @@ Establish a production-grade, open-source, cross-platform Agent Skills repositor
 
 ---
 
-## Phase 1 — Repository Foundation, Tooling & Core Three Skills (Current Milestone)
+## Phase 1 — Repository Foundation, Tooling & Core Three Skills (Completed in `v0.1.0`)
 
 ### Workstream A: Open-Source Governance & Community Infrastructure
 - **Deliverables:**
@@ -53,16 +53,22 @@ Establish a production-grade, open-source, cross-platform Agent Skills repositor
 
 ---
 
-## Phase 2 — Ecosystem Expansion (After Phase 1 Validation)
+## Phase 2 — Ecosystem Expansion (Completed in `v0.2.0`)
 
-Only after Phase 1 skills pass validation and realistic scenario review will the ecosystem expand with the remaining four planned specialists:
+All four remaining core specialists are implemented, scenario-tested, and packaged alongside updated routing and documentation:
 
-1. `skills/professional-video-director/` — Pre-production scripting, storyboarding, pacing architectures, audio/dialogue engineering, edit decision lists, retention diagnostics, and honest NLE boundaries.
-2. `skills/motion-graphics-expert/` — Motion physics, easing curves, kinetic typography specs, web/canvas/SVG/CSS/Remotion/After Effects motion systems, and frame-budget performance rules.
-3. `skills/advanced-prompt-engineer/` — Structured system/task prompt architectures, tool schemas, rubric-driven evaluation harnesses, prompt injection defenses, and token optimization.
-4. `skills/ai-automation-engineer/` — Idempotent multi-agent pipelines, deterministic state machines, retry/backoff/circuit-breaker patterns, human-in-the-loop gates, and cost/observability telemetry.
+1. `skills/professional-video-director/` — Pre-production scripting, storyboarding, pacing architectures, `-14 LUFS` audio engineering, `9:16` / `16:9` safe zones, edit cue sheets, and honest NLE boundaries.
+2. `skills/motion-graphics-expert/` — Motion physics, easing curves, kinetic typography specs, 60fps CSS/SVG/Canvas/Remotion/After Effects/Lottie motion systems, and reduced-motion rules.
+3. `skills/advanced-prompt-engineer/` — Layered cache-friendly prompts, strict JSON schemas, tool disambiguation, rubric-driven evaluation harnesses, and prompt injection defenses.
+4. `skills/ai-automation-engineer/` — Deterministic vs agentic topologies, idempotent state machines, retry/backoff/circuit-breaker patterns, HITL approval gates, and cost/observability telemetry.
 
-### Phase 2 Entry Gates
-- Zero open validation or security regressions in Phase 1.
-- Each new skill added via the standard PR template, accompanied by `evals/<skill>.evals.json` (minimum 4 realistic test scenarios including edge/refusal cases).
-- `master-orchestrator/references/routing-matrix.md` and `skills/README.md` updated atomically when each skill graduates from Planned to Active.
+### Phase 2 Exit Criteria (Verified)
+- `npm run check` passes cleanly across all 7 skills (`0` errors, `0` warnings).
+- Each skill carries >= 4 realistic scenarios in `evals/<skill>.evals.json`.
+- `skills/master-orchestrator/references/routing-matrix.md` and `skills/README.md` mark all 7 skills Active.
+
+---
+
+## Phase 3 — Community Extensions & Live Benchmark Harnesses (Future)
+- Community-contributed vertical specialist packs validated through `.github/ISSUE_TEMPLATE/new_skill_proposal.yml`.
+- Optional provider-specific live eval harnesses (kept strictly separate from zero-dependency static CI).
