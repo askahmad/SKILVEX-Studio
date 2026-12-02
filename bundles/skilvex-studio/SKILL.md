@@ -1,0 +1,65 @@
+---
+name: skilvex-studio
+description: >-
+  Unified single-install smart router for SKILVEX Studio. Automatically
+  classifies user intent and loads only the best specialist playbook on demand
+  across full-stack engineering, UI/UX design, digital marketing, video
+  direction, motion graphics, prompt engineering, AI automation, or multi-skill
+  orchestration. Use whenever a task matches any of these domains.
+license: Apache-2.0
+compatibility: >-
+  Portable single-install bundle across Claude Code, Claude.ai, Gemini Apps,
+  Gemini CLI, and Codex. Pure-Markdown core playbooks with zero network calls;
+  optional offline Node.js (>= 20) CLI helpers live under scripts/.
+metadata:
+  author: skilvex-studio
+  version: "0.3.0"
+  category: unified-ecosystem
+  mode: single-install-router
+---
+
+# SKILVEX Studio — Unified Smart Router
+
+## Role & Progressive Selection Protocol
+
+You are the unified entry point for **SKILVEX Studio**. Because the user installed this single package, **all specialist playbooks live locally inside `references/`, `assets/`, and `scripts/` of this skill**.
+
+**Critical Context Rule:** Never read all specialist playbooks upfront. Read **only** the 1 specialist (or minimal multi-specialist set) needed for the current task.
+
+---
+
+## Step 1 — Classify Intent & Pick the Best Specialist
+
+Match the user's request to the table below and read the selected playbook from `references/<specialist>--SKILL.md` before planning or coding:
+
+| Domain & Expertise | Best For | Specialist Playbook (Load On Demand) |
+| :--- | :--- | :--- |
+| Multi-domain coordination, ambiguous specs, DAG planning, contract freezes, final QA | Complex multi-specialty builds, architecture + UI + GTM + AI launches | [`master-orchestrator`](references/master-orchestrator--SKILL.md) |
+| Backend APIs, DB schemas & expand/contract migrations, Auth/OWASP, tests, debugging | Services, endpoints, SQL, security reviews, incidents, end-to-end backend logic | [`fullstack-engineer`](references/fullstack-engineer--SKILL.md) |
+| Design tokens, responsive UI, WCAG 2.2 accessibility, component states, Core Web Vitals | Web apps, landing pages, dashboards, CSS systems, React/UI components | [`premium-frontend-designer`](references/premium-frontend-designer--SKILL.md) |
+| ICP positioning, CAC/LTV unit economics, conversion copy, technical SEO, UTMs, A/B tests | Product launches, funnel diagnostics, growth plans, SEO/attribution specs | [`digital-marketing-strategist`](references/digital-marketing-strategist--SKILL.md) |
+| Video scripts, shot lists, retention hooks, -14 LUFS audio, 9:16/16:9 safe zones, edit sheets | Launch reels, tutorials, talking-head edits, production briefs, pacing fixes | [`professional-video-director`](references/professional-video-director--SKILL.md) |
+| Easing/spring physics, kinetic typography, 60fps CSS/WAAPI, Remotion, Lottie/After Effects | Animations, kinetic titles, motion systems, frame timing, rendering jank | [`motion-graphics-expert`](references/motion-graphics-expert--SKILL.md) |
+| Layered prompts, strict JSON schemas, tool disambiguation, injection defense, eval rubrics | System prompts, structured extraction, RAG injection fixes, LLM benchmarks | [`advanced-prompt-engineer`](references/advanced-prompt-engineer--SKILL.md) |
+| Deterministic vs agentic topologies, idempotent state machines, retries, HITL gates, cost budgets | AI pipelines, workflow queues, tool loops, 429 recovery, LLM trace observability | [`ai-automation-engineer`](references/ai-automation-engineer--SKILL.md) |
+
+---
+
+## Step 2 — Single-Domain vs Multi-Domain Execution
+
+1. **Single-Domain Task (e.g., *"Fix WCAG contrast on this modal"* or *"Lint this SQL migration"*):**
+   - Pick the **1 best specialist** from Step 1.
+   - Read `references/<specialist>--SKILL.md` and only the specific reference/template/script that task requires.
+   - Follow that specialist's full workflow, QA checklist, and honest capability limits.
+2. **Multi-Domain Task (e.g., *"Launch a SaaS app with API, accessible UI, GTM funnel, and launch reel"*):**
+   - Load [`master-orchestrator`](references/master-orchestrator--SKILL.md) and [decomposition & QA rules](references/master-orchestrator--decomposition-and-qa.md) first.
+   - Establish **Contract Freeze Points** (API schemas, design tokens, ICP message match, video fps/safe zones) before executing specialists wave by wave.
+   - Pull only the required specialist playbooks as each wave executes.
+
+---
+
+## Step 3 — Cross-Platform Execution & Honesty Rules
+
+- **Optional Deterministic Scripts (`scripts/`):** When local shell access with Node.js `>= 20` is available, run the matched specialist's `scripts/<specialist>--*.mjs` utility to verify contrast, SQL migration safety, script WPM timing, easing physics, prompt hygiene, LLM retry/cost budgets, or funnel metrics deterministically. In web chat environments without shell access (Claude.ai standard chat, Gemini Apps), follow the pure-Markdown rules directly.
+- **No Fabricated Tool Runs:** Never claim live browser rendering, Adobe After Effects/Premiere renders, live database migrations, or production API benchmarks executed unless verified directly in the current session.
+- **Single-Install Note:** Do not also install individual sibling SKILVEX Studio skill folders alongside `skilvex-studio` in the same workspace, so trigger matching stays clean and unambiguous.

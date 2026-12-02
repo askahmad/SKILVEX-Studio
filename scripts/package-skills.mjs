@@ -3,6 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import zlib from "node:zlib";
+import { buildUnifiedSkillFiles } from "./build-unified-skill.mjs";
 import { walkFiles } from "./lib/security-rules.mjs";
 import { validateSkillDirectory } from "./lib/skill-validator.mjs";
 
@@ -128,6 +129,23 @@ export function listZipEntries(zipBuffer) {
   return entries;
 }
 
+function writeArchiveEntry(outDir, manifest, skillName, entries) {
+  const sortedEntries = [...entries].sort((a, b) => a.name.localeCompare(b.name));
+  const zipBuffer = buildZipBuffer(sortedEntries);
+  const zipName = `${skillName}.zip`;
+  fs.writeFileSync(path.join(outDir, zipName), zipBuffer);
+
+  const sha256 = crypto.createHash("sha256").update(zipBuffer).digest("hex");
+  manifest.packages.push({
+    skill: skillName,
+    archive: zipName,
+    fileCount: sortedEntries.length,
+    bytes: zipBuffer.length,
+    sha256,
+    files: sortedEntries.map((e) => e.name),
+  });
+}
+
 export function packageSkills(repoRoot = DEFAULT_REPO_ROOT, outDir = path.join(repoRoot, "dist")) {
   const skillsRoot = path.join(repoRoot, "skills");
   const skillDirs = fs
@@ -151,29 +169,17 @@ export function packageSkills(repoRoot = DEFAULT_REPO_ROOT, outDir = path.join(r
     }
 
     const files = walkFiles(skillDir, new Set(["node_modules", ".git"])).sort();
-    const entries = files.map((filePath) => {
-      const rel = path.relative(skillDir, filePath).replace(/\\/g, "/");
-      return {
-        name: rel,
-        data: fs.readFileSync(filePath),
-      };
-    });
-
-    const zipBuffer = buildZipBuffer(entries);
-    const zipName = `${validation.dirName}.zip`;
-    const zipPath = path.join(outDir, zipName);
-    fs.writeFileSync(zipPath, zipBuffer);
-
-    const sha256 = crypto.createHash("sha256").update(zipBuffer).digest("hex");
-    manifest.packages.push({
-      skill: validation.dirName,
-      archive: zipName,
-      fileCount: entries.length,
-      bytes: zipBuffer.length,
-      sha256,
-      files: entries.map((e) => e.name),
-    });
+    const entries = files.map((filePath) => ({
+      name: path.relative(skillDir, filePath).replace(/\\/g, "/"),
+      data: fs.readFileSync(filePath),
+    }));
+    writeArchiveEntry(outDir, manifest, validation.dirName, entries);
   }
+
+  // Package single-install unified smart-router bundle
+  const unifiedMap = buildUnifiedSkillFiles(repoRoot);
+  const unifiedEntries = [...unifiedMap.entries()].map(([name, data]) => ({ name, data }));
+  writeArchiveEntry(outDir, manifest, "skilvex-studio", unifiedEntries);
 
   fs.writeFileSync(path.join(outDir, "manifest.json"), JSON.stringify(manifest, null, 2) + "\n", "utf8");
   return manifest;

@@ -1,0 +1,81 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { auditPromptTemplate } from "../skills/advanced-prompt-engineer/scripts/audit-prompt.mjs";
+import { estimatePipelineBudget } from "../skills/ai-automation-engineer/scripts/estimate-pipeline-budget.mjs";
+import { analyzeUnitEconomics, validateUtmParams } from "../skills/digital-marketing-strategist/scripts/funnel-metrics.mjs";
+import { lintMigrationSql } from "../skills/fullstack-engineer/scripts/lint-migration.mjs";
+import { checkMotionSpec } from "../skills/motion-graphics-expert/scripts/check-easing.mjs";
+import { contrastRatio } from "../skills/premium-frontend-designer/scripts/check-contrast.mjs";
+import { estimateScriptTiming } from "../skills/professional-video-director/scripts/calc-script-timing.mjs";
+
+test("premium-frontend-designer contrast checker computes WCAG 2.2 AA/AAA ratios", () => {
+  const high = contrastRatio("#0f172a", "#ffffff");
+  assert.ok(high.ratio >= 15 && high.aaNormalText && high.aaaNormalText);
+
+  const low = contrastRatio("#94a3b8", "#ffffff");
+  assert.equal(low.aaNormalText, false);
+});
+
+test("fullstack-engineer migration linter catches destructive operations and float money", () => {
+  const unsafe = lintMigrationSql("ALTER TABLE users RENAME COLUMN name TO full_name;\nCREATE TABLE t (amount FLOAT);");
+  assert.equal(unsafe.safe, false);
+  assert.ok(unsafe.findings.some((f) => f.rule === "destructive-rename-column"));
+  assert.ok(unsafe.findings.some((f) => f.rule === "floating-point-money"));
+
+  const safe = lintMigrationSql("ALTER TABLE users ADD COLUMN given_name TEXT;");
+  assert.equal(safe.safe, true);
+});
+
+test("digital-marketing-strategist metrics helper computes gross-margin LTV and validates UTMs", () => {
+  const econ = analyzeUnitEconomics({ arpu: 49, grossMargin: 0.8, monthlyChurn: 0.06, cac: 150 });
+  assert.equal(econ.health, "healthy");
+  assert.ok(econ.ltvCacRatio >= 3);
+
+  const badUtm = validateUtmParams({ utm_source: "LinkedIn Ads", utm_medium: "cpc", utm_campaign: "q4" });
+  assert.equal(badUtm.valid, false);
+});
+
+test("professional-video-director script timing helper ignores cues and flags overruns", () => {
+  const res = estimateScriptTiming("[MCU] Hello world this is a concise launch test.", {
+    wpm: 120,
+    pauseSeconds: 2,
+    targetSeconds: 10,
+  });
+  assert.equal(res.wordCount, 8);
+  assert.equal(res.totalSeconds, 6);
+  assert.equal(res.fitsTarget, true);
+});
+
+test("motion-graphics-expert easing validator rejects layout-thrashing CSS and slow exits", () => {
+  const bad = checkMotionSpec({ enterMs: 200, exitMs: 300, properties: ["width", "transform"] });
+  assert.equal(bad.valid, false);
+  assert.equal(bad.issues.length, 2);
+
+  const good = checkMotionSpec({ enterMs: 280, exitMs: 160, fps: 30, properties: ["transform", "opacity"] });
+  assert.equal(good.valid, true);
+  assert.equal(good.enterFrames, 8);
+  assert.equal(good.exitFrames, 5);
+});
+
+test("advanced-prompt-engineer auditor catches missing strict object schema and volatile prefixes", () => {
+  const res = auditPromptTemplate("Date: {{current_date}}\nRead untrusted ticket text.", {
+    type: "object",
+    properties: { category: { type: "string" } },
+  });
+  assert.equal(res.ok, false);
+  assert.ok(res.errors.length === 1);
+  assert.ok(res.warnings.length >= 2);
+});
+
+test("ai-automation-engineer budget estimator calculates worst-case retry amplification", () => {
+  const budget = estimatePipelineBudget({
+    steps: 4,
+    maxStepsCap: 8,
+    maxRetriesPerStep: 2,
+    avgInputTokens: 1000,
+    avgOutputTokens: 200,
+  });
+  assert.equal(budget.expectedTokens.input, 4000);
+  assert.equal(budget.worstCaseTokens.input, 24000);
+  assert.equal(budget.loopBounded, true);
+});

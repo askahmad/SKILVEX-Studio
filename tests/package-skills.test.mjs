@@ -13,17 +13,19 @@ test("packageSkills creates flat-root, clean ZIP archives compatible with Claude
 
   try {
     const manifest = packageSkills(DEFAULT_REPO_ROOT, outDir);
-    assert.equal(manifest.packages.length, 7);
+    assert.equal(manifest.packages.length, 9);
 
     const skillNames = manifest.packages.map((p) => p.skill).sort();
     assert.deepEqual(skillNames, [
       "advanced-prompt-engineer",
       "ai-automation-engineer",
+      "digital-marketing-strategist",
       "fullstack-engineer",
       "master-orchestrator",
       "motion-graphics-expert",
       "premium-frontend-designer",
       "professional-video-director",
+      "skilvex-studio",
     ]);
 
     for (const pkg of manifest.packages) {
@@ -40,8 +42,8 @@ test("packageSkills creates flat-root, clean ZIP archives compatible with Claude
       );
     }
 
-    // Verify native OS extraction using .NET ZipFile on Windows or unzip on POSIX
-    const sampleZip = path.join(outDir, "master-orchestrator.zip");
+    // Verify native OS extraction using .NET ZipFile on Windows or unzip on POSIX (for unified router zip)
+    const sampleZip = path.join(outDir, "skilvex-studio.zip");
     if (process.platform === "win32") {
       execFileSync("powershell", [
         "-NoProfile",
@@ -53,8 +55,9 @@ test("packageSkills creates flat-root, clean ZIP archives compatible with Claude
     }
 
     assert.ok(fs.existsSync(path.join(extractDir, "SKILL.md")));
-    assert.ok(fs.existsSync(path.join(extractDir, "references", "routing-matrix.md")));
-    assert.ok(fs.existsSync(path.join(extractDir, "assets", "delivery-report-template.md")));
+    assert.ok(fs.existsSync(path.join(extractDir, "references", "master-orchestrator--routing-matrix.md")));
+    assert.ok(fs.existsSync(path.join(extractDir, "assets", "digital-marketing-strategist--gtm-campaign-brief-template.md")));
+    assert.ok(fs.existsSync(path.join(extractDir, "scripts", "premium-frontend-designer--check-contrast.mjs")));
   } finally {
     fs.rmSync(outDir, { recursive: true, force: true });
     fs.rmSync(extractDir, { recursive: true, force: true });

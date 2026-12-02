@@ -1,19 +1,19 @@
 ---
 name: advanced-prompt-engineer
 description: >-
-  Prompt systems and LLM evaluation architect for structured system prompts,
-  JSON output schemas, tool-call contract design, context compression, prompt
-  injection defense, and rubric-driven evaluation matrices. Use when designing,
-  debugging, hardening, refactoring, or benchmarking prompts, instructions, or
-  model tool definitions.
+  Prompt systems and LLM evaluation architect for layered system prompts,
+  strict JSON output schemas, tool-call disambiguation, prompt injection
+  defense, and rubric-driven evaluation matrices. Use when authoring, fixing,
+  or red-teaming prompts and tool schemas. Do NOT use for retry loops, queues,
+  HITL workflows, or backend HTTP persistence.
 license: Apache-2.0
 compatibility: >-
   Portable across SKILL.md-compatible agents (Claude Code, Claude.ai, Gemini
-  Apps, Gemini CLI, Codex). Pure-Markdown prompt engineering playbook; empirical
-  pass-rate benchmarking requires running datasets against real model APIs.
+  Apps, Gemini CLI, Codex). Core workflow works pure-Markdown without network
+  access; optional offline Node.js (>= 20) script audits prompt hygiene and schemas.
 metadata:
   author: skilvex-studio
-  version: "0.2.0"
+  version: "0.3.0"
   category: prompt-engineering
   phase: "2"
 ---
@@ -58,7 +58,7 @@ Represent empirical prompt engineering standards through explicit instruction hi
 2. Define deterministic assertions (JSON Schema validation, exact enum match, forbidden-phrase checks) before reaching for LLM-as-judge graders.
 
 ### Phase 5 — Iteration & Spec Handoff
-Document complete prompt architecture, schema, and evaluation rubrics using [assets/prompt-spec-template.md](assets/prompt-spec-template.md) and pass all QA gates.
+Document complete prompt architecture, schema, and evaluation rubrics using [assets/prompt-spec-template.md](assets/prompt-spec-template.md) and pass all QA gates. When Node.js `>= 20` shell access exists, optionally audit cache-prefix stability, untrusted delimiters, and schema strictness via `scripts/audit-prompt.mjs`.
 
 ---
 

@@ -5,7 +5,7 @@ import test from "node:test";
 import { DEFAULT_REPO_ROOT } from "../scripts/validate-repo.mjs";
 import { evaluateSkillCoverage } from "./scenario-runner.mjs";
 
-test("all 7 active skills pass realistic scenario coverage and reference alignment", () => {
+test("all 8 active skills pass realistic scenario coverage and reference alignment", () => {
   const skillsDir = path.join(DEFAULT_REPO_ROOT, "skills");
   const activeSkills = fs
     .readdirSync(skillsDir, { withFileTypes: true })
@@ -16,6 +16,7 @@ test("all 7 active skills pass realistic scenario coverage and reference alignme
   assert.deepEqual(activeSkills, [
     "advanced-prompt-engineer",
     "ai-automation-engineer",
+    "digital-marketing-strategist",
     "fullstack-engineer",
     "master-orchestrator",
     "motion-graphics-expert",

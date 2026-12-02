@@ -11,9 +11,11 @@ body:
     attributes:
       label: Affected Area
       options:
+        - bundles/skilvex-studio (Unified Router)
         - skills/master-orchestrator
         - skills/premium-frontend-designer
         - skills/fullstack-engineer
+        - skills/digital-marketing-strategist
         - skills/professional-video-director
         - skills/motion-graphics-expert
         - skills/advanced-prompt-engineer

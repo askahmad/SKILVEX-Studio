@@ -1,0 +1,35 @@
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import test from "node:test";
+import { buildUnifiedSkillFiles } from "../scripts/build-unified-skill.mjs";
+import { walkFiles } from "../scripts/lib/security-rules.mjs";
+import { validateSkillDirectory } from "../scripts/lib/skill-validator.mjs";
+import { DEFAULT_REPO_ROOT } from "../scripts/validate-repo.mjs";
+
+test("bundles/skilvex-studio matches buildUnifiedSkillFiles output with zero drift", () => {
+  const bundleDir = path.join(DEFAULT_REPO_ROOT, "bundles", "skilvex-studio");
+  assert.ok(fs.existsSync(bundleDir), "Missing bundles/skilvex-studio directory. Run npm run build:unified.");
+
+  const expectedFiles = buildUnifiedSkillFiles(DEFAULT_REPO_ROOT);
+  const actualDiskFiles = walkFiles(bundleDir).map((abs) =>
+    path.relative(bundleDir, abs).replace(/\\/g, "/")
+  );
+
+  assert.deepEqual(actualDiskFiles.sort(), [...expectedFiles.keys()].sort());
+
+  for (const [relPath, expectedBuf] of expectedFiles.entries()) {
+    const actualBuf = fs.readFileSync(path.join(bundleDir, relPath));
+    assert.ok(
+      actualBuf.equals(expectedBuf),
+      `Drift detected in bundles/skilvex-studio/${relPath}; run npm run build:unified to resync.`
+    );
+  }
+
+  const validation = validateSkillDirectory(bundleDir, DEFAULT_REPO_ROOT, {
+    enforceExpertiseSections: false,
+  });
+  assert.equal(validation.errors.length, 0, JSON.stringify(validation.errors, null, 2));
+  assert.equal(validation.warnings.length, 0, JSON.stringify(validation.warnings, null, 2));
+  assert.ok(validation.fileCount <= 200);
+});

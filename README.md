@@ -6,47 +6,60 @@ SKILVEX Studio transforms fragile, ad-hoc prompts into modular, versioned, secur
 
 ---
 
-## Why SKILVEX Studio?
+## Install Only One Skill — Automatic Specialist Routing
 
-Teams and solo builders routinely struggle with:
-- **Context Bloat:** Stuffing giant system rules into `CLAUDE.md`, `GEMINI.md`, or `AGENTS.md` wastes context tokens on every unrelated prompt.
-- **Vendor Lock-In:** Prompt libraries built around one client's proprietary hooks break when switching between CLI agents and web apps.
-- **Superficial Advice:** Generic "act as an expert" prompts skip concrete workflows, accessibility budgets, error envelopes, migration safety, and verification gates.
-- **Hallucinated Capabilities:** Unsafe prompts pretend external tools, shell environments, or integrations exist when they do not.
+Do you want every domain capability without uploading 8 separate archives or copying 8 directories?
 
-SKILVEX Studio solves this with **progressive disclosure** (`SKILL.md` + on-demand `references/` and `assets/`), **zero-dependency automated validation**, **strict security hygiene**, and **honest runtime boundaries**.
+Use the **compiled single-install smart router (`skilvex-studio`)**:
+- **Pre-built folder:** [`bundles/skilvex-studio/`](bundles/skilvex-studio/SKILL.md) (ready to copy into `.agents/skills/`, `.claude/skills/`, `.gemini/skills/`, or upload to Gemini Apps)
+- **Single flat-root ZIP (for Claude.ai):** Run `npm run package` -> upload `dist/skilvex-studio.zip` once (42 files, well under Claude.ai's 200-file cap)
+
+How it works:
+1. At startup, the agent loads **only one** tiny skill metadata block (`name: skilvex-studio`).
+2. When you send a task, the smart router classifies your need and loads **only** the matching specialist playbook from `references/` (keeping context lean!).
+3. For multi-domain launches (e.g., API + UI + GTM + Video), it loads `master-orchestrator` first to coordinate contracts across specialists wave by wave.
+
+*(Prefer installing individual standalone specialists? All 8 modular directories under `skills/` also remain independently installable and zippable.)*
 
 ---
 
-## Specialist Skills Catalog
+## Why SKILVEX Studio?
 
-All **7 core specialist skills** across Phase 1 and Phase 2 are implemented, validated, and packaged in `v0.2.0`. See [`skills/README.md`](skills/README.md) and [`docs/IMPLEMENTATION_PLAN.md`](docs/IMPLEMENTATION_PLAN.md).
+- **Zero Context Bloat:** Progressive disclosure loads metadata first, concise `SKILL.md` playbooks on activation, and deep references on demand.
+- **Cross-Platform by Design:** Works across CLI agents and hosted web apps without proprietary frontmatter lock-in or assumed internet egress.
+- **Senior Depth + Optional Deterministic Helpers:** Each domain skill blends deep workflows, standards (`WCAG 2.2`, `OWASP`, `RFC 9457`, `-14 LUFS`, `Core Web Vitals`), anti-patterns, and optional offline `Node.js` verification tools under `scripts/`.
+- **Strict Honesty & Security:** Zero telemetry, zero leaked keys, zero fabricated external integrations.
 
-### Available Specialists (`v0.2.0`)
+---
 
-| Skill | Role | Core Capabilities | Status |
+## Specialist Skills Catalog (`v0.3.0`)
+
+All **8 core specialist skills** are active, scenario-tested, and compiled into [`bundles/skilvex-studio/`](bundles/skilvex-studio/SKILL.md). See [`skills/README.md`](skills/README.md).
+
+| Skill | Role | Core Capabilities | Bundle Entry |
 | :--- | :--- | :--- | :--- |
-| [`master-orchestrator`](skills/master-orchestrator/SKILL.md) | Central Coordinator | Requirement intake, installed-skill detection, DAG subtask planning, contract synchronization, cross-skill QA, final delivery reporting. | Active |
-| [`premium-frontend-designer`](skills/premium-frontend-designer/SKILL.md) | UI/UX & Frontend Systems | Design tokens, visual hierarchy, WCAG 2.2 accessibility, full state matrices, responsive systems, Core Web Vitals hygiene, anti-cliché review. | Active |
-| [`fullstack-engineer`](skills/fullstack-engineer/SKILL.md) | Full-Stack Systems | Modular boundaries, RFC 9457 API contracts, schema & expand/contract migrations, OWASP Top 10 defenses, test pyramids, incident recovery. | Active |
-| [`professional-video-director`](skills/professional-video-director/SKILL.md) | Video Production | Scripting, shot lists, storyboards, retention pacing, `-14 LUFS` audio targets, `9:16` / `16:9` safe zones, edit decision sheets. | Active |
-| [`motion-graphics-expert`](skills/motion-graphics-expert/SKILL.md) | Motion Design | Keyframe easing physics, kinetic typography, 60fps CSS/SVG/WebGL specs, deterministic Remotion code, Lottie/ProRes blueprints. | Active |
-| [`advanced-prompt-engineer`](skills/advanced-prompt-engineer/SKILL.md) | Prompt Systems | Layered prompt architecture, strict JSON schemas, tool disambiguation, evaluation matrices, context caching, injection defense. | Active |
-| [`ai-automation-engineer`](skills/ai-automation-engineer/SKILL.md) | AI Workflows | Deterministic state machines, idempotency, retries/circuit breakers, human-in-the-loop gates, cost/latency governance, PII-safe tracing. | Active |
+| `master-orchestrator` | Central Coordinator | Requirement intake, skill discovery verification, DAG decomposition, contract freezes, cross-skill QA, delivery reporting. | [SKILL.md](skills/master-orchestrator/SKILL.md) |
+| `premium-frontend-designer` | UI/UX & Frontend Systems | Design tokens, WCAG 2.2 AA accessibility, full component state matrices, Core Web Vitals, offline contrast checker (`scripts/check-contrast.mjs`). | [SKILL.md](skills/premium-frontend-designer/SKILL.md) |
+| `fullstack-engineer` | Full-Stack Systems | Layered boundaries, RFC 9457 APIs, expand/contract DB migrations, OWASP defenses, SQL migration linter (`scripts/lint-migration.mjs`). | [SKILL.md](skills/fullstack-engineer/SKILL.md) |
+| `digital-marketing-strategist` | Growth & Go-To-Market | ICP positioning, gross-margin CAC/LTV math, funnel diagnostics, technical SEO, UTM hygiene, offline calculator (`scripts/funnel-metrics.mjs`). | [SKILL.md](skills/digital-marketing-strategist/SKILL.md) |
+| `professional-video-director` | Video Production | Retention hooks, scripts, shot lists, `-14 LUFS` audio targets, safe zones, WPM timing estimator (`scripts/calc-script-timing.mjs`). | [SKILL.md](skills/professional-video-director/SKILL.md) |
+| `motion-graphics-expert` | Motion Design | Easing/spring physics, kinetic typography, 60fps CSS/WAAPI specs, deterministic Remotion, easing/frame checker (`scripts/check-easing.mjs`). | [SKILL.md](skills/motion-graphics-expert/SKILL.md) |
+| `advanced-prompt-engineer` | Prompt Systems | Cache-friendly prompt layering, strict JSON schemas, tool disambiguation, injection isolation, prompt auditor (`scripts/audit-prompt.mjs`). | [SKILL.md](skills/advanced-prompt-engineer/SKILL.md) |
+| `ai-automation-engineer` | AI Workflows | Deterministic vs agentic topologies, idempotent state machines, HITL gates, retry/cost estimator (`scripts/estimate-pipeline-budget.mjs`). | [SKILL.md](skills/ai-automation-engineer/SKILL.md) |
 
 ---
 
 ## Supported Platforms
 
-Every SKILVEX Studio skill uses portable Markdown instructions and zero external runtime dependencies.
+Every SKILVEX Studio skill runs pure-Markdown workflows cleanly with zero network requirements; optional `scripts/*.mjs` helpers execute offline on `Node.js >= 20` when local shell access is available.
 
 | Platform | Install Target | Invocation | Key Environment Difference | Guide |
 | :--- | :--- | :--- | :--- | :--- |
-| **Claude Code** | `.claude/skills/` or `~/.claude/skills/` | Auto or `/skill-name` | Full workspace R/W & local shell | [Install Guide](docs/install/claude-code.md) |
+| **Claude Code** | `.claude/skills/` or `~/.claude/skills/` | Auto or `/skilvex-studio` | Full workspace R/W & local shell (`Node.js` helpers work) | [Install Guide](docs/install/claude-code.md) |
 | **Claude.ai** | Settings -> Skills (ZIP) | Auto in chat | Isolated container; outbound network off by default; ~200 file ZIP cap | [Install Guide](docs/install/claude-ai.md) |
-| **Gemini Apps** | Customize -> Skills | Auto or `@` / `/` | Cloud chat & attached/Workspace files; no local host shell | [Install Guide](docs/install/gemini-apps.md) |
+| **Gemini Apps** | Customize -> Skills | Auto or `@` / `/` | Cloud chat & attached files; no local host shell (pure-Markdown mode) | [Install Guide](docs/install/gemini-apps.md) |
 | **Gemini CLI** | `.gemini/skills/` or `.agents/skills/` | Auto on match | Workspace R/W & local shell subject to approval/sandbox | [Install Guide](docs/install/gemini-cli.md) |
-| **OpenAI Codex** | `.agents/skills/` or `$HOME/.agents/skills/` | Auto or `$skill-name` | Repo sandbox; network off by default in workspace-write mode | [Install Guide](docs/install/codex.md) |
+| **OpenAI Codex** | `.agents/skills/` or `$HOME/.agents/skills/` | Auto or `$skilvex-studio` | Repo sandbox; network off by default in workspace-write mode | [Install Guide](docs/install/codex.md) |
 
 Read [`docs/PLATFORMS.md`](docs/PLATFORMS.md) for the complete compatibility and limitation matrix.
 
@@ -54,51 +67,52 @@ Read [`docs/PLATFORMS.md`](docs/PLATFORMS.md) for the complete compatibility and
 
 ## Quick Installation
 
-### 1. Local CLI Agents (Claude Code, Gemini CLI, Codex)
+### Option 1: Install the Unified All-in-One Skill (Recommended)
 
-Clone the repository and copy all skill directories (or any subset you need) into your workspace or user skills path:
-
-**macOS / Linux (example using `.agents/skills/` shared by Gemini CLI & Codex):**
+**Local CLI Agents (`.agents/skills/` shared by Gemini CLI & Codex — swap `.claude/skills/` for Claude Code):**
 ```bash
 git clone https://github.com/askahmad/SKILVEX-Studio.git
 mkdir -p .agents/skills
-cp -R SKILVEX-Studio/skills/* .agents/skills/
-rm -f .agents/skills/README.md
+cp -R SKILVEX-Studio/bundles/skilvex-studio .agents/skills/
 ```
 
 **Windows (PowerShell):**
 ```powershell
 New-Item -ItemType Directory -Force -Path ".agents\skills" | Out-Null
-Get-ChildItem ".\SKILVEX-Studio\skills" -Directory | ForEach-Object { Copy-Item -Recurse -Force $_.FullName ".agents\skills\" }
+Copy-Item -Recurse -Force ".\SKILVEX-Studio\bundles\skilvex-studio" ".agents\skills\"
 ```
 
-For Claude Code use `.claude/skills/` instead of `.agents/skills/`. For Gemini CLI user-wide install, copy into `~/.gemini/skills/`.
-
-### 2. Web Uploaders (Claude.ai & Gemini Apps)
-
-Build clean, flat-root `.zip` bundles (with `SKILL.md` directly at the archive root) using Node.js `>= 20`:
-
+**Claude.ai / Web ZIP Upload:**
 ```bash
 npm run package
 ```
+Upload **`dist/skilvex-studio.zip`** in Claude.ai (**Settings -> Capabilities -> Skills**), or upload the `bundles/skilvex-studio/` folder in Gemini Apps (**Customize -> Skills**).
 
-Upload individual archives from `dist/<skill-name>.zip` in Claude.ai (**Settings -> Capabilities -> Skills**), or upload individual skill folders via **Customize -> Skills** in Gemini Apps.
+> **Important:** Install **either** `bundles/skilvex-studio` **or** individual specialist folders from `skills/`—not both in the same directory—so triggers stay clean.
+
+### Option 2: Install Individual Specialists Only
+
+Copy any single directory from `skills/<skill-name>/` (or upload `dist/<skill-name>.zip`) if you only want one dedicated specialist.
 
 ---
 
 ## Validation, Security & Testing
 
-SKILVEX Studio ships with a zero-dependency Node.js validation, security-scanning, packaging, and evaluation suite:
-
 ```bash
-# Validate SKILL.md metadata, naming, relative links, duplication, conflicts & security rules
+# Rebuild the unified single-install bundle from skills/
+npm run build:unified
+
+# Validate frontmatter, naming, links, anchors, duplication, conflicts & security
 npm run validate
 
-# Run automated unit tests, negative validation fixtures, ZIP checks & eval scenarios
+# Run unit tests, negative validation fixtures, helper script tests, ZIP & eval alignment checks
 npm test
 
-# Run all checks together
+# Run validation + full test suite together
 npm run check
+
+# Build individual + unified flat-root ZIP bundles under dist/
+npm run package
 ```
 
 See [`evals/README.md`](evals/README.md) and [`SECURITY.md`](SECURITY.md) for details.
@@ -107,28 +121,25 @@ See [`evals/README.md`](evals/README.md) and [`SECURITY.md`](SECURITY.md) for de
 
 ## Creating New Skills & Contributing
 
-We welcome contributors worldwide.
-
 1. Read [`CONTRIBUTING.md`](CONTRIBUTING.md) and [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md).
 2. Propose new skills using the [New Skill Proposal template](.github/ISSUE_TEMPLATE/new_skill_proposal.yml).
-3. Follow [`docs/SKILL_AUTHORING_GUIDE.md`](docs/SKILL_AUTHORING_GUIDE.md) (all 10 expertise pillars, `< 500` line `SKILL.md`, self-contained `references/` and `assets/`, and `evals/<skill>.evals.json`).
-4. Ensure `npm run check` and `npm run package` pass cleanly before opening a Pull Request.
+3. Follow [`docs/SKILL_AUTHORING_GUIDE.md`](docs/SKILL_AUTHORING_GUIDE.md) (10 expertise pillars, `< 500` line `SKILL.md`, self-contained `references/` / `assets/` / optional offline `scripts/`, and `evals/<skill>.evals.json`).
+4. Run `npm run build:unified && npm run check && npm run package` before opening a Pull Request.
 
 ---
 
 ## Known Limitations
 
-- **Cross-Platform Feature Parity:** Hosted web environments (Claude.ai, Gemini Apps) do not have direct access to your local machine's repository or dev servers, and Claude.ai containers disable outbound network access by default.
-- **No Built-In External Tool Integrations:** SKILVEX Studio skills guide engineering, AI, video, and design workflows using available agent tools; they do not bundle API keys, Figma connectors, After Effects/Premiere bridges, database credentials, or live LLM provider runtimes.
-- **Subset Installations:** When installing only selected skills rather than all 7, `master-orchestrator` checks installed skill folders dynamically and discloses any absent specialist rather than fabricating delegation.
-- **Model Judgment Still Requires Verification:** Skills enforce rigorous review checklists and test practices, yet users remain responsible for final security review, browser verification, and production deployment checks.
+- **Cross-Platform Feature Parity:** Hosted web environments (Claude.ai, Gemini Apps) cannot access your local repository directly, and standard chat sessions without shell access cannot execute optional `scripts/*.mjs` helpers (workflows fall back to pure-Markdown reasoning cleanly).
+- **No Built-In External Tool Integrations:** SKILVEX Studio skills do not bundle API keys, Figma connectors, After Effects/Premiere bridges, Google Analytics connectors, database credentials, or live LLM provider runtimes.
+- **Structural vs Live Behavioral Evals:** Automated `npm test` checks verify specification rules, helper script correctness, unified bundle sync, and evaluation rubric alignment; live LLM response grading against hosted models requires user-supplied API harnesses.
 
 ---
 
 ## Architecture & Governance Documents
 
-- [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — System design, 3-tier disclosure, and security architecture
-- [`docs/IMPLEMENTATION_PLAN.md`](docs/IMPLEMENTATION_PLAN.md) — Phase 1 & Phase 2 delivery roadmap
+- [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — System design, 3-tier disclosure, unified router & security architecture
+- [`docs/IMPLEMENTATION_PLAN.md`](docs/IMPLEMENTATION_PLAN.md) — Phased delivery roadmap
 - [`docs/PLATFORMS.md`](docs/PLATFORMS.md) — Cross-platform behavior and constraint matrix
 - [`docs/SKILL_AUTHORING_GUIDE.md`](docs/SKILL_AUTHORING_GUIDE.md) — Authoring rules and quality bar
 - [`docs/RELEASING.md`](docs/RELEASING.md) — Release governance and bundle verification

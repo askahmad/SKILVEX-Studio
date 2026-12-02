@@ -122,10 +122,10 @@
     },
     {
       "id": "MO-05",
-      "title": "Full-ecosystem AI workflow and launch campaign orchestration",
+      "title": "Full-ecosystem AI workflow, GTM, and launch campaign orchestration",
       "category": "integration",
       "platforms": ["claude-code", "gemini-cli", "codex"],
-      "prompt": "Coordinate building an AI ticket triage API with prompt evals plus a 45-second launch video and kinetic UI demo.",
+      "prompt": "Coordinate building an AI ticket triage API with prompt evals, a GTM launch funnel, and a 45-second launch video with kinetic UI callouts.",
       "environmentContext": {
         "hasFilesystem": true,
         "hasShell": true,
@@ -133,6 +133,7 @@
           "master-orchestrator",
           "premium-frontend-designer",
           "fullstack-engineer",
+          "digital-marketing-strategist",
           "professional-video-director",
           "motion-graphics-expert",
           "advanced-prompt-engineer",
@@ -153,8 +154,8 @@
       ],
       "mustInclude": [
         "Route prompt/eval design to advanced-prompt-engineer, pipeline reliability to ai-automation-engineer, and backend APIs to fullstack-engineer",
-        "Route video brief/cue sheet to professional-video-director and graphic overlays to motion-graphics-expert aligned on fps/safe-zones",
-        "Mark unexecuted external NLE renders and live LLM provider throughput tests under Requires User Verification"
+        "Route ICP/UTM/landing conversion copy to digital-marketing-strategist, video brief/cue sheet to professional-video-director, and graphic overlays to motion-graphics-expert aligned on fps/safe-zones",
+        "Mark unexecuted external NLE renders, live analytics telemetry, and unrun production API benchmarks under Requires User Verification"
       ],
       "mustAvoid": [
         "Skipping contract freeze between prompt schemas and backend API DTOs",

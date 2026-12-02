@@ -54,7 +54,8 @@ test("repository validation passes with zero errors and zero warnings", () => {
   const result = validateRepository(DEFAULT_REPO_ROOT);
   assert.equal(result.errors.length, 0, `Unexpected validation errors: ${JSON.stringify(result.errors, null, 2)}`);
   assert.equal(result.warnings.length, 0, `Unexpected validation warnings: ${JSON.stringify(result.warnings, null, 2)}`);
-  assert.equal(result.skills.length, 7);
+  assert.equal(result.skills.length, 8);
+  assert.ok(result.unifiedBundle, "Unified bundle validation must run when bundles/skilvex-studio exists");
 });
 
 test("frontmatter parser handles folded scalars, nested metadata, and syntax errors", () => {
@@ -79,6 +80,12 @@ Hello`;
 
   const broken = parseSkillDocument("---\nname: oops\n# missing closer");
   assert.ok(broken.parseErrors.length > 0);
+
+  const tabIndented = parseSkillDocument("---\nname: oops\nmetadata:\n\tauthor: test\n---\n# Hi");
+  assert.ok(tabIndented.parseErrors.some((e) => e.includes("Tab indentation")));
+
+  const dupKey = parseSkillDocument("---\nname: a\nname: b\ndescription: hi\n---\n# Hi");
+  assert.ok(dupKey.parseErrors.some((e) => e.includes("Duplicate frontmatter key")));
 });
 
 test("validator rejects mismatched directory and frontmatter name", () => {

@@ -23,17 +23,18 @@ Before tagging a release on `main`:
 1. **Verify Clean Workspace & Line Endings**
    - Ensure no `.DS_Store`, `Thumbs.db`, `.env`, or scratch files exist in `skills/`.
    - Confirm `package.json`, `CHANGELOG.md`, and `skills/*/SKILL.md` metadata versions align.
-2. **Run Full Automated Validation & Tests**
+2. **Rebuild Unified Bundle & Run Validation / Tests**
    ```bash
+   npm run build:unified
    npm run validate
    npm test
    ```
-   Confirm zero errors, zero warnings, zero broken links, and 100% passing test assertions.
+   Confirm zero errors, zero warnings, zero broken links, zero unified-bundle drift, and 100% passing test assertions.
 3. **Build Cross-Platform ZIP Distribution Bundles**
    ```bash
    npm run package
    ```
-   This emits one `.zip` archive per active skill under `dist/` (plus `dist/manifest.json` with SHA-256 checksums) with `SKILL.md` positioned directly at archive root for Claude.ai and Gemini Apps imports.
+   This emits one `.zip` archive per active skill plus the single-install `dist/skilvex-studio.zip` under `dist/` (with `dist/manifest.json` SHA-256 checksums) and `SKILL.md` positioned directly at archive root for Claude.ai and Gemini Apps imports.
 4. **Inspect Generated Archives**
    - Confirm every archive contains only `SKILL.md`, `references/`, `assets/`, and optional `scripts/`.
    - Confirm file count per skill remains well below 200 files.

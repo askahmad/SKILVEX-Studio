@@ -1,6 +1,6 @@
 # SKILVEX Studio — System Architecture
 
-> **Status:** Complete 7-Skill Ecosystem Architecture (v0.2.0)
+> **Status:** Unified 8-Skill Ecosystem Architecture (v0.3.0)
 > **Standard:** [Agent Skills Open Standard](https://agentskills.io) (`SKILL.md`)
 
 ## 1. Executive Summary
@@ -46,6 +46,8 @@ Every skill is designed around **truthful capability boundaries**: workflows nev
 ```text
 SKILVEX-Studio/
 ├── .github/                  # Issue forms, PR checklist, CI validation workflow
+├── bundles/
+│   └── skilvex-studio/       # Compiled single-install smart router (generated from skills/)
 ├── docs/
 │   ├── ARCHITECTURE.md       # System design, standards, security, orchestration model
 │   ├── IMPLEMENTATION_PLAN.md# Phased delivery roadmap & exit criteria
@@ -54,14 +56,19 @@ SKILVEX-Studio/
 │   ├── SKILL_AUTHORING_GUIDE.md
 │   └── install/              # Per-platform installation & limitation guides
 ├── evals/                    # Realistic task scenarios, rubrics & boundary tests
-├── scripts/                  # Zero-dependency Node.js validator, security scanner & ZIP packager
+├── scripts/                  # Zero-dependency validator, security scanner, unified compiler & ZIP packager
 │   └── lib/
-├── skills/
-│   ├── README.md             # Registry of active (Phase 1) & planned (Phase 2) skills
-│   ├── master-orchestrator/  # Phase 1 (Implemented)
-│   ├── premium-frontend-designer/ # Phase 1 (Implemented)
-│   └── fullstack-engineer/   # Phase 1 (Implemented)
-└── tests/                    # Automated positive/negative validation, ZIP & scenario tests
+├── skills/                   # Single source of truth for all 8 modular specialists
+│   ├── README.md
+│   ├── master-orchestrator/
+│   ├── premium-frontend-designer/
+│   ├── fullstack-engineer/
+│   ├── digital-marketing-strategist/
+│   ├── professional-video-director/
+│   ├── motion-graphics-expert/
+│   ├── advanced-prompt-engineer/
+│   └── ai-automation-engineer/
+└── tests/                    # Automated validation, script, unified-bundle, ZIP & scenario tests
 ```
 
 ---
@@ -91,21 +98,24 @@ skills/<skill-name>/
 
 ---
 
-## 5. Modular 7-Skill Ecosystem Architecture
+## 5. Modular 8-Skill Ecosystem & Single-Install Smart Router
 
-SKILVEX Studio decomposes complex digital product and AI workflows into **one central orchestrator** and **six domain specialists**, phased cleanly so each skill is validated before expansion:
+SKILVEX Studio decomposes complex digital product, growth, media, and AI workflows into **one central orchestrator** and **seven domain specialists**, and compiles them via `scripts/build-unified-skill.mjs` into **one unified package** (`bundles/skilvex-studio/` + `dist/skilvex-studio.zip`) so users can install a single skill and get automatic specialist routing:
 
 ```mermaid
 flowchart TD
-    User["User Request"] --> MO["master-orchestrator (Phase 1)"]
-    MO -->|"UI / UX / Design Systems"| PFD["premium-frontend-designer (Active)"]
-    MO -->|"APIs / DB / Auth / Tests"| FSE["fullstack-engineer (Active)"]
-    MO -->|"Video Production & Cuts"| PVD["professional-video-director (Active)"]
-    MO -->|"Motion & Kinetic Systems"| MGE["motion-graphics-expert (Active)"]
-    MO -->|"Prompt & Eval Systems"| APE["advanced-prompt-engineer (Active)"]
-    MO -->|"Agentic & Workflow Pipelines"| AAE["ai-automation-engineer (Active)"]
+    User["User Request"] --> Router["skilvex-studio (Single-Install Router)"]
+    Router -->|"Multi-Domain"| MO["master-orchestrator"]
+    Router -->|"UI / UX / WCAG"| PFD["premium-frontend-designer"]
+    Router -->|"APIs / DB / Auth / Tests"| FSE["fullstack-engineer"]
+    Router -->|"ICP / Funnel / SEO / UTMs"| DMS["digital-marketing-strategist"]
+    Router -->|"Video Scripts / Cuts / Audio"| PVD["professional-video-director"]
+    Router -->|"Motion & Kinetic Systems"| MGE["motion-graphics-expert"]
+    Router -->|"Prompt & Eval Systems"| APE["advanced-prompt-engineer"]
+    Router -->|"Agentic & Workflow Pipelines"| AAE["ai-automation-engineer"]
 
     PFD <-->|"Design Tokens & API Contracts"| FSE
+    DMS <-->|"Message Match & Tracking"| PFD
     PVD <-->|"Timing & Brand Visual System"| MGE
     APE <-->|"Structured Prompts & Guardrails"| AAE
     MO -->|"Integration QA & Delivery Report"| Report["Verified Delivery Summary"]
@@ -116,12 +126,13 @@ flowchart TD
 | Skill | Phase | Role & Core Responsibility |
 | :--- | :--- | :--- |
 | `master-orchestrator` | **Phase 1 (Active)** | Requirement intake, domain classification, installed-skill discovery, DAG subtask planning, contract synchronization, cross-skill QA, final delivery reporting. |
-| `premium-frontend-designer` | **Phase 1 (Active)** | Design system architecture, typography/spacing/color tokens, WCAG 2.2 accessibility, state completeness, responsive layouts, Core Web Vitals performance, anti-cliché UI craftsmanship. |
-| `fullstack-engineer` | **Phase 1 (Active)** | System boundaries, API contract design (RFC 9457 errors, validation), relational schema & safe expand/contract migrations, OWASP security, testing pyramid, observability, failure recovery. |
-| `professional-video-director` | **Phase 2 (Active)** | Scripting, shot lists, storyboards, retention pacing, `-14 LUFS` audio targets, aspect safe zones, edit cue sheets (without claiming live NLE execution unless local CLI tools exist). |
-| `motion-graphics-expert` | **Phase 2 (Active)** | Keyframe easing physics, kinetic typography specs, 60fps SVG/CSS/WebGL/Remotion/After Effects/Lottie motion blueprints, reduced-motion fallbacks. |
-| `advanced-prompt-engineer` | **Phase 2 (Active)** | Layered cache-friendly prompt architecture, strict JSON schemas, tool-use disambiguation, delimiter-based injection defense, rubric evaluation matrices. |
-| `ai-automation-engineer` | **Phase 2 (Active)** | Deterministic vs agentic topology selection, idempotent state machines, retries/circuit breakers, HITL checkpoints, cost/latency budgeting, PII-redacted tracing. |
+| `premium-frontend-designer` | **Phase 1 (Active)** | Design system architecture, typography/spacing/color tokens, WCAG 2.2 accessibility, state completeness, responsive layouts, Core Web Vitals performance, contrast checker script. |
+| `fullstack-engineer` | **Phase 1 (Active)** | System boundaries, API contract design (RFC 9457 errors, validation), relational schema & safe expand/contract migrations, OWASP security, testing pyramid, SQL migration linter script. |
+| `professional-video-director` | **Phase 2 (Active)** | Scripting, shot lists, storyboards, retention pacing, `-14 LUFS` audio targets, aspect safe zones, edit cue sheets, WPM runtime estimator script. |
+| `motion-graphics-expert` | **Phase 2 (Active)** | Keyframe easing physics, kinetic typography specs, 60fps SVG/CSS/WebGL/Remotion/After Effects/Lottie motion blueprints, easing & frame validator script. |
+| `advanced-prompt-engineer` | **Phase 2 (Active)** | Layered cache-friendly prompt architecture, strict JSON schemas, tool-use disambiguation, delimiter-based injection defense, rubric evaluation matrices, prompt auditor script. |
+| `ai-automation-engineer` | **Phase 2 (Active)** | Deterministic vs agentic topology selection, idempotent state machines, retries/circuit breakers, HITL checkpoints, cost/latency budgeting, retry/budget estimator script. |
+| `digital-marketing-strategist` | **Phase 3 (Active)** | ICP positioning, gross-margin CAC/LTV unit economics, landing conversion wireframes, technical SEO, UTM governance, A/B statistical rigor, funnel metrics script. |
 
 ### Cross-Skill Contract & Handoff Protocol
 
@@ -131,7 +142,7 @@ When `master-orchestrator` coordinates multiple specialists, it enforces explici
    - Agree on entity fields, pagination format, validation rules, auth session behavior, and RFC 9457 error payload shapes before building forms or API handlers.
    - Map every backend failure mode (`401`, `403`, `404`, `409`, `422`, `429`, `5xx`) to an explicit UI recovery state.
 2. **Skill Availability Guardrail:**
-   - Before delegating to any specialist, `master-orchestrator` verifies whether that skill directory/entry is actually installed in the active agent environment. If a Phase 2 or custom skill is absent, it states the gap honestly and proceeds with documented baseline engineering/review steps rather than fabricating delegation.
+   - Before delegating to any specialist, `master-orchestrator` verifies whether that skill directory/entry is actually installed in the active agent environment (or bundled in `skilvex-studio`). If a specialist is absent in a partial install, it states the gap honestly and proceeds with documented baseline engineering/review steps rather than fabricating delegation.
 
 ---
 

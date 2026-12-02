@@ -6,42 +6,44 @@ Claude Code natively discovers Agent Skills stored in project-scoped (`.claude/s
 
 ## Installation Options
 
-### Option A: Project-Scoped Installation (Recommended for Teams)
+### Option A: Single-Skill Smart Router Install (Recommended)
 
-Copy the desired skill directories into your target repository's `.claude/skills/` folder:
+Install **`bundles/skilvex-studio`** once so Claude Code loads one smart router that picks the right specialist automatically for any request:
 
 **macOS / Linux (Bash):**
+```bash
+mkdir -p .claude/skills
+cp -R path/to/SKILVEX-Studio/bundles/skilvex-studio .claude/skills/
+```
+
+**Windows (PowerShell):**
+```powershell
+New-Item -ItemType Directory -Force -Path ".claude\skills" | Out-Null
+Copy-Item -Recurse -Force "path\to\SKILVEX-Studio\bundles\skilvex-studio" ".claude\skills\"
+```
+
+### Option B: Modular Specialist Install (Optional)
+
+If you only want individual skills without the unified router:
 ```bash
 mkdir -p .claude/skills
 cp -R path/to/SKILVEX-Studio/skills/* .claude/skills/
 rm -f .claude/skills/README.md
 ```
 
-**Windows (PowerShell):**
-```powershell
-New-Item -ItemType Directory -Force -Path ".claude\skills" | Out-Null
-Get-ChildItem "path\to\SKILVEX-Studio\skills" -Directory | ForEach-Object { Copy-Item -Recurse -Force $_.FullName ".claude\skills\" }
-```
-
-### Option B: User-Scoped Installation (Global Across Projects)
-
-Copy the skill folders to `~/.claude/skills/`:
-
-- **macOS / Linux:** `~/.claude/skills/<skill-name>/SKILL.md`
-- **Windows:** `$HOME\.claude\skills\<skill-name>\SKILL.md`
+*(Install either Option A or Option B—not both together—to prevent duplicate trigger matching. For user-wide installation, target `~/.claude/skills/`.)*
 
 ---
 
 ## Usage in Claude Code
 
-- **Automatic Discovery:** Start a session and describe a task matching a skill's `description` (e.g., *"Design a WCAG-compliant billing dashboard"* or *"Plan the architecture and API contracts for multi-tenant invoices"*).
-- **Direct Slash Invocation:** Invoke any installed skill explicitly with `/master-orchestrator`, `/premium-frontend-designer`, `/fullstack-engineer`, `/professional-video-director`, `/motion-graphics-expert`, `/advanced-prompt-engineer`, or `/ai-automation-engineer`.
+- **Automatic Discovery:** Start a session and describe any task (engineering, UI/UX, growth marketing, video, motion, prompts, or AI pipelines); Claude Code activates `skilvex-studio` and loads only the matching specialist playbook from `references/`.
+- **Direct Slash Invocation:** Invoke `/skilvex-studio` (Option A) or `/master-orchestrator`, `/fullstack-engineer`, etc. (Option B).
 
 ---
 
 ## Platform Capabilities & Limitations
 
-- **Filesystem Access:** Full workspace read/write (subject to Claude Code permission prompts or configured allowlists).
-- **Script Execution:** Supports running local scripts/tools (`node`, `npm`, `git`, test suites) when permitted by the user.
-- **Network Access:** Uses host/sandbox network configuration; SKILVEX Studio skills themselves make zero network calls.
-- **Vendor Extensions Note:** Claude Code supports extra frontmatter fields like `context: fork` and `allowed-tools: [Read, Grep]`. SKILVEX Studio omits these in universal skills so the same `SKILL.md` remains valid on Gemini Apps, Gemini CLI, Claude.ai, and Codex. Advanced users may fork a local copy and add `context: fork` if desired.
+- **Filesystem & Script Execution:** Full workspace read/write and local `Node.js >= 20` CLI execution (`scripts/*.mjs` deterministic helpers work cleanly when permitted by user confirmation).
+- **Network Access:** Uses host/sandbox network configuration; SKILVEX Studio skills and helpers make zero outbound network calls.
+- **Vendor Extensions Note:** Claude Code supports extra frontmatter fields like `context: fork` and tool-pattern `allowed-tools`. SKILVEX Studio omits these in universal skills so definitions stay valid across Gemini Apps, Gemini CLI, Claude.ai, and Codex.

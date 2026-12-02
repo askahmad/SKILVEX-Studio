@@ -1,6 +1,6 @@
 {
   "name": "skilvex-studio",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Open-source, cross-platform Agent Skills ecosystem built on the Agent Skills (SKILL.md) open standard.",
   "type": "module",
   "license": "Apache-2.0",
@@ -8,6 +8,7 @@
     "node": ">=20.0.0"
   },
   "scripts": {
+    "build:unified": "node scripts/build-unified-skill.mjs",
     "validate": "node scripts/validate-repo.mjs",
     "test": "node --test tests/*.test.mjs",
     "package": "node scripts/package-skills.mjs",

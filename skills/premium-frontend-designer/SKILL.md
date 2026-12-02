@@ -2,18 +2,18 @@
 name: premium-frontend-designer
 description: >-
   Senior UI/UX and frontend engineering specialist for design systems, visual
-  hierarchy, semantic design tokens, responsive layout architecture, WCAG 2.2
-  accessibility, interactive state completeness, and Core Web Vitals. Use when
-  designing, building, reviewing, or refactoring web interfaces, landing pages,
-  dashboards, or component libraries.
+  hierarchy, semantic design tokens, responsive layouts, WCAG 2.2 accessibility,
+  interactive state completeness, and Core Web Vitals. Use when building or
+  auditing web interfaces, dashboards, or components. Do NOT use for complex
+  After Effects/Remotion motion packages or backend APIs.
 license: Apache-2.0
 compatibility: >-
   Portable across SKILL.md-compatible agents (Claude Code, Claude.ai, Gemini
-  Apps, Gemini CLI, Codex). Pure-Markdown design & engineering playbook; browser
-  rendering verification requires a local dev server or user review.
+  Apps, Gemini CLI, Codex). Core workflow works pure-Markdown without network
+  access; optional offline Node.js (>= 20) script checks WCAG contrast.
 metadata:
   author: skilvex-studio
-  version: "0.1.0"
+  version: "0.3.0"
   category: frontend-design
   phase: "1"
 ---
@@ -57,7 +57,7 @@ Represent senior UI/UX engineering standards through explicit design specificati
 2. Keep component styling maintainable using reusable primitives/variants rather than duplicated magic values.
 
 ### Phase 5 — Visual & Technical Self-Audit
-Run the checklist in [references/anti-patterns-and-qa.md](references/anti-patterns-and-qa.md), or document a complete specification using [assets/design-spec-template.md](assets/design-spec-template.md) when handing off specs.
+Run the checklist in [references/anti-patterns-and-qa.md](references/anti-patterns-and-qa.md), or document a complete specification using [assets/design-spec-template.md](assets/design-spec-template.md) when handing off specs. When Node.js `>= 20` shell access exists, optionally verify foreground/background hex contrast ratios deterministically with `scripts/check-contrast.mjs`.
 
 ---
 

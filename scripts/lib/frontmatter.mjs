@@ -76,6 +76,12 @@ export function parseSkillDocument(rawContent) {
       continue;
     }
 
+    if (/^\s*\t/.test(line)) {
+      parseErrors.push(`Tab indentation is invalid in YAML at frontmatter line ${i + 2}.`);
+      i += 1;
+      continue;
+    }
+
     if (countIndent(line) > 0) {
       parseErrors.push(`Unexpected indentation at frontmatter line ${i + 2}: "${line}"`);
       i += 1;
@@ -98,6 +104,10 @@ export function parseSkillDocument(rawContent) {
       continue;
     }
 
+    if (Object.hasOwn(frontmatter, key)) {
+      parseErrors.push(`Duplicate frontmatter key "${key}" at line ${i + 2}.`);
+    }
+
     // Block scalar (>-, >, |-, |)
     if (rest === ">-" || rest === ">" || rest === "|-" || rest === "|") {
       const isFolded = rest.startsWith(">");
@@ -111,6 +121,9 @@ export function parseSkillDocument(rawContent) {
           blockLines.push("");
           j += 1;
           continue;
+        }
+        if (/^\s*\t/.test(nextLine)) {
+          parseErrors.push(`Tab indentation is invalid in YAML under "${key}".`);
         }
         const indent = countIndent(nextLine);
         if (indent === 0) break;
@@ -164,6 +177,9 @@ export function parseSkillDocument(rawContent) {
           j += 1;
           continue;
         }
+        if (/^\s*\t/.test(nextLine)) {
+          parseErrors.push(`Tab indentation is invalid in YAML under "${key}".`);
+        }
         if (countIndent(nextLine) === 0) break;
         childLines.push(nextLine);
         j += 1;
@@ -192,6 +208,9 @@ export function parseSkillDocument(rawContent) {
             continue;
           }
           const subKey = t.slice(0, cIdx).trim();
+          if (Object.hasOwn(obj, subKey)) {
+            parseErrors.push(`Duplicate nested key "${key}.${subKey}".`);
+          }
           const subVal = stripQuotes(t.slice(cIdx + 1));
           obj[subKey] = subVal;
         }

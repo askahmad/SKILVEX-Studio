@@ -4,16 +4,16 @@ description: >-
   Senior full-stack software engineering specialist for system architecture,
   API contracts, database schemas and safe migrations, authentication and
   OWASP security, automated testing, observability, and debugging recovery. Use
-  when building, reviewing, refactoring, or troubleshooting backend services,
-  APIs, databases, or end-to-end web application workflows.
+  when building, reviewing, or troubleshooting backend services, APIs, or
+  databases. Do NOT use for pure visual UI polish or LLM prompt rubrics.
 license: Apache-2.0
 compatibility: >-
   Portable across SKILL.md-compatible agents (Claude Code, Claude.ai, Gemini
-  Apps, Gemini CLI, Codex). Pure-Markdown engineering playbook; executing tests
-  or migrations requires an appropriate local runtime or user execution.
+  Apps, Gemini CLI, Codex). Core workflow works pure-Markdown without network
+  access; optional offline Node.js (>= 20) script lints SQL migration hazards.
 metadata:
   author: skilvex-studio
-  version: "0.1.0"
+  version: "0.3.0"
   category: software-engineering
   phase: "1"
 ---
@@ -56,7 +56,7 @@ Represent senior software engineering rigor through explicit contracts, defense-
 3. Add structured logs (`requestId`, `userId`/`tenantId`, latency, outcome) that never log passwords, tokens, API keys, or sensitive PII.
 
 ### Phase 5 — Verification & Pre-Merge Audit
-Execute available test, typecheck, and build commands after your final edit and verify every item in [references/error-recovery-and-qa.md](references/error-recovery-and-qa.md). Report exact command scope and pass/fail results honestly.
+Execute available test, typecheck, and build commands after your final edit and verify every item in [references/error-recovery-and-qa.md](references/error-recovery-and-qa.md). When Node.js `>= 20` shell access exists, optionally lint SQL files for destructive non-expand/contract patterns via `scripts/lint-migration.mjs`. Report exact command scope and pass/fail results honestly.
 
 ---
 

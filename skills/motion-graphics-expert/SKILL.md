@@ -2,18 +2,18 @@
 name: motion-graphics-expert
 description: >-
   Motion design and animation engineering specialist for keyframe easing
-  physics, kinetic typography, brand motion systems, 60fps CSS/SVG/Canvas/WebGL
-  web animations, programmatic Remotion compositions, and After Effects/Lottie
-  blueprints. Use when designing, implementing, optimizing, or debugging
-  digital motion, animated UI transitions, or video graphics packages.
+  physics, kinetic typography, 60fps CSS/SVG/Canvas/WebGL animations,
+  deterministic Remotion compositions, and After Effects/Lottie blueprints. Use
+  for animation choreography, easing curves, or frame timing. Do NOT use for
+  static layout tokens, WCAG form structure, or video voiceover scripts.
 license: Apache-2.0
 compatibility: >-
   Portable across SKILL.md-compatible agents (Claude Code, Claude.ai, Gemini
-  Apps, Gemini CLI, Codex). Pure-Markdown motion engineering playbook; rendering
-  video binaries or running live browser previews requires appropriate tools.
+  Apps, Gemini CLI, Codex). Core workflow works pure-Markdown without network
+  access; optional offline Node.js (>= 20) script validates easing and frame math.
 metadata:
   author: skilvex-studio
-  version: "0.2.0"
+  version: "0.3.0"
   category: motion-graphics
   phase: "2"
 ---
@@ -52,7 +52,7 @@ Build concrete CSS/WAAPI/React motion primitives, SVG path animations, Canvas re
 3. Cap simultaneous painted layers and SVG filters (`feGaussianBlur`, massive drop shadows) to avoid GPU memory thrashing on mobile browsers.
 
 ### Phase 5 — Blueprint Documentation & Self-Audit
-Document multi-scene motion specs with [assets/motion-spec-template.md](assets/motion-spec-template.md) and pass every gate in the QA checklist.
+Document multi-scene motion specs with [assets/motion-spec-template.md](assets/motion-spec-template.md) and pass every gate in the QA checklist. When Node.js `>= 20` shell access exists, optionally validate cubic-bezier curves, enter/exit asymmetry, Remotion frame counts, and composited CSS properties via `scripts/check-easing.mjs`.
 
 ---
 

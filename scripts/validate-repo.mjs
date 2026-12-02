@@ -22,6 +22,7 @@ export function validateRepository(repoRoot = DEFAULT_REPO_ROOT) {
       errors: [{ file: "skills", rule: "missing-skills-dir", message: "Missing skills/ directory." }],
       warnings: [],
       skills: [],
+      unifiedBundle: null,
     };
   }
 
@@ -43,20 +44,30 @@ export function validateRepository(repoRoot = DEFAULT_REPO_ROOT) {
     warnings.push(...res.warnings);
   }
 
-  // Validate repo-wide Markdown links & anchors (excluding inside skills/ already checked with strict containment)
+  // Validate compiled unified single-install router bundle if present
+  const unifiedBundleDir = path.join(repoRoot, "bundles", "skilvex-studio");
+  let unifiedBundle = null;
+  if (fs.existsSync(unifiedBundleDir)) {
+    unifiedBundle = validateSkillDirectory(unifiedBundleDir, repoRoot, {
+      enforceExpertiseSections: false,
+    });
+    errors.push(...unifiedBundle.errors);
+    warnings.push(...unifiedBundle.warnings);
+  }
+
+  // Validate repo-wide Markdown links & anchors (excluding skills/ and bundles/ already checked with strict containment)
   const allFiles = walkFiles(repoRoot, new Set(["node_modules", ".git", "dist", "tests"]));
   for (const filePath of allFiles) {
     const rel = path.relative(repoRoot, filePath).replace(/\\/g, "/");
 
-    // Security scan non-skill files (skills already scanned in validateSkillDirectory)
-    if (!rel.startsWith("skills/")) {
+    if (!rel.startsWith("skills/") && !rel.startsWith("bundles/")) {
       const secFindings = scanFileSecurity(filePath, repoRoot);
       for (const finding of secFindings) {
         errors.push({ file: finding.file, rule: finding.rule, message: finding.message });
       }
     }
 
-    if (!filePath.endsWith(".md") || rel.startsWith("skills/")) continue;
+    if (!filePath.endsWith(".md") || rel.startsWith("skills/") || rel.startsWith("bundles/")) continue;
 
     const mdContent = fs.readFileSync(filePath, "utf8");
     const links = extractRelativeLinks(mdContent);
@@ -127,6 +138,7 @@ export function validateRepository(repoRoot = DEFAULT_REPO_ROOT) {
     errors,
     warnings,
     skills: skillResults,
+    unifiedBundle,
   };
 }
 
@@ -137,6 +149,11 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   console.log("==================================");
   for (const skill of result.skills) {
     console.log(`- ${skill.dirName}: ${skill.lineCount} body lines, ${skill.fileCount} files`);
+  }
+  if (result.unifiedBundle) {
+    console.log(
+      `- bundles/${result.unifiedBundle.dirName}: ${result.unifiedBundle.lineCount} body lines, ${result.unifiedBundle.fileCount} files`
+    );
   }
 
   if (result.warnings.length > 0) {

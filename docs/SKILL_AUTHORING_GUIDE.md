@@ -92,10 +92,13 @@ See [`evals/README.md`](../evals/README.md) for the exact JSON schema and rubric
 
 ---
 
-## 6. Local Validation Checklist
+## 6. Local Validation & Unified Bundle Checklist
 
 ```bash
+npm run build:unified
 npm run validate
 npm test
 npm run package
 ```
+
+Running `npm run build:unified` updates `bundles/skilvex-studio/` automatically so the single-install smart router stays synchronized with every new modular skill.

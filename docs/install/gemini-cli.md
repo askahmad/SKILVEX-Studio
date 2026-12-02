@@ -1,12 +1,11 @@
 # Installing SKILVEX Studio in Gemini CLI
 
-Gemini CLI discovers skills adhering to the Agent Skills open standard from both workspace-scoped and user-scoped directories, loading YAML frontmatter at startup and activating full instructions on demand.
+Gemini CLI discovers skills adhering to the Agent Skills open standard from workspace and user directories, loading YAML frontmatter at boot and full instructions on demand.
 
 ---
 
 ## Discovery Precedence
 
-Gemini CLI searches skill directories in precedence order:
 1. **Workspace scope:** `.gemini/skills/<skill-name>/` or `.agents/skills/<skill-name>/`
 2. **User scope:** `~/.gemini/skills/<skill-name>/` (or `~/.agents/skills/<skill-name>/`)
 3. **Built-in / Extension scope**
@@ -15,34 +14,32 @@ Gemini CLI searches skill directories in precedence order:
 
 ## Installation Steps
 
-### Option A: Workspace Installation
+### Option A: Single-Skill Smart Router Install (Recommended)
+
+Copy **`bundles/skilvex-studio`** once so Gemini CLI discovers one compact entry point and dynamically loads only the specialist playbook needed per prompt:
 
 **macOS / Linux (Bash):**
 ```bash
 mkdir -p .gemini/skills
-cp -R path/to/SKILVEX-Studio/skills/* .gemini/skills/
-rm -f .gemini/skills/README.md
+cp -R path/to/SKILVEX-Studio/bundles/skilvex-studio .gemini/skills/
 ```
 
 **Windows (PowerShell):**
 ```powershell
 New-Item -ItemType Directory -Force -Path ".gemini\skills" | Out-Null
-Get-ChildItem "path\to\SKILVEX-Studio\skills" -Directory | ForEach-Object { Copy-Item -Recurse -Force $_.FullName ".gemini\skills\" }
+Copy-Item -Recurse -Force "path\to\SKILVEX-Studio\bundles\skilvex-studio" ".gemini\skills\"
 ```
 
-*(Using `.agents/skills/` instead of `.gemini/skills/` also enables sharing the exact same installed folder with OpenAI Codex in the same repository.)*
+*(Using `.agents/skills/` instead of `.gemini/skills/` shares the exact same folder cleanly with OpenAI Codex.)*
 
-### Option B: Global User Installation
+### Option B: Modular Specialist Install (Optional)
 
-Copy the skill folders to:
-- **macOS / Linux:** `~/.gemini/skills/<skill-name>/`
-- **Windows:** `$HOME\.gemini\skills\<skill-name>\`
+Copy individual directories from `skills/` (excluding `skills/README.md`) if you prefer separate skills; avoid installing both Option A and Option B together.
 
 ---
 
 ## Platform Capabilities & Limitations
 
-- **Filesystem Access:** Full local repository read/write subject to Gemini CLI approval prompts and workspace boundaries.
-- **Script Execution:** Supports running local commands (`node`, `npm`, `git`, test suites) via tool calls with user approval / sandbox policies.
-- **Network Access:** Follows host or sandbox network configuration; SKILVEX Studio skills make zero network calls themselves.
-- **Progressive Disclosure:** Gemini CLI injects only `name` and `description` at session startup and loads `SKILL.md` + `references/` on activation. Keep `SKILL.md` concise (<500 lines) — all SKILVEX Studio skills enforce this via CI.
+- **Filesystem & Script Execution:** Workspace read/write and local `Node.js >= 20` CLI helpers (`scripts/*.mjs`) run subject to Gemini CLI approval and sandbox settings.
+- **Network Access:** Follows host or sandbox network configuration; SKILVEX Studio skills make zero outbound network calls.
+- **Progressive Disclosure:** At startup Gemini CLI reads only `skilvex-studio`'s single `name` + `description` block, loading the router and matched `references/<specialist>--SKILL.md` only when triggered.

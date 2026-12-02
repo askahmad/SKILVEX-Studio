@@ -4,6 +4,17 @@ All notable changes to **SKILVEX Studio** are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.0] - 2026-12-02
+
+### Added
+- **Unified Single-Install Smart Router (`bundles/skilvex-studio/` & `dist/skilvex-studio.zip`):** Added `scripts/build-unified-skill.mjs` (`npm run build:unified`) compiling all modular skills from `skills/` into one `agentskills.io`-compliant package that routes user intent dynamically and loads only the matching specialist playbook on demand.
+- **New 8th Specialist Skill (`skills/digital-marketing-strategist/`):** ICP positioning, gross-margin CAC/LTV unit economics, funnel diagnostics, landing-page conversion blueprints, technical SEO, lowercase UTM governance, A/B statistical rigor, `evals/digital-marketing-strategist.evals.json`, and `scripts/funnel-metrics.mjs`.
+- **Optional Deterministic Offline CLI Helpers (`scripts/`):** Added zero-dependency offline Node.js tools across all 7 domain specialists (`check-contrast.mjs`, `lint-migration.mjs`, `calc-script-timing.mjs`, `check-easing.mjs`, `audit-prompt.mjs`, `estimate-pipeline-budget.mjs`, `funnel-metrics.mjs`) with pure-Markdown fallback preserved for web environments.
+- **Expanded Validator & Test Coverage:** Hardened `scripts/lib/frontmatter.mjs` against tab indentation and duplicate YAML keys; added `tests/unified-skill.test.mjs` (verifying zero drift between `skills/` and `bundles/skilvex-studio/`) and `tests/skill-scripts.test.mjs` (exercising all 7 helper scripts).
+
+### Changed
+- Sharpened `description` trigger boundaries (`Do NOT use for...`) across all specialist `SKILL.md` files and updated `master-orchestrator`, `package-skills.mjs`, docs, and installation guides to feature 1-click unified installation alongside modular per-skill packages.
+
 ## [0.2.0] - 2026-12-02
 
 ### Added

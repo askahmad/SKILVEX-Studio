@@ -7,48 +7,46 @@ OpenAI Codex discovers skills following the open `SKILL.md` specification under 
 ## Discovery Scopes
 
 Codex scans skills from the most specific directory upward:
-1. `$CWD/.agents/skills/<skill-name>/` (current working subdirectory)
-2. `$REPO_ROOT/.agents/skills/<skill-name>/` (repository-scoped, team-shared)
-3. `$HOME/.agents/skills/<skill-name>/` (global personal skills)
-4. System / admin paths
+1. `$CWD/.agents/skills/<skill-name>/`
+2. `$REPO_ROOT/.agents/skills/<skill-name>/`
+3. `$HOME/.agents/skills/<skill-name>/`
 
-> **Codex Note:** Keep standing repo rules (build commands, lint commands, formatting standards) in `AGENTS.md`, and use `.agents/skills/` for modular, task-specific workflows like SKILVEX Studio specialists.
+> **Codex Note:** Keep standing repo rules (build, test, formatting commands) in `AGENTS.md`, and use `.agents/skills/` for modular task capabilities.
 
 ---
 
 ## Installation Steps
 
-### Option A: Repository-Scoped Installation
+### Option A: Single-Skill Smart Router Install (Recommended)
+
+Copy **`bundles/skilvex-studio`** so Codex loads one unified skill that selects only the needed specialist playbook on demand:
 
 **macOS / Linux (Bash):**
 ```bash
 mkdir -p .agents/skills
-cp -R path/to/SKILVEX-Studio/skills/* .agents/skills/
-rm -f .agents/skills/README.md
+cp -R path/to/SKILVEX-Studio/bundles/skilvex-studio .agents/skills/
 ```
 
 **Windows (PowerShell):**
 ```powershell
 New-Item -ItemType Directory -Force -Path ".agents\skills" | Out-Null
-Get-ChildItem "path\to\SKILVEX-Studio\skills" -Directory | ForEach-Object { Copy-Item -Recurse -Force $_.FullName ".agents\skills\" }
+Copy-Item -Recurse -Force "path\to\SKILVEX-Studio\bundles\skilvex-studio" ".agents\skills\"
 ```
 
-### Option B: Global User Installation
+### Option B: Modular Specialist Install (Optional)
 
-Copy the skill folders into `$HOME/.agents/skills/` (`~/.agents/skills/` on macOS/Linux, `$HOME\.agents\skills\` on Windows).
+Copy individual directories from `skills/` (excluding `skills/README.md`) if you prefer separate skills instead of `bundles/skilvex-studio`. Do not install both simultaneously.
 
 ---
 
 ## Usage in Codex
 
-- **Automatic Matching:** Codex reads every skill's YAML frontmatter (`name`, `description`) at startup and activates relevant skills dynamically.
-- **Explicit Invocation:** Reference a skill directly using `$` syntax in your prompt, e.g. `$master-orchestrator`, `$premium-frontend-designer`, `$fullstack-engineer`, `$professional-video-director`, `$motion-graphics-expert`, `$advanced-prompt-engineer`, or `$ai-automation-engineer`.
+- **Automatic Matching:** Codex reads the single `skilvex-studio` metadata block at startup and triggers it whenever a request matches any supported specialty.
+- **Explicit Invocation:** Reference `$skilvex-studio` directly in your prompt (or individual `$fullstack-engineer`, `$digital-marketing-strategist`, etc., if using Option B).
 
 ---
 
 ## Platform Capabilities & Limitations
 
-- **Filesystem Access:** Operates inside the active repository/workspace governed by Codex's sandbox policy (`read-only`, `workspace-write`, etc.).
-- **Script Execution:** Shell commands run under Codex's approval and sandbox policy.
-- **Network Access:** Outbound network access is typically disabled inside default `workspace-write` sandboxes unless explicitly enabled. SKILVEX Studio skills require zero outbound network calls or package downloads.
-- **Reference File Types:** All Markdown, JSON, YAML, and template files inside `references/` and `assets/` are readable directly via local workspace tools.
+- **Filesystem & Script Execution:** Operates inside the repo sandbox policy (`read-only`, `workspace-write`). Optional `Node.js >= 20` scripts in `scripts/` run fully offline when Node is installed locally.
+- **Network Access:** Outbound network access is typically disabled in default `workspace-write` sandboxes; SKILVEX Studio skills require zero network access.

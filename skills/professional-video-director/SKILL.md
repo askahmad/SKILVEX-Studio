@@ -4,16 +4,16 @@ description: >-
   Video production director and editorial architect for scripting, visual
   storyboarding, shot lists, audience retention pacing, audio loudness
   standards, aspect-ratio safe zones, and edit assembly blueprints. Use when
-  planning, scripting, structuring, reviewing, or diagnosing product launches,
-  tutorials, talking-head reels, commercials, or documentary edits.
+  planning, scripting, or diagnosing video shoots and edits. Do NOT use for
+  coding CSS/Remotion easing curves or marketing attribution models.
 license: Apache-2.0
 compatibility: >-
   Portable across SKILL.md-compatible agents (Claude Code, Claude.ai, Gemini
-  Apps, Gemini CLI, Codex). Pure-Markdown production playbook; actual video
-  rendering or NLE editing requires external media tools or user execution.
+  Apps, Gemini CLI, Codex). Core workflow works pure-Markdown without network
+  access; optional offline Node.js (>= 20) script estimates spoken WPM timing.
 metadata:
   author: skilvex-studio
-  version: "0.2.0"
+  version: "0.3.0"
   category: video-production
   phase: "2"
 ---
@@ -52,7 +52,7 @@ Represent broadcast and digital production standards through documented specific
 2. When bespoke animated overlays or kinetic titles are required, hand off locked timecodes, safe-zone masks, and style direction to `motion-graphics-expert` (if installed) or document static timing notes clearly.
 
 ### Phase 6 — Technical Delivery Spec & Pre-Export QA
-Package complete pre-production or post-production deliverables using [assets/production-brief-template.md](assets/production-brief-template.md) and verify every gate in the QA checklist.
+Package complete pre-production or post-production deliverables using [assets/production-brief-template.md](assets/production-brief-template.md) and verify every gate in the QA checklist. When Node.js `>= 20` shell access exists, optionally check spoken script word-count runtime at target WPM via `scripts/calc-script-timing.mjs`.
 
 ---
 

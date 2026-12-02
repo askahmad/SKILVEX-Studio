@@ -1,19 +1,19 @@
 ---
 name: ai-automation-engineer
 description: >-
-  AI systems and workflow automation engineer for deterministic LLM pipelines,
-  agentic state machines, idempotency and retry/circuit-breaker design,
-  human-in-the-loop approval gates, cost and latency budgets, and LLM
-  observability. Use when architecting, implementing, scaling, or debugging
-  AI workflows, multi-step agents, batch jobs, or tool-calling automations.
+  AI systems and workflow automation engineer for deterministic vs agentic
+  topologies, idempotent state machines, retries/circuit breakers,
+  human-in-the-loop gates, cost/latency budgets, and LLM tracing. Use when
+  architecting or debugging AI pipelines and queues. Do NOT use for tuning
+  single-prompt wording, JSON Schema design, or marketing funnel copy.
 license: Apache-2.0
 compatibility: >-
   Portable across SKILL.md-compatible agents (Claude Code, Claude.ai, Gemini
-  Apps, Gemini CLI, Codex). Pure-Markdown systems engineering playbook; live
-  API pipelines or queue workers require local runtimes and user credentials.
+  Apps, Gemini CLI, Codex). Core workflow works pure-Markdown without network
+  access; optional offline Node.js (>= 20) script estimates retry/cost budgets.
 metadata:
   author: skilvex-studio
-  version: "0.2.0"
+  version: "0.3.0"
   category: ai-engineering
   phase: "2"
 ---
@@ -50,7 +50,7 @@ Represent production AI systems engineering standards through deterministic stat
 2. Stabilize prompt prefixes for caching, cap input context budgets, and emit structured trace spans (`runId`, `stepId`, `model`, `inputTokens`, `outputTokens`, `latencyMs`, `status`) with sensitive PII/tokens redacted.
 
 ### Phase 5 — Blueprint Delivery & Verification
-Document production automations using [assets/automation-blueprint-template.md](assets/automation-blueprint-template.md) and pass all pre-ship QA checks.
+Document production automations using [assets/automation-blueprint-template.md](assets/automation-blueprint-template.md) and pass all pre-ship QA checks. When Node.js `>= 20` shell access exists, optionally model expected vs worst-case retry token/cost ceilings via `scripts/estimate-pipeline-budget.mjs`.
 
 ---
 

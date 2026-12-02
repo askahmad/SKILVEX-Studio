@@ -69,6 +69,15 @@ All four remaining core specialists are implemented, scenario-tested, and packag
 
 ---
 
-## Phase 3 — Community Extensions & Live Benchmark Harnesses (Future)
+## Phase 3 — Digital Marketing, Deterministic Helpers & Single-Install Smart Router (Completed in `v0.3.0`)
+
+- Added `skills/digital-marketing-strategist/` + `evals/digital-marketing-strategist.evals.json`.
+- Added optional offline `scripts/*.mjs` verification tools across all 7 domain specialists (`check-contrast.mjs`, `lint-migration.mjs`, `calc-script-timing.mjs`, `check-easing.mjs`, `audit-prompt.mjs`, `estimate-pipeline-budget.mjs`, `funnel-metrics.mjs`).
+- Built `scripts/build-unified-skill.mjs` compiling `bundles/skilvex-studio/` and `dist/skilvex-studio.zip` so users can install **one** package that dynamically selects and loads only the matched specialist playbook on demand.
+- Hardened `scripts/lib/frontmatter.mjs` against tab indentation and duplicate YAML keys; added `tests/unified-skill.test.mjs` and `tests/skill-scripts.test.mjs`.
+
+---
+
+## Phase 4 — Community Extensions & Live Benchmark Harnesses (Future)
 - Community-contributed vertical specialist packs validated through `.github/ISSUE_TEMPLATE/new_skill_proposal.yml`.
 - Optional provider-specific live eval harnesses (kept strictly separate from zero-dependency static CI).
