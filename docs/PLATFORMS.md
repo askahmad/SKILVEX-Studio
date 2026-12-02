@@ -1,0 +1,48 @@
+# Cross-Platform Compatibility Matrix
+
+OmniForge AI skills are built on the [Agent Skills open standard](https://agentskills.io) (`SKILL.md`). While the core Markdown workflow model is portable across platforms, **runtimes do not share identical filesystem, script, network, or packaging capabilities**.
+
+This document defines verified operational differences so contributors and users know exactly what works everywhere and where platform boundaries apply.
+
+---
+
+## Master Comparison Matrix
+
+| Capability | Claude Code | Claude.ai (Web / Desktop) | Gemini Apps (Web / Mobile) | Gemini CLI | OpenAI Codex |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **Discovery / Install Path** | `.claude/skills/` or `~/.claude/skills/` | Settings / Capabilities / Skills (ZIP upload) | Customize -> Skills (`SKILL.md` / folder upload) | `.gemini/skills/`, `.agents/skills/`, or `~/.gemini/skills/` | `$CWD/.agents/skills/`, `$REPO_ROOT/.agents/skills/`, `$HOME/.agents/skills/` |
+| **Progressive Disclosure** | Loads frontmatter first; body on match/slash command | Loads uploaded skill metadata; body on activation | Loads skill metadata; triggers automatically or via `@` / `/` | Loads frontmatter at boot; pulls full `SKILL.md` via skill activation | Loads frontmatter at boot; triggers automatically or via `$skill-name` |
+| **Local Workspace Filesystem** | Read/write workspace (with approval rules) | **No direct local disk access** (isolated container + chat uploads only) | **No local disk access** (chat uploads & Workspace connectors only) | Read/write workspace (with approval / sandbox) | Read/write workspace (scoped by sandbox mode) |
+| **Script Execution** | Local shell, Node, Python, Git (user-approved) | Isolated container Python & Bash only (when Code Execution enabled) | **No arbitrary local shell execution** | Local shell & scripts (user-approved / sandboxed) | Local shell & scripts (sandbox & approval controlled) |
+| **Outbound Network** | Host / configured sandbox network | **Disabled by default** in isolated execution container | Managed platform search/Workspace connectors only; no custom egress | Host / configured sandbox network | Disabled by default in sandboxed execution unless permitted |
+| **Reference & Asset Files** | All text/code/config files in skill dir | Documents, text, Markdown, JSON, CSV, images (~200 file bundle cap) | Markdown, text, supported uploaded docs | All text/code/config files in skill dir | All text/code/config files in skill dir |
+| **Vendor Extensions** | Supports `context: fork`, tool-specific `allowed-tools` | Strict `name` rules + flat-root ZIP constraint | Native UI import + `/` or `@` mention triggers | Extension & workspace precedence tiers | `$skill-name` explicit invocation; distinct from `AGENTS.md` |
+
+---
+
+## Key Portability Rules in OmniForge AI
+
+1. **Pure-Markdown Core Workflows:**
+   - Every Phase 1 OmniForge skill (`master-orchestrator`, `premium-frontend-designer`, `fullstack-engineer`) delivers complete engineering workflows, decision matrices, checklists, and deliverable templates using **portable Markdown only** (`SKILL.md`, `references/*.md`, `assets/*.md`).
+   - None of the Phase 1 skills require Python, Node.js, shell execution, or outbound internet access at agent runtime.
+
+2. **Avoid Harness-Locked Frontmatter in Universal Skills:**
+   - Features like Claude Code's `context: fork` or tool-specific `allowed-tools` identifiers (`Read`, `Grep`, `run_command`) are not portable across all five platforms.
+   - Universal OmniForge skills omit `context` and `allowed-tools` so every platform parses the frontmatter cleanly without dropping or misinterpreting rules.
+
+3. **Respect Hosted Uploader Bundle Constraints:**
+   - Claude.ai rejects overly nested ZIP archives (e.g., zipped parent folders containing multiple unrelated directories or macOS `__MACOSX` metadata) and caps bundles at ~200 files.
+   - Use `npm run package` to emit clean, flat-root archives (`dist/<skill-name>.zip`) where `SKILL.md` sits directly at the ZIP root.
+
+4. **Never Assume External Tools or Network Egress:**
+   - Skills must never instruct the agent to `curl` remote instructions, run `pip install` / `npm install` blindly inside restricted containers, or pretend unavailable local tools (like Figma MCP, Adobe After Effects, or live databases) are connected.
+
+---
+
+## Per-Platform Installation Guides
+
+- [Claude Code Installation Guide](install/claude-code.md)
+- [Claude.ai Custom Skills Installation Guide](install/claude-ai.md)
+- [Gemini Apps Installation Guide](install/gemini-apps.md)
+- [Gemini CLI Installation Guide](install/gemini-cli.md)
+- [OpenAI Codex Installation Guide](install/codex.md)

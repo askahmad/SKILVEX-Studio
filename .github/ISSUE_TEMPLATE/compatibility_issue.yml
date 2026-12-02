@@ -1,0 +1,36 @@
+name: Platform Compatibility Issue
+description: Report differences, upload failures, or parsing bugs on Claude Code, Claude.ai, Gemini Apps, Gemini CLI, or Codex.
+title: "[Compatibility]: "
+labels: ["compatibility", "triage"]
+body:
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Target Platform
+      options:
+        - Claude Code
+        - Claude.ai (ZIP upload / web)
+        - Gemini Apps
+        - Gemini CLI
+        - OpenAI Codex
+        - Other SKILL.md Agent
+    validations:
+      required: true
+  - type: input
+    id: skill
+    attributes:
+      label: Skill Name or Bundle
+      placeholder: "e.g., master-orchestrator (v0.1.0)"
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Observed Behavior & Error Output
+      description: Include upload errors, frontmatter warnings, discovery failures, or sandbox constraints.
+    validations:
+      required: true
+  - type: textarea
+    id: workaround
+    attributes:
+      label: Proposed Documentation or Skill Adjustment (Optional)

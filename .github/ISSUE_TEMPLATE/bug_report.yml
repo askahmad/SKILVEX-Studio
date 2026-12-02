@@ -1,0 +1,46 @@
+name: Bug Report
+description: Report a broken skill workflow, validator bug, broken link, or inaccurate instruction.
+title: "[Bug]: "
+labels: ["bug", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: Thank you for helping keep OmniForge AI accurate and reliable.
+  - type: dropdown
+    id: component
+    attributes:
+      label: Affected Area
+      options:
+        - skills/master-orchestrator
+        - skills/premium-frontend-designer
+        - skills/fullstack-engineer
+        - Validation / Packaging Scripts
+        - Documentation / Install Guides
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Describe the issue, broken rule, or inaccurate guidance clearly.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps or Prompt to Reproduce
+      description: Include the prompt, file path, or command (`npm run validate`, etc.) that reproduces the issue.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected Behavior
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Runtime / Platform & Node Version
+      placeholder: "e.g., Claude Code 2.x, Gemini CLI 0.x, Windows 11, Node v24.16.0"

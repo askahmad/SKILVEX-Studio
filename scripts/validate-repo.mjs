@@ -1,0 +1,158 @@
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { scanFileSecurity, walkFiles } from "./lib/security-rules.mjs";
+import {
+  extractMarkdownAnchors,
+  extractRelativeLinks,
+  validateSkillDirectory,
+} from "./lib/skill-validator.mjs";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+export const DEFAULT_REPO_ROOT = path.resolve(__dirname, "..");
+
+export function validateRepository(repoRoot = DEFAULT_REPO_ROOT) {
+  const errors = [];
+  const warnings = [];
+  const skillsRoot = path.join(repoRoot, "skills");
+
+  if (!fs.existsSync(skillsRoot)) {
+    return {
+      ok: false,
+      errors: [{ file: "skills", rule: "missing-skills-dir", message: "Missing skills/ directory." }],
+      warnings: [],
+      skills: [],
+    };
+  }
+
+  const skillDirs = fs
+    .readdirSync(skillsRoot, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory())
+    .map((entry) => path.join(skillsRoot, entry.name));
+
+  const installedSkillNames = new Set(skillDirs.map((d) => path.basename(d)));
+  const skillResults = [];
+
+  for (const dir of skillDirs) {
+    const res = validateSkillDirectory(dir, repoRoot, {
+      installedSkillNames,
+      enforceExpertiseSections: true,
+    });
+    skillResults.push(res);
+    errors.push(...res.errors);
+    warnings.push(...res.warnings);
+  }
+
+  // Validate repo-wide Markdown links & anchors (excluding inside skills/ already checked with strict containment)
+  const allFiles = walkFiles(repoRoot, new Set(["node_modules", ".git", "dist", "tests"]));
+  for (const filePath of allFiles) {
+    const rel = path.relative(repoRoot, filePath).replace(/\\/g, "/");
+
+    // Security scan non-skill files (skills already scanned in validateSkillDirectory)
+    if (!rel.startsWith("skills/")) {
+      const secFindings = scanFileSecurity(filePath, repoRoot);
+      for (const finding of secFindings) {
+        errors.push({ file: finding.file, rule: finding.rule, message: finding.message });
+      }
+    }
+
+    if (!filePath.endsWith(".md") || rel.startsWith("skills/")) continue;
+
+    const mdContent = fs.readFileSync(filePath, "utf8");
+    const links = extractRelativeLinks(mdContent);
+    for (const rawLink of links) {
+      const [filePart, anchorPart] = rawLink.split("#");
+      const targetPath = path.resolve(path.dirname(filePath), filePart);
+      if (!fs.existsSync(targetPath)) {
+        errors.push({
+          file: rel,
+          rule: "broken-repo-link",
+          message: `Broken relative link "${rawLink}".`,
+        });
+        continue;
+      }
+      if (anchorPart && targetPath.endsWith(".md")) {
+        const anchors = extractMarkdownAnchors(fs.readFileSync(targetPath, "utf8"));
+        if (!anchors.has(anchorPart)) {
+          errors.push({
+            file: rel,
+            rule: "broken-repo-anchor",
+            message: `Heading anchor "#${anchorPart}" not found in "${filePart}".`,
+          });
+        }
+      }
+    }
+  }
+
+  // Validate eval coverage for every active skill
+  const evalsDir = path.join(repoRoot, "evals");
+  for (const skillName of installedSkillNames) {
+    const evalPath = path.join(evalsDir, `${skillName}.evals.json`);
+    if (!fs.existsSync(evalPath)) {
+      errors.push({
+        file: `evals/${skillName}.evals.json`,
+        rule: "missing-eval-suite",
+        message: `Active skill "${skillName}" is missing an evaluation file at evals/${skillName}.evals.json.`,
+      });
+      continue;
+    }
+
+    try {
+      const parsedEval = JSON.parse(fs.readFileSync(evalPath, "utf8"));
+      if (parsedEval.skill !== skillName) {
+        errors.push({
+          file: `evals/${skillName}.evals.json`,
+          rule: "eval-skill-mismatch",
+          message: `Eval "skill" field ("${parsedEval.skill}") does not match "${skillName}".`,
+        });
+      }
+      if (!Array.isArray(parsedEval.scenarios) || parsedEval.scenarios.length < 4) {
+        errors.push({
+          file: `evals/${skillName}.evals.json`,
+          rule: "eval-minimum-scenarios",
+          message: `Eval suite for "${skillName}" must include at least 4 realistic scenarios.`,
+        });
+      }
+    } catch (err) {
+      errors.push({
+        file: `evals/${skillName}.evals.json`,
+        rule: "eval-invalid-json",
+        message: `Invalid JSON in eval file: ${err.message}`,
+      });
+    }
+  }
+
+  return {
+    ok: errors.length === 0,
+    errors,
+    warnings,
+    skills: skillResults,
+  };
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const result = validateRepository(DEFAULT_REPO_ROOT);
+
+  console.log("OmniForge AI Repository Validation");
+  console.log("==================================");
+  for (const skill of result.skills) {
+    console.log(`- ${skill.dirName}: ${skill.lineCount} body lines, ${skill.fileCount} files`);
+  }
+
+  if (result.warnings.length > 0) {
+    console.log(`\nWarnings (${result.warnings.length}):`);
+    for (const w of result.warnings) {
+      console.log(`  [WARN] ${w.file} (${w.rule}): ${w.message}`);
+    }
+  }
+
+  if (result.errors.length > 0) {
+    console.error(`\nErrors (${result.errors.length}):`);
+    for (const e of result.errors) {
+      console.error(`  [ERROR] ${e.file} (${e.rule}): ${e.message}`);
+    }
+    process.exit(1);
+  }
+
+  console.log("\nValidation passed with 0 errors and 0 warnings.");
+}

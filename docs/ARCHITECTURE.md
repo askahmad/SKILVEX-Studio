@@ -1,0 +1,166 @@
+# OmniForge AI — System Architecture
+
+> **Status:** Foundation Architecture (v0.1.0)
+> **Standard:** [Agent Skills Open Standard](https://agentskills.io) (`SKILL.md`)
+
+## 1. Executive Summary
+
+**OmniForge AI** is a modular, cross-platform, open-source ecosystem of specialized Agent Skills built on the Agent Skills open standard (`SKILL.md`). Instead of bundling monolithic system prompts or vendor-locked plugins, OmniForge AI packages verifiable engineering, creative, and orchestration workflows into self-contained, auditable skill directories that run portably across:
+
+- **Claude Code** (`.claude/skills/`, `~/.claude/skills/`)
+- **Claude.ai** (ZIP skill uploads under Settings / Capabilities / Skills)
+- **Gemini Apps** (`SKILL.md` / folder import in Gemini Skills)
+- **Gemini CLI** (`.gemini/skills/`, `~/.gemini/skills/`, `.agents/skills/`, `~/.agents/skills/`)
+- **OpenAI Codex** (`.agents/skills/`, `~/.agents/skills/`)
+- **Other `SKILL.md`-compatible agents** supporting progressive disclosure
+
+Every skill is designed around **truthful capability boundaries**: workflows never assume unavailable external APIs, local compilers, DAWs/NLEs, or unverified runtime permissions exist.
+
+---
+
+## 2. Core Design Principles
+
+1. **Progressive Disclosure First (Three-Tier Context Budget)**
+   - **Tier 1 — Discovery (~30–60 tokens/skill):** Only `name` and `description` from YAML frontmatter load at session boot.
+   - **Tier 2 — Activation (<500 lines / <5,000 tokens):** The `SKILL.md` body loads only when triggered and holds role boundaries, core workflow, decision rules, anti-patterns, error recovery, and QA gates.
+   - **Tier 3 — On-Demand References & Assets:** Deep domain guides (`references/`), deterministic helpers (`scripts/`), and deliverable skeletons (`assets/`) load only when the workflow calls for them.
+
+2. **Portability by Construction**
+   - Specialist guidance skills avoid vendor-exclusive frontmatter semantics (such as Claude-only `context: fork` or harness-specific tool names in `allowed-tools`) in their canonical definitions.
+   - Reference instructions never hardcode OS-specific paths, assumed internet egress, or undocumented MCP tools.
+   - Every skill keeps total file count well under the conservative 200-file ZIP ceiling used by hosted web skill uploaders.
+
+3. **Zero-Trust Security Hygiene**
+   - No telemetry, remote analytics, phone-home beacons, or undisclosed outbound calls.
+   - No hardcoded credentials, sample tokens resembling live secrets, or obfuscated shell commands.
+   - Static validation gates check every PR for unsafe patterns, missing references, broken anchors, secret leaks, and instruction conflicts.
+
+4. **Honest Capability Representation**
+   - Skills document industry standards (e.g., WCAG 2.2, OWASP Top 10, RFC 9457, Core Web Vitals, expand-and-contract migrations) as structured procedures and verification gates rather than claiming personal human experience.
+   - Outputs explicitly separate **Directly Verified** results (observed in files or command output) from **Environment-Dependent / Manual Verification Required** items.
+
+---
+
+## 3. Repository Topology
+
+```text
+omniforge-ai/
+├── .github/                  # Issue forms, PR checklist, CI validation workflow
+├── docs/
+│   ├── ARCHITECTURE.md       # System design, standards, security, orchestration model
+│   ├── IMPLEMENTATION_PLAN.md# Phased delivery roadmap & exit criteria
+│   ├── PLATFORMS.md          # Cross-platform capability & constraint matrix
+│   ├── RELEASING.md          # Versioning, skill ZIP builds, release governance
+│   ├── SKILL_AUTHORING_GUIDE.md
+│   └── install/              # Per-platform installation & limitation guides
+├── evals/                    # Realistic task scenarios, rubrics & boundary tests
+├── scripts/                  # Zero-dependency Node.js validator, security scanner & ZIP packager
+│   └── lib/
+├── skills/
+│   ├── README.md             # Registry of active (Phase 1) & planned (Phase 2) skills
+│   ├── master-orchestrator/  # Phase 1 (Implemented)
+│   ├── premium-frontend-designer/ # Phase 1 (Implemented)
+│   └── fullstack-engineer/   # Phase 1 (Implemented)
+└── tests/                    # Automated positive/negative validation, ZIP & scenario tests
+```
+
+---
+
+## 4. Skill Package Contract (`SKILL.md` Standard)
+
+Each skill lives at `skills/<skill-name>/` and must obey the Agent Skills specification:
+
+```text
+skills/<skill-name>/
+├── SKILL.md                  # Required: Valid YAML frontmatter + procedural Markdown body (<500 lines)
+├── references/               # Optional: Domain matrices, standards, edge-case playbooks
+├── assets/                   # Optional: Output templates, ADRs, checklists
+└── scripts/                  # Optional: Auditable, cross-platform deterministic helpers (only when needed)
+```
+
+### Frontmatter Contract
+
+| Field | Required | Rule in OmniForge AI |
+| :--- | :--- | :--- |
+| `name` | Yes | Lowercase alphanumeric + single hyphens (`^[a-z0-9]+(-[a-z0-9]+)*$`), max 64 chars, must equal directory name. |
+| `description` | Yes | Non-empty, max 1024 chars; states both capability scope and explicit activation triggers. |
+| `license` | Recommended | `Apache-2.0` (matches repository license). |
+| `compatibility` | Recommended | Max 500 chars; accurately states target runtimes and whether shell/network/packages are required or not. |
+| `metadata` | Recommended | Flat string-to-string key-value map (`author`, `version`, `category`, `phase`). |
+| `allowed-tools` | Optional | Omitted in universal pure-Markdown skills for cross-harness safety; if set, must be a space-delimited string per `agentskills.io` and scoped in `compatibility`. |
+
+---
+
+## 5. Modular 7-Skill Ecosystem Architecture
+
+OmniForge AI decomposes complex digital product and AI workflows into **one central orchestrator** and **six domain specialists**, phased cleanly so each skill is validated before expansion:
+
+```mermaid
+flowchart TD
+    User["User Request"] --> MO["master-orchestrator (Phase 1)"]
+    MO -->|"UI / UX / Design Systems"| PFD["premium-frontend-designer (Phase 1)"]
+    MO -->|"APIs / DB / Auth / Tests"| FSE["fullstack-engineer (Phase 1)"]
+    MO -->|"Video Production & Cuts"| PVD["professional-video-director (Phase 2)"]
+    MO -->|"Motion & Kinetic Systems"| MGE["motion-graphics-expert (Phase 2)"]
+    MO -->|"Prompt & Eval Systems"| APE["advanced-prompt-engineer (Phase 2)"]
+    MO -->|"Agentic & Workflow Pipelines"| AAE["ai-automation-engineer (Phase 2)"]
+
+    PFD <-->|"Design Tokens & API Contracts"| FSE
+    PVD <-->|"Timing & Brand Visual System"| MGE
+    APE <-->|"Structured Prompts & Guardrails"| AAE
+    MO -->|"Integration QA & Delivery Report"| Report["Verified Delivery Summary"]
+```
+
+### Skill Inventory & Phase Allocation
+
+| Skill | Phase | Role & Core Responsibility |
+| :--- | :--- | :--- |
+| `master-orchestrator` | **Phase 1 (Active)** | Requirement intake, domain classification, installed-skill discovery, DAG subtask planning, contract synchronization, cross-skill QA, final delivery reporting. |
+| `premium-frontend-designer` | **Phase 1 (Active)** | Design system architecture, typography/spacing/color tokens, WCAG 2.2 accessibility, state completeness, responsive layouts, Core Web Vitals performance, anti-cliché UI craftsmanship. |
+| `fullstack-engineer` | **Phase 1 (Active)** | System boundaries, API contract design (RFC 9457 errors, validation), relational schema & safe expand/contract migrations, OWASP security, testing pyramid, observability, failure recovery. |
+| `professional-video-director` | **Phase 2 (Planned)** | Scripting, shot lists, storyboards, pacing, audio/dialogue clarity, retention hooks, edit assembly specs (without claiming live NLE execution unless local CLI tools exist). |
+| `motion-graphics-expert` | **Phase 2 (Planned)** | Keyframe easing physics, kinetic typography specs, SVG/CSS/WebGL/Remotion/After Effects motion blueprints, 60fps performance budgets. |
+| `advanced-prompt-engineer` | **Phase 2 (Planned)** | Structured system/developer prompt architecture, tool-use schemas, deterministic eval matrices, failure-mode red-teaming, context compression. |
+| `ai-automation-engineer` | **Phase 2 (Planned)** | Reliable multi-step LLM pipelines, idempotency, retries/circuit breakers, HITL checkpoints, cost/latency budgeting, structured logging. |
+
+### Cross-Skill Contract & Handoff Protocol
+
+When `master-orchestrator` coordinates multiple specialists, it enforces explicit **contract freeze points** before parallel implementation:
+
+1. **Product & UI + Backend (`premium-frontend-designer` <-> `fullstack-engineer`):**
+   - Agree on entity fields, pagination format, validation rules, auth session behavior, and RFC 9457 error payload shapes before building forms or API handlers.
+   - Map every backend failure mode (`401`, `403`, `404`, `409`, `422`, `429`, `5xx`) to an explicit UI recovery state.
+2. **Skill Availability Guardrail:**
+   - Before delegating to any specialist, `master-orchestrator` verifies whether that skill directory/entry is actually installed in the active agent environment. If a Phase 2 or custom skill is absent, it states the gap honestly and proceeds with documented baseline engineering/review steps rather than fabricating delegation.
+
+---
+
+## 6. Cross-Platform Runtime Abstraction
+
+Skills must remain functional even when the host environment restricts local files, shell execution, or outbound network access:
+
+| Capability Dimension | Local Coding Agents (Claude Code, Gemini CLI, Codex) | Hosted Web Skill Environments (Claude.ai, Gemini Apps) | OmniForge Design Rule |
+| :--- | :--- | :--- | :--- |
+| **Filesystem** | Workspace read/write access (subject to user approval/sandbox). | Isolated container or chat attachment context only; no user repo persistence. | Never hardcode `~/.` paths inside skill workflows; describe inputs/outputs declaratively. |
+| **Scripts** | Local runtimes if installed (`node`, `python`, `bash`, etc.). | Container Python/Bash (Claude.ai Code Execution) or none in standard chat. | Core workflow works purely via `SKILL.md` + `references/`; helper scripts are optional and self-contained. |
+| **Network** | Host or configurable sandbox network. | Disabled by default in Claude.ai sandbox; platform-managed connectors only. | Skills must never assume internet access or live package installation (`pip`/`npm`) at runtime. |
+| **Bundle Constraints** | Directory-based discovery; soft context limits. | Flat-root ZIP upload, ~200 files max on Claude.ai; `SKILL.md` / folder import in Gemini Apps. | Keep each skill modular, <200 files, zero OS metadata artifacts (`__MACOSX`, `.DS_Store`). |
+
+See [PLATFORMS.md](PLATFORMS.md) for the full matrix and per-platform installation guides under [install/](install/).
+
+---
+
+## 7. Validation, Security & Evaluation Architecture
+
+Quality enforcement combines three deterministic layers (built with zero external runtime dependencies on Node.js built-ins so CI and contributors need no third-party toolchain setup):
+
+1. **Static Spec & Graph Validator ([`scripts/validate-repo.mjs`](../scripts/validate-repo.mjs)):**
+   - Parses YAML frontmatter strictly (`name`, `description`, `license`, `compatibility`, `metadata`, `allowed-tools`).
+   - Enforces naming conventions, directory-name parity, character limits, and `<500` line progressive-disclosure budgets.
+   - Verifies every local `references/`, `assets/`, and `scripts/` path and every relative Markdown link + `#heading` anchor across the entire repository.
+   - Detects duplicated prose blocks across a skill's `SKILL.md` and `references/` and catches instruction conflicts (e.g., claiming no scripts while requiring `scripts/` execution, or listing uninstalled skills as active without fallback).
+2. **Security Scanner ([`scripts/lib/security-rules.mjs`](../scripts/lib/security-rules.mjs)):**
+   - Scans all files for leaked API keys, private key blocks, bearer tokens, pipe-to-shell fetch commands, dynamic `eval`, telemetry endpoints, or credential path harvesting.
+3. **Packager & Evaluation Suite (`scripts/package-skills.mjs`, `tests/`, `evals/`):**
+   - Builds deterministic per-skill ZIP bundles with `SKILL.md` at archive root for hosted uploaders and verifies ZIP integrity & file-count ceilings.
+   - Validates structured evaluation cases (`evals/*.evals.json`) and executes automated positive/negative test suites (`node --test`).

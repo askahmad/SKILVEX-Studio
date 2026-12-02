@@ -1,0 +1,45 @@
+name: New Skill Proposal
+description: Propose a new specialist skill or Phase 2 skill implementation for OmniForge AI.
+title: "[Skill Proposal]: "
+labels: ["enhancement", "skill-proposal"]
+body:
+  - type: markdown
+    attributes:
+      value: Review the [Skill Authoring Guide](../../docs/SKILL_AUTHORING_GUIDE.md) and existing roadmap before proposing a skill.
+  - type: input
+    id: skill_name
+    attributes:
+      label: Proposed Skill Directory Name (kebab-case)
+      placeholder: "e.g., advanced-prompt-engineer"
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: Role, Scope & Non-Overlap
+      description: What specialist domain does this skill cover, and how does it stay distinct from existing OmniForge skills?
+    validations:
+      required: true
+  - type: textarea
+    id: workflows
+    attributes:
+      label: Core Workflows & Industry Standards
+      description: Outline the repeatable workflows, referenced standards/specifications, and QA gates.
+    validations:
+      required: true
+  - type: textarea
+    id: limitations
+    attributes:
+      label: Honest Capability Boundaries & Runtime Requirements
+      description: Does this skill work pure-Markdown across web and CLI platforms, or does it require specific optional tools?
+    validations:
+      required: true
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: Readiness Confirmation
+      options:
+        - label: I checked that no duplicate skill already exists or is actively scheduled under a different name.
+          required: true
+        - label: I plan to include realistic evaluation cases under `evals/`.
+          required: true

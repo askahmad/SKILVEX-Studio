@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security Vulnerability (Private Report)
+    url: https://github.com/omniforge-ai/omniforge-ai/security/advisories/new
+    about: Please report secret exposure, unsafe scripts, or prompt-injection issues privately via GitHub Security Advisories instead of a public issue.
+  - name: Documentation & Platform Guides
+    url: https://github.com/omniforge-ai/omniforge-ai/tree/main/docs
+    about: Review platform installation guides and architecture documentation before opening a support issue.
