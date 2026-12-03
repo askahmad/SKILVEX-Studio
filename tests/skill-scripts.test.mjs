@@ -4,6 +4,7 @@ import { auditPromptTemplate } from "../skills/advanced-prompt-engineer/scripts/
 import { estimatePipelineBudget } from "../skills/ai-automation-engineer/scripts/estimate-pipeline-budget.mjs";
 import { analyzeUnitEconomics, validateUtmParams } from "../skills/digital-marketing-strategist/scripts/funnel-metrics.mjs";
 import { lintMigrationSql } from "../skills/fullstack-engineer/scripts/lint-migration.mjs";
+import { analyzeBilingualScript, validateSrtSubtitles, validateUrduTypographyConfig } from "../skills/islamic-cartoon-producer/scripts/check-bilingual-timing.mjs";
 import { checkMotionSpec } from "../skills/motion-graphics-expert/scripts/check-easing.mjs";
 import { contrastRatio } from "../skills/premium-frontend-designer/scripts/check-contrast.mjs";
 import { estimateScriptTiming } from "../skills/professional-video-director/scripts/calc-script-timing.mjs";
@@ -78,4 +79,66 @@ test("ai-automation-engineer budget estimator calculates worst-case retry amplif
   assert.equal(budget.expectedTokens.input, 4000);
   assert.equal(budget.worstCaseTokens.input, 24000);
   assert.equal(budget.loopBounded, true);
+});
+
+test("islamic-cartoon-producer helper flags Roman Urdu, computes EN/UR expansion, and enforces Nastaliq RTL rules", () => {
+  const romanCheck = analyzeBilingualScript({
+    enText: "Wait Uncle, add one more apple!",
+    urText: "Chacha jaan rukiye aik aur saib rakh dein",
+  });
+  assert.equal(romanCheck.romanUrduRisk, true);
+  assert.ok(romanCheck.warnings.length >= 1);
+
+  const properCheck = analyzeBilingualScript({
+    enText: "Wait Uncle, add one more apple!",
+    urText: "چچا جان، رکیے! پلڑا ہلکا ہے، ایک اور سیب رکھ دیں۔",
+    sceneWindowSeconds: 3.0,
+  });
+  assert.equal(properCheck.romanUrduRisk, false);
+  assert.ok(properCheck.urSeconds > properCheck.enSeconds);
+
+  const badTypo = validateUrduTypographyConfig({
+    fontFamily: "Noto Nastaliq Urdu",
+    lineHeight: 1.15,
+    dir: "ltr",
+    splitChars: true,
+  });
+  assert.equal(badTypo.valid, false);
+  assert.equal(badTypo.issues.length, 3);
+
+  const goodTypo = validateUrduTypographyConfig({
+    fontFamily: "Noto Nastaliq Urdu",
+    lineHeight: 1.65,
+    dir: "rtl",
+    splitChars: false,
+  });
+  assert.equal(goodTypo.valid, true);
+
+  const validSrt = [
+    "1",
+    "00:00:00,500 --> 00:00:05,200",
+    "چچا جان، ذرا رکیے! پلڑا تھوڑا ہلکا ہے—",
+    "ایک اور سیب رکھ دیں۔",
+    "",
+    "2",
+    "00:00:05,600 --> 00:00:09,600",
+    "اَلْحَمْدُ لِلّٰهِ، سچائی ہمیشہ برکت لاتا ہے۔",
+  ].join("\n");
+  const goodSrtRes = validateSrtSubtitles(validSrt, { lang: "ur" });
+  assert.equal(goodSrtRes.valid, true);
+  assert.equal(goodSrtRes.cueCount, 2);
+
+  const badSrt = [
+    "1",
+    "00:00:00,500 --> 00:00:03,000",
+    "Chacha jaan wait!",
+    "",
+    "2",
+    "00:00:02,000 --> 00:00:04,000",
+    "سیب رکھ دیں",
+  ].join("\n");
+  const badSrtRes = validateSrtSubtitles(badSrt, { lang: "ur" });
+  assert.equal(badSrtRes.valid, false);
+  assert.ok(badSrtRes.errors.some((e) => e.includes("overlaps")));
+  assert.ok(badSrtRes.errors.some((e) => e.includes("no native Urdu Unicode")));
 });

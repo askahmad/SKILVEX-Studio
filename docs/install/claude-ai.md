@@ -2,7 +2,7 @@
 
 Claude.ai imports custom skills via **Settings -> Capabilities -> Skills** (or **Customize -> Skills**) using `.zip` archives.
 
-> **Recommended:** Upload **`dist/skilvex-studio.zip`** as **one single archive**. It bundles all 8 specialist playbooks inside `references/` and routes every request automatically to the best specialist on demand (`42` files total, well below Claude.ai's `200`-file ceiling).
+> **Recommended:** Upload **`dist/skilvex-studio.zip`** as **one single archive**. It bundles all 9 specialist playbooks inside `references/` and routes every request automatically to the best specialist on demand (`53` files total, well below Claude.ai's `200`-file ceiling).
 
 ---
 
@@ -16,7 +16,7 @@ npm run package
 
 This generates clean flat-root archives under `dist/`:
 - **Unified Single-Install Router (Recommended):** `dist/skilvex-studio.zip`
-- **Individual Modular Archives (Optional):** `dist/master-orchestrator.zip`, `dist/premium-frontend-designer.zip`, `dist/fullstack-engineer.zip`, `dist/digital-marketing-strategist.zip`, `dist/professional-video-director.zip`, `dist/motion-graphics-expert.zip`, `dist/advanced-prompt-engineer.zip`, `dist/ai-automation-engineer.zip`
+- **Individual Modular Archives (Optional):** `dist/master-orchestrator.zip`, `dist/premium-frontend-designer.zip`, `dist/fullstack-engineer.zip`, `dist/digital-marketing-strategist.zip`, `dist/islamic-cartoon-producer.zip`, `dist/professional-video-director.zip`, `dist/motion-graphics-expert.zip`, `dist/advanced-prompt-engineer.zip`, `dist/ai-automation-engineer.zip`
 
 Each archive places `SKILL.md` directly at the ZIP root alongside `references/`, `assets/`, and optional `scripts/`, with zero `__MACOSX` or `.DS_Store` artifacts.
 

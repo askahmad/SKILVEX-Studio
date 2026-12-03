@@ -4,8 +4,8 @@ description: >-
   Unified single-install smart router for SKILVEX Studio. Automatically
   classifies user intent and loads only the best specialist playbook on demand
   across full-stack engineering, UI/UX design, digital marketing, video
-  direction, motion graphics, prompt engineering, AI automation, or multi-skill
-  orchestration. Use whenever a task matches any of these domains.
+  direction, motion graphics, Islamic English/Urdu cartoons, prompt engineering,
+  AI automation, or multi-skill orchestration. Use on matching tasks.
 license: Apache-2.0
 compatibility: >-
   Portable single-install bundle across Claude Code, Claude.ai, Gemini Apps,
@@ -13,7 +13,7 @@ compatibility: >-
   optional offline Node.js (>= 20) CLI helpers live under scripts/.
 metadata:
   author: skilvex-studio
-  version: "0.3.0"
+  version: "0.4.0"
   category: unified-ecosystem
   mode: single-install-router
 ---
@@ -42,6 +42,7 @@ Match the user's request to the table below and read the selected playbook from 
 | Easing/spring physics, kinetic typography, 60fps CSS/WAAPI, Remotion, Lottie/After Effects | Animations, kinetic titles, motion systems, frame timing, rendering jank | [`motion-graphics-expert`](references/motion-graphics-expert--SKILL.md) |
 | Layered prompts, strict JSON schemas, tool disambiguation, injection defense, eval rubrics | System prompts, structured extraction, RAG injection fixes, LLM benchmarks | [`advanced-prompt-engineer`](references/advanced-prompt-engineer--SKILL.md) |
 | Deterministic vs agentic topologies, idempotent state machines, retries, HITL gates, cost budgets | AI pipelines, workflow queues, tool loops, 429 recovery, LLM trace observability | [`ai-automation-engineer`](references/ai-automation-engineer--SKILL.md) |
+| Bilingual EN & UR Islamic cartoons, Sharia ethics, halal audio, Urdu TTS diacritics, RTL Nastaliq | Islamic kids cartoons, separate English/Urdu animations, lip-sync timing, Nastaliq fixes | [`islamic-cartoon-producer`](references/islamic-cartoon-producer--SKILL.md) |
 
 ---
 

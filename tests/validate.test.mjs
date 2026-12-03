@@ -54,7 +54,7 @@ test("repository validation passes with zero errors and zero warnings", () => {
   const result = validateRepository(DEFAULT_REPO_ROOT);
   assert.equal(result.errors.length, 0, `Unexpected validation errors: ${JSON.stringify(result.errors, null, 2)}`);
   assert.equal(result.warnings.length, 0, `Unexpected validation warnings: ${JSON.stringify(result.warnings, null, 2)}`);
-  assert.equal(result.skills.length, 8);
+  assert.equal(result.skills.length, 9);
   assert.ok(result.unifiedBundle, "Unified bundle validation must run when bundles/skilvex-studio exists");
 });
 

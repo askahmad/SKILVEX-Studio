@@ -1,6 +1,6 @@
 {
   "name": "skilvex-studio",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Open-source, cross-platform Agent Skills ecosystem built on the Agent Skills (SKILL.md) open standard.",
   "type": "module",
   "license": "Apache-2.0",

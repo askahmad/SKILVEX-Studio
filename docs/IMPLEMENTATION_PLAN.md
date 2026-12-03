@@ -78,6 +78,13 @@ All four remaining core specialists are implemented, scenario-tested, and packag
 
 ---
 
-## Phase 4 — Community Extensions & Live Benchmark Harnesses (Future)
+## Phase 4 — Bilingual Islamic Animation & Ecosystem Polish (Completed in `v0.4.0`)
+
+- Added `skills/islamic-cartoon-producer/` + `evals/islamic-cartoon-producer.evals.json` + `scripts/check-bilingual-timing.mjs` for separate English and Urdu Islamic children's cartoons with Sharia/non-depiction rules, vocal-only/duff audio specs, *A'rab* TTS formatting, Nastaliq RTL typography fixes, end-to-end production tracks, Remotion/SRT templates, and `.srt` subtitle validation.
+- Rebuilt `bundles/skilvex-studio/` and `dist/skilvex-studio.zip` across all 9 specialists (`53` files total).
+
+---
+
+## Phase 5 — Community Extensions & Live Benchmark Harnesses (Future)
 - Community-contributed vertical specialist packs validated through `.github/ISSUE_TEMPLATE/new_skill_proposal.yml`.
 - Optional provider-specific live eval harnesses (kept strictly separate from zero-dependency static CI).

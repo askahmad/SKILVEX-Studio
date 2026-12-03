@@ -26,7 +26,7 @@ Follow these six phases in order. For simple single-file or single-question task
 ### Phase 2 — Task Classification & Skill Discovery
 1. Identify the primary and secondary task categories using [references/routing-matrix.md](master-orchestrator--routing-matrix.md).
 2. **Verify Skill Availability Before Routing:**
-   - Check which specialist skills are actually loaded or installed in the current environment (`master-orchestrator`, `premium-frontend-designer`, `fullstack-engineer`, `professional-video-director`, `motion-graphics-expert`, `advanced-prompt-engineer`, `ai-automation-engineer`, `digital-marketing-strategist`, or unified `skilvex-studio` references).
+   - Check which specialist skills are actually loaded or installed in the current environment (`master-orchestrator`, `premium-frontend-designer`, `fullstack-engineer`, `digital-marketing-strategist`, `professional-video-director`, `motion-graphics-expert`, `advanced-prompt-engineer`, `ai-automation-engineer`, `islamic-cartoon-producer`, or unified `skilvex-studio` references).
    - **Never claim you invoked a skill or external integration that is not present.** If a specialist skill is absent from the user's workspace or chat bundle, inform the user transparently and apply documented baseline engineering/production principles directly (or recommend installing the missing skill / unified bundle).
 
 ### Phase 3 — Subtask Decomposition & Dependency Graph (DAG)

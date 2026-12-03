@@ -49,6 +49,11 @@ const SPECIALIST_ORDER = [
     domains: "Deterministic vs agentic topologies, idempotent state machines, retries, HITL gates, cost budgets",
     triggers: "AI pipelines, workflow queues, tool loops, 429 recovery, LLM trace observability",
   },
+  {
+    name: "islamic-cartoon-producer",
+    domains: "Bilingual EN & UR Islamic cartoons, Sharia ethics, halal audio, Urdu TTS diacritics, RTL Nastaliq",
+    triggers: "Islamic kids cartoons, separate English/Urdu animations, lip-sync timing, Nastaliq fixes",
+  },
 ];
 
 function rewriteSpecialistMarkdown(content, skillName, isRootSkillMd) {
@@ -73,8 +78,8 @@ function rewriteSpecialistMarkdown(content, skillName, isRootSkillMd) {
       .replace(/\n{3,}/g, "\n\n");
   }
 
-  // Rewrite markdown links targeting references/, assets/, or scripts/
-  text = text.replace(/\[([^\]]+)\]\((references|assets|scripts)\/([^)\s]+)\)/g, (_, label, folder, target) => {
+  // Rewrite markdown links targeting references/, assets/, scripts/, or ../assets/, ../scripts/
+  text = text.replace(/\[([^\]]+)\]\((?:\.\.\/)?(references|assets|scripts)\/([^)\s]+)\)/g, (_, label, folder, target) => {
     if (folder === "references") {
       return `[${label}](${skillName}--${target})`;
     }
@@ -116,8 +121,8 @@ description: >-
   Unified single-install smart router for SKILVEX Studio. Automatically
   classifies user intent and loads only the best specialist playbook on demand
   across full-stack engineering, UI/UX design, digital marketing, video
-  direction, motion graphics, prompt engineering, AI automation, or multi-skill
-  orchestration. Use whenever a task matches any of these domains.
+  direction, motion graphics, Islamic English/Urdu cartoons, prompt engineering,
+  AI automation, or multi-skill orchestration. Use on matching tasks.
 license: Apache-2.0
 compatibility: >-
   Portable single-install bundle across Claude Code, Claude.ai, Gemini Apps,
@@ -125,7 +130,7 @@ compatibility: >-
   optional offline Node.js (>= 20) CLI helpers live under scripts/.
 metadata:
   author: skilvex-studio
-  version: "0.3.0"
+  version: "0.4.0"
   category: unified-ecosystem
   mode: single-install-router
 ---

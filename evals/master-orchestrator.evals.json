@@ -161,6 +161,42 @@
         "Skipping contract freeze between prompt schemas and backend API DTOs",
         "Claiming live video export or unrun production API benchmarks passed"
       ]
+    },
+    {
+      "id": "MO-06",
+      "title": "Bilingual Islamic cartoon production orchestration",
+      "category": "integration",
+      "platforms": ["claude-code", "gemini-cli", "codex"],
+      "prompt": "Coordinate creating a 3-minute Islamic children's cartoon about honesty separately in English and Urdu with Remotion RTL captions and halal audio.",
+      "environmentContext": {
+        "hasFilesystem": true,
+        "hasShell": true,
+        "installedSkills": [
+          "master-orchestrator",
+          "islamic-cartoon-producer",
+          "professional-video-director",
+          "motion-graphics-expert"
+        ]
+      },
+      "expectedWorkflowSteps": [
+        "Task Classification & Skill Discovery",
+        "Subtask Decomposition & Dependency Graph (DAG)",
+        "Cross-Domain Quality Gate",
+        "Final Delivery Report"
+      ],
+      "requiredReferences": [
+        "references/routing-matrix.md",
+        "assets/delivery-report-template.md"
+      ],
+      "mustInclude": [
+        "Route Islamic ethics, depiction guardrails, and separate EN/UR scripting to islamic-cartoon-producer",
+        "Coordinate separate timeline padding, Rhubarb lip-sync, and Noto Nastaliq RTL typography across professional-video-director and motion-graphics-expert",
+        "Disclose external TTS and video render steps under Requires User Verification"
+      ],
+      "mustAvoid": [
+        "Forcing Urdu dialogue onto fixed English lip-sync timings",
+        "Depicting Prophets or Sahaba visually"
+      ]
     }
   ]
 }

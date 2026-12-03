@@ -4,6 +4,14 @@ All notable changes to **SKILVEX Studio** are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.4.0] - 2026-12-02
+
+### Added
+- **New 9th Specialist Skill (`skills/islamic-cartoon-producer/`):** Bilingual Islamic children's cartoon & animation production playbook engineered separately for **English** and **Urdu** tracks—covering non-depiction rules for *Anbiya* and *Sahaba*, authentic source verification, vocal-only/duff halal audio modes, `1.15x–1.25x` English-to-Urdu expansion & separate lip-sync pipelines (`Rhubarb`), Urdu TTS *A'rab* diacritics, RTL `Noto Nastaliq Urdu` rendering fixes (`After Effects`, `Premiere`, `Remotion`, `.srt`), end-to-end tool track guides (`OpenToonz`/`Blender`, `Remotion`, `AI-Hybrid`), prompt/Remotion/SRT starter templates, `evals/islamic-cartoon-producer.evals.json`, and `scripts/check-bilingual-timing.mjs` (including `.srt` subtitle & bidi validation).
+
+### Changed
+- Rebuilt the single-install smart router (`bundles/skilvex-studio/` and `dist/skilvex-studio.zip`) to route across all 9 specialists (`53` files total), updated `master-orchestrator` (`MO-06`), docs, and automated tests.
+
 ## [0.3.0] - 2026-12-02
 
 ### Added

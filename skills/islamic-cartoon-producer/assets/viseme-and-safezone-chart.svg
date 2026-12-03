@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 680" width="1200" height="680">
+  <rect width="1200" height="680" fill="#0f172a"/>
+  <text x="40" y="48" fill="#f8fafc" font-family="sans-serif" font-size="24" font-weight="700">SKILVEX Studio — Rhubarb Mouth Visemes (A-H + X) &amp; Dual Safe Zones</text>
+
+  <!-- Viseme Grid (Left) -->
+  <rect x="40" y="75" width="700" height="565" rx="16" fill="#1e293b" stroke="#334155" stroke-width="2"/>
+  <text x="64" y="110" fill="#94a3b8" font-family="sans-serif" font-size="16" font-weight="600">2D Switch Layers / 3D Blender Shape Keys (Map EN &amp; UR Separately)</text>
+
+  <!-- Row 1: X, A, B -->
+  <g transform="translate(80,145)">
+    <rect width="180" height="135" rx="12" fill="#0f172a" stroke="#475569"/>
+    <path d="M55 68 Q90 74 125 68" stroke="#f8fafc" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <text x="16" y="30" fill="#38bdf8" font-family="monospace" font-size="18" font-weight="700">X — Rest</text>
+    <text x="16" y="116" fill="#cbd5e1" font-family="sans-serif" font-size="13">Silence / Smile</text>
+  </g>
+  <g transform="translate(290,145)">
+    <rect width="180" height="135" rx="12" fill="#0f172a" stroke="#475569"/>
+    <line x1="55" y1="68" x2="125" y2="68" stroke="#f8fafc" stroke-width="5" stroke-linecap="round"/>
+    <text x="16" y="30" fill="#38bdf8" font-family="monospace" font-size="18" font-weight="700">A — Closed</text>
+    <text x="16" y="116" fill="#cbd5e1" font-family="sans-serif" font-size="13">P, B, M / پ ب م</text>
+  </g>
+  <g transform="translate(500,145)">
+    <rect width="180" height="135" rx="12" fill="#0f172a" stroke="#475569"/>
+    <rect x="55" y="58" width="70" height="16" rx="6" fill="#f8fafc"/>
+    <text x="16" y="30" fill="#38bdf8" font-family="monospace" font-size="18" font-weight="700">B — Teeth</text>
+    <text x="16" y="116" fill="#cbd5e1" font-family="sans-serif" font-size="13">K, S, T / ک س ت</text>
+  </g>
+
+  <!-- Row 2: C, D, E -->
+  <g transform="translate(80,305)">
+    <rect width="180" height="135" rx="12" fill="#0f172a" stroke="#475569"/>
+    <ellipse cx="90" cy="68" rx="34" ry="15" fill="#dc2626" stroke="#f8fafc" stroke-width="3"/>
+    <text x="16" y="30" fill="#38bdf8" font-family="monospace" font-size="18" font-weight="700">C — Mid</text>
+    <text x="16" y="116" fill="#cbd5e1" font-family="sans-serif" font-size="13">E, EH / اے</text>
+  </g>
+  <g transform="translate(290,305)">
+    <rect width="180" height="135" rx="12" fill="#0f172a" stroke="#475569"/>
+    <ellipse cx="90" cy="70" rx="36" ry="26" fill="#dc2626" stroke="#f8fafc" stroke-width="3"/>
+    <text x="16" y="30" fill="#38bdf8" font-family="monospace" font-size="18" font-weight="700">D — Wide</text>
+    <text x="16" y="116" fill="#cbd5e1" font-family="sans-serif" font-size="13">AA, AH / ا آ ع</text>
+  </g>
+  <g transform="translate(500,305)">
+    <rect width="180" height="135" rx="12" fill="#0f172a" stroke="#475569"/>
+    <ellipse cx="90" cy="68" rx="22" ry="18" fill="#dc2626" stroke="#f8fafc" stroke-width="3"/>
+    <text x="16" y="30" fill="#38bdf8" font-family="monospace" font-size="18" font-weight="700">E — Round</text>
+    <text x="16" y="116" fill="#cbd5e1" font-family="sans-serif" font-size="13">O, OH / او</text>
+  </g>
+
+  <!-- Row 3: F, G, H -->
+  <g transform="translate(80,465)">
+    <rect width="180" height="135" rx="12" fill="#0f172a" stroke="#475569"/>
+    <circle cx="90" cy="68" r="14" fill="#dc2626" stroke="#f8fafc" stroke-width="3"/>
+    <text x="16" y="30" fill="#38bdf8" font-family="monospace" font-size="18" font-weight="700">F — Tight</text>
+    <text x="16" y="116" fill="#cbd5e1" font-family="sans-serif" font-size="13">OO, W / و</text>
+  </g>
+  <g transform="translate(290,465)">
+    <rect width="180" height="135" rx="12" fill="#0f172a" stroke="#475569"/>
+    <rect x="60" y="56" width="60" height="10" fill="#f8fafc"/>
+    <path d="M58 70 Q90 80 122 70" stroke="#f8fafc" stroke-width="4" fill="none"/>
+    <text x="16" y="30" fill="#38bdf8" font-family="monospace" font-size="18" font-weight="700">G — Lip</text>
+    <text x="16" y="116" fill="#cbd5e1" font-family="sans-serif" font-size="13">F, V / ف</text>
+  </g>
+  <g transform="translate(500,465)">
+    <rect width="180" height="135" rx="12" fill="#0f172a" stroke="#475569"/>
+    <ellipse cx="90" cy="68" rx="30" ry="18" fill="#dc2626" stroke="#f8fafc" stroke-width="3"/>
+    <path d="M72 72 Q90 58 108 72" fill="#fb7185"/>
+    <text x="16" y="30" fill="#38bdf8" font-family="monospace" font-size="18" font-weight="700">H — Tongue</text>
+    <text x="16" y="116" fill="#cbd5e1" font-family="sans-serif" font-size="13">L / ل</text>
+  </g>
+
+  <!-- 9:16 Safe Zone Guide (Right) -->
+  <rect x="775" y="75" width="385" height="565" rx="16" fill="#1e293b" stroke="#334155" stroke-width="2"/>
+  <text x="800" y="110" fill="#94a3b8" font-family="sans-serif" font-size="16" font-weight="600">9:16 Reels / Shorts Urdu &amp; EN Safe Zone</text>
+  <rect x="845" y="135" width="245" height="435" rx="12" fill="#0f172a" stroke="#64748b" stroke-width="2"/>
+  <rect x="845" y="135" width="245" height="52" fill="#ef4444" fill-opacity="0.28"/>
+  <rect x="845" y="472" width="245" height="98" fill="#ef4444" fill-opacity="0.28"/>
+  <rect x="1055" y="187" width="35" height="285" fill="#ef4444" fill-opacity="0.28"/>
+  <rect x="862" y="195" width="185" height="268" rx="8" fill="#22c55e" fill-opacity="0.16" stroke="#22c55e" stroke-dasharray="6 4"/>
+  <text x="880" y="325" fill="#86efac" font-family="sans-serif" font-size="15" font-weight="700">SAFE ART &amp;</text>
+  <text x="880" y="346" fill="#86efac" font-family="sans-serif" font-size="15" font-weight="700">NASTALIQ ZONE</text>
+  <text x="880" y="528" fill="#fca5a5" font-family="sans-serif" font-size="13">Avoid Bottom Captions UI</text>
+</svg>

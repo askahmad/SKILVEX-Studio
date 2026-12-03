@@ -8,18 +8,18 @@ SKILVEX Studio transforms fragile, ad-hoc prompts into modular, versioned, secur
 
 ## Install Only One Skill — Automatic Specialist Routing
 
-Do you want every domain capability without uploading 8 separate archives or copying 8 directories?
+Do you want every domain capability without uploading 9 separate archives or copying 9 directories?
 
 Use the **compiled single-install smart router (`skilvex-studio`)**:
 - **Pre-built folder:** [`bundles/skilvex-studio/`](bundles/skilvex-studio/SKILL.md) (ready to copy into `.agents/skills/`, `.claude/skills/`, `.gemini/skills/`, or upload to Gemini Apps)
-- **Single flat-root ZIP (for Claude.ai):** Run `npm run package` -> upload `dist/skilvex-studio.zip` once (42 files, well under Claude.ai's 200-file cap)
+- **Single flat-root ZIP (for Claude.ai):** Run `npm run package` -> upload `dist/skilvex-studio.zip` once (53 files, well under Claude.ai's 200-file cap)
 
 How it works:
 1. At startup, the agent loads **only one** tiny skill metadata block (`name: skilvex-studio`).
 2. When you send a task, the smart router classifies your need and loads **only** the matching specialist playbook from `references/` (keeping context lean!).
 3. For multi-domain launches (e.g., API + UI + GTM + Video), it loads `master-orchestrator` first to coordinate contracts across specialists wave by wave.
 
-*(Prefer installing individual standalone specialists? All 8 modular directories under `skills/` also remain independently installable and zippable.)*
+*(Prefer installing individual standalone specialists? All 9 modular directories under `skills/` also remain independently installable and zippable.)*
 
 ---
 
@@ -32,9 +32,9 @@ How it works:
 
 ---
 
-## Specialist Skills Catalog (`v0.3.0`)
+## Specialist Skills Catalog (`v0.4.0`)
 
-All **8 core specialist skills** are active, scenario-tested, and compiled into [`bundles/skilvex-studio/`](bundles/skilvex-studio/SKILL.md). See [`skills/README.md`](skills/README.md).
+All **9 core specialist skills** are active, scenario-tested, and compiled into [`bundles/skilvex-studio/`](bundles/skilvex-studio/SKILL.md). See [`skills/README.md`](skills/README.md).
 
 | Skill | Role | Core Capabilities | Bundle Entry |
 | :--- | :--- | :--- | :--- |
@@ -46,6 +46,7 @@ All **8 core specialist skills** are active, scenario-tested, and compiled into 
 | `motion-graphics-expert` | Motion Design | Easing/spring physics, kinetic typography, 60fps CSS/WAAPI specs, deterministic Remotion, easing/frame checker (`scripts/check-easing.mjs`). | [SKILL.md](skills/motion-graphics-expert/SKILL.md) |
 | `advanced-prompt-engineer` | Prompt Systems | Cache-friendly prompt layering, strict JSON schemas, tool disambiguation, injection isolation, prompt auditor (`scripts/audit-prompt.mjs`). | [SKILL.md](skills/advanced-prompt-engineer/SKILL.md) |
 | `ai-automation-engineer` | AI Workflows | Deterministic vs agentic topologies, idempotent state machines, HITL gates, retry/cost estimator (`scripts/estimate-pipeline-budget.mjs`). | [SKILL.md](skills/ai-automation-engineer/SKILL.md) |
+| `islamic-cartoon-producer` | Bilingual Islamic Animation | Separate EN & UR scripts, Sharia non-depiction & halal audio rules, Urdu TTS diacritics, RTL Nastaliq fixes, timing script (`scripts/check-bilingual-timing.mjs`). | [SKILL.md](skills/islamic-cartoon-producer/SKILL.md) |
 
 ---
 

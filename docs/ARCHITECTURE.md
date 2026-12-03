@@ -1,6 +1,6 @@
 # SKILVEX Studio — System Architecture
 
-> **Status:** Unified 8-Skill Ecosystem Architecture (v0.3.0)
+> **Status:** Unified 9-Skill Ecosystem Architecture (v0.4.0)
 > **Standard:** [Agent Skills Open Standard](https://agentskills.io) (`SKILL.md`)
 
 ## 1. Executive Summary
@@ -58,12 +58,13 @@ SKILVEX-Studio/
 ├── evals/                    # Realistic task scenarios, rubrics & boundary tests
 ├── scripts/                  # Zero-dependency validator, security scanner, unified compiler & ZIP packager
 │   └── lib/
-├── skills/                   # Single source of truth for all 8 modular specialists
+├── skills/                   # Single source of truth for all 9 modular specialists
 │   ├── README.md
 │   ├── master-orchestrator/
 │   ├── premium-frontend-designer/
 │   ├── fullstack-engineer/
 │   ├── digital-marketing-strategist/
+│   ├── islamic-cartoon-producer/
 │   ├── professional-video-director/
 │   ├── motion-graphics-expert/
 │   ├── advanced-prompt-engineer/
@@ -98,9 +99,9 @@ skills/<skill-name>/
 
 ---
 
-## 5. Modular 8-Skill Ecosystem & Single-Install Smart Router
+## 5. Modular 9-Skill Ecosystem & Single-Install Smart Router
 
-SKILVEX Studio decomposes complex digital product, growth, media, and AI workflows into **one central orchestrator** and **seven domain specialists**, and compiles them via `scripts/build-unified-skill.mjs` into **one unified package** (`bundles/skilvex-studio/` + `dist/skilvex-studio.zip`) so users can install a single skill and get automatic specialist routing:
+SKILVEX Studio decomposes complex digital product, growth, media, bilingual Islamic animation, and AI workflows into **one central orchestrator** and **eight domain specialists**, and compiles them via `scripts/build-unified-skill.mjs` into **one unified package** (`bundles/skilvex-studio/` + `dist/skilvex-studio.zip`) so users can install a single skill and get automatic specialist routing:
 
 ```mermaid
 flowchart TD
@@ -109,6 +110,7 @@ flowchart TD
     Router -->|"UI / UX / WCAG"| PFD["premium-frontend-designer"]
     Router -->|"APIs / DB / Auth / Tests"| FSE["fullstack-engineer"]
     Router -->|"ICP / Funnel / SEO / UTMs"| DMS["digital-marketing-strategist"]
+    Router -->|"EN & UR Islamic Cartoons"| ICP["islamic-cartoon-producer"]
     Router -->|"Video Scripts / Cuts / Audio"| PVD["professional-video-director"]
     Router -->|"Motion & Kinetic Systems"| MGE["motion-graphics-expert"]
     Router -->|"Prompt & Eval Systems"| APE["advanced-prompt-engineer"]
@@ -116,6 +118,7 @@ flowchart TD
 
     PFD <-->|"Design Tokens & API Contracts"| FSE
     DMS <-->|"Message Match & Tracking"| PFD
+    ICP <-->|"Timing, Lip-Sync & RTL Motion"| PVD
     PVD <-->|"Timing & Brand Visual System"| MGE
     APE <-->|"Structured Prompts & Guardrails"| AAE
     MO -->|"Integration QA & Delivery Report"| Report["Verified Delivery Summary"]
@@ -133,6 +136,7 @@ flowchart TD
 | `advanced-prompt-engineer` | **Phase 2 (Active)** | Layered cache-friendly prompt architecture, strict JSON schemas, tool-use disambiguation, delimiter-based injection defense, rubric evaluation matrices, prompt auditor script. |
 | `ai-automation-engineer` | **Phase 2 (Active)** | Deterministic vs agentic topology selection, idempotent state machines, retries/circuit breakers, HITL checkpoints, cost/latency budgeting, retry/budget estimator script. |
 | `digital-marketing-strategist` | **Phase 3 (Active)** | ICP positioning, gross-margin CAC/LTV unit economics, landing conversion wireframes, technical SEO, UTM governance, A/B statistical rigor, funnel metrics script. |
+| `islamic-cartoon-producer` | **Phase 4 (Active)** | Separate English & Urdu Islamic children's cartoon production, Sharia non-depiction & halal audio rules, Urdu TTS *A'rab*, RTL Nastaliq rendering fixes, bilingual timing script. |
 
 ### Cross-Skill Contract & Handoff Protocol
 

@@ -23,7 +23,7 @@ This document defines verified operational differences so contributors and users
 ## Key Portability Rules in SKILVEX Studio
 
 1. **Pure-Markdown Core + Optional Offline Helpers:**
-   - Every SKILVEX Studio skill (`master-orchestrator`, `premium-frontend-designer`, `fullstack-engineer`, `digital-marketing-strategist`, `professional-video-director`, `motion-graphics-expert`, `advanced-prompt-engineer`, `ai-automation-engineer`) and the single-install unified router (`bundles/skilvex-studio/`) run cleanly as **pure-Markdown workflows** with zero internet requirements.
+   - Every SKILVEX Studio skill (`master-orchestrator`, `premium-frontend-designer`, `fullstack-engineer`, `digital-marketing-strategist`, `professional-video-director`, `motion-graphics-expert`, `advanced-prompt-engineer`, `ai-automation-engineer`, `islamic-cartoon-producer`) and the single-install unified router (`bundles/skilvex-studio/`) run cleanly as **pure-Markdown workflows** with zero internet requirements.
    - Optional deterministic `scripts/*.mjs` helpers run offline on `Node.js >= 20` in local CLI agents when shell access exists, and gracefully degrade to manual/reasoning verification in web chats.
 
 2. **Avoid Harness-Locked Frontmatter in Universal Skills:**
