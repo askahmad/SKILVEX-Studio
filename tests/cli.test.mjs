@@ -1,0 +1,39 @@
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import test from "node:test";
+import { installSkills, listAvailableSkills, runDoctor } from "../bin/skilvex-studio.mjs";
+
+test("CLI lists unified bundle and all 9 specialists", () => {
+  const catalog = listAvailableSkills();
+  assert.equal(catalog.unified, true);
+  assert.equal(catalog.specialists.length, 9);
+  assert.ok(catalog.specialists.includes("master-orchestrator"));
+});
+
+test("CLI installs unified bundle and detects duplicate conflict in doctor", () => {
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "skilvex-cli-test-"));
+  try {
+    const res = installSkills({ target: "gemini", cwd: tmpDir, skill: "unified" });
+    assert.equal(res.installed.length, 1);
+    assert.ok(fs.existsSync(path.join(tmpDir, ".gemini", "skills", "skilvex-studio", "SKILL.md")));
+
+    const cleanDoctor = runDoctor({ cwd: tmpDir });
+    assert.equal(cleanDoctor.ok, true);
+
+    // Installing a standalone skill without --force should fail due to conflict
+    assert.throws(
+      () => installSkills({ target: "gemini", cwd: tmpDir, skill: "fullstack-engineer" }),
+      /Conflict/
+    );
+
+    // Forcing standalone install triggers doctor conflict detection
+    installSkills({ target: "gemini", cwd: tmpDir, skill: "fullstack-engineer", force: true });
+    const conflictDoctor = runDoctor({ cwd: tmpDir });
+    assert.equal(conflictDoctor.ok, false);
+    assert.ok(conflictDoctor.findings[0].message.includes("Duplicate trigger conflict"));
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
+});

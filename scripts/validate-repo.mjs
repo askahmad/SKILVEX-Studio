@@ -53,6 +53,41 @@ export function validateRepository(repoRoot = DEFAULT_REPO_ROOT) {
     });
     errors.push(...unifiedBundle.errors);
     warnings.push(...unifiedBundle.warnings);
+
+    // Guard against Claude.ai's 200-file ZIP cap
+    if (unifiedBundle.fileCount > 200) {
+      errors.push({
+        file: "bundles/skilvex-studio",
+        rule: "bundle-file-cap-exceeded",
+        message: `Unified bundle has ${unifiedBundle.fileCount} files, exceeding the 200-file cross-platform ZIP limit.`,
+      });
+    } else if (unifiedBundle.fileCount > 160) {
+      warnings.push({
+        file: "bundles/skilvex-studio",
+        rule: "bundle-file-cap-approaching",
+        message: `Unified bundle has ${unifiedBundle.fileCount} files (approaching the 200-file ZIP limit). Consider splitting into domain profiles.`,
+      });
+    }
+  }
+
+  // Verify every active skill is registered in master-orchestrator's routing matrix
+  const routingMatrixPath = path.join(
+    skillsRoot,
+    "master-orchestrator",
+    "references",
+    "routing-matrix.md"
+  );
+  if (fs.existsSync(routingMatrixPath)) {
+    const routingMatrixRaw = fs.readFileSync(routingMatrixPath, "utf8");
+    for (const skillName of installedSkillNames) {
+      if (!routingMatrixRaw.includes(`\`${skillName}\``)) {
+        errors.push({
+          file: "skills/master-orchestrator/references/routing-matrix.md",
+          rule: "unregistered-skill-in-routing-matrix",
+          message: `Active skill "${skillName}" is not listed in master-orchestrator routing-matrix.md.`,
+        });
+      }
+    }
   }
 
   // Validate repo-wide Markdown links & anchors (excluding skills/ and bundles/ already checked with strict containment)

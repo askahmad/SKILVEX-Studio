@@ -95,22 +95,26 @@ function rewriteSpecialistMarkdown(content, skillName, isRootSkillMd) {
   return text.endsWith("\n") ? text : `${text}\n`;
 }
 
-function buildUnifiedRouterSkillMd(availableSkills) {
+function buildUnifiedRouterSkillMd(availableSkills, skillMetadataMap = new Map()) {
   const activeSet = new Set(availableSkills);
   const rows = SPECIALIST_ORDER.filter((s) => activeSet.has(s.name))
-    .map(
-      (s) =>
-        `| ${s.domains} | ${s.triggers} | [\`${s.name}\`](references/${s.name}--SKILL.md) |`
-    )
+    .map((s) => {
+      const meta = skillMetadataMap.get(s.name) || {};
+      const domains = meta.domains || s.domains;
+      const triggers = meta.triggers || s.triggers;
+      return `| ${domains} | ${triggers} | [\`${s.name}\`](references/${s.name}--SKILL.md) |`;
+    })
     .join("\n");
 
   const missingExtras = availableSkills
     .filter((name) => !SPECIALIST_ORDER.some((s) => s.name === name))
     .sort()
-    .map(
-      (name) =>
-        `| Custom specialist (${name}) | Domain-matched requests | [\`${name}\`](references/${name}--SKILL.md) |`
-    )
+    .map((name) => {
+      const meta = skillMetadataMap.get(name) || {};
+      const domains = meta.domains || `Custom specialist (${name})`;
+      const triggers = meta.triggers || meta.description || "Domain-matched requests";
+      return `| ${domains} | ${triggers} | [\`${name}\`](references/${name}--SKILL.md) |`;
+    })
     .join("\n");
 
   const tableRows = [rows, missingExtras].filter(Boolean).join("\n");
@@ -184,8 +188,21 @@ export function buildUnifiedSkillFiles(repoRoot = DEFAULT_REPO_ROOT) {
     .map((entry) => entry.name)
     .sort();
 
+  const skillMetadataMap = new Map();
+  for (const skillName of skillDirs) {
+    const skillMdPath = path.join(skillsRoot, skillName, "SKILL.md");
+    if (fs.existsSync(skillMdPath)) {
+      const parsed = parseSkillDocument(fs.readFileSync(skillMdPath, "utf8"));
+      skillMetadataMap.set(skillName, {
+        domains: parsed.frontmatter?.metadata?.domains,
+        triggers: parsed.frontmatter?.metadata?.triggers,
+        description: parsed.frontmatter?.description,
+      });
+    }
+  }
+
   const fileMap = new Map();
-  fileMap.set("SKILL.md", Buffer.from(buildUnifiedRouterSkillMd(skillDirs), "utf8"));
+  fileMap.set("SKILL.md", Buffer.from(buildUnifiedRouterSkillMd(skillDirs, skillMetadataMap), "utf8"));
 
   for (const skillName of skillDirs) {
     const skillDir = path.join(skillsRoot, skillName);
