@@ -33,3 +33,13 @@ test("bundles/skilvex-studio matches buildUnifiedSkillFiles output with zero dri
   assert.equal(validation.warnings.length, 0, JSON.stringify(validation.warnings, null, 2));
   assert.ok(validation.fileCount <= 200);
 });
+
+test("buildUnifiedSkillFiles supports lean dev and media domain profiles", () => {
+  const devFiles = buildUnifiedSkillFiles(DEFAULT_REPO_ROOT, { profile: "dev" });
+  assert.ok(devFiles.has("references/code-reviewer--SKILL.md"));
+  assert.ok(!devFiles.has("references/islamic-cartoon-producer--SKILL.md"));
+
+  const mediaFiles = buildUnifiedSkillFiles(DEFAULT_REPO_ROOT, { profile: "media" });
+  assert.ok(mediaFiles.has("references/islamic-cartoon-producer--SKILL.md"));
+  assert.ok(!mediaFiles.has("references/devops-cloud-architect--SKILL.md"));
+});

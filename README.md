@@ -34,7 +34,7 @@ How it works:
 
 ## Specialist Skills Catalog (`v0.4.0`)
 
-All **9 core specialist skills** are active, scenario-tested, and compiled into [`bundles/skilvex-studio/`](bundles/skilvex-studio/SKILL.md). See [`skills/README.md`](skills/README.md).
+All **12 core specialist skills** are active, scenario-tested, and compiled into [`bundles/skilvex-studio/`](bundles/skilvex-studio/SKILL.md). See [`skills/README.md`](skills/README.md).
 
 | Skill | Role | Core Capabilities | Bundle Entry |
 | :--- | :--- | :--- | :--- |
@@ -47,6 +47,9 @@ All **9 core specialist skills** are active, scenario-tested, and compiled into 
 | `advanced-prompt-engineer` | Prompt Systems | Cache-friendly prompt layering, strict JSON schemas, tool disambiguation, injection isolation, prompt auditor (`scripts/audit-prompt.mjs`). | [SKILL.md](skills/advanced-prompt-engineer/SKILL.md) |
 | `ai-automation-engineer` | AI Workflows | Deterministic vs agentic topologies, idempotent state machines, HITL gates, retry/cost estimator (`scripts/estimate-pipeline-budget.mjs`). | [SKILL.md](skills/ai-automation-engineer/SKILL.md) |
 | `islamic-cartoon-producer` | Bilingual Islamic Animation | Separate EN & UR scripts, Sharia non-depiction & halal audio rules, Urdu TTS diacritics, RTL Nastaliq fixes, timing script (`scripts/check-bilingual-timing.mjs`). | [SKILL.md](skills/islamic-cartoon-producer/SKILL.md) |
+| `code-reviewer` | PR Review & Debugging | Two-stage spec + quality reviews, systematic root-cause debugging, diff risk analyzer (`scripts/review-diff-risk.mjs`). | [SKILL.md](skills/code-reviewer/SKILL.md) |
+| `devops-cloud-architect` | DevOps & Cloud Infra | Multi-stage Dockerfiles, CI/CD gates, Kubernetes, Terraform IaC, rollbacks, Dockerfile linter (`scripts/lint-dockerfile.mjs`). | [SKILL.md](skills/devops-cloud-architect/SKILL.md) |
+| `security-auditor` | AppSec & Threat Modeling | STRIDE threat models, OWASP ASVS, AuthZ/IDOR, CORS/CSP/JWT hardening, config auditor (`scripts/audit-security-config.mjs`). | [SKILL.md](skills/security-auditor/SKILL.md) |
 
 ---
 
@@ -81,6 +84,9 @@ npx skilvex-studio install --target gemini
 
 # Check for duplicate standalone + unified trigger conflicts
 npx skilvex-studio doctor
+
+# Or install via the open Skills CLI registry
+npx skills add askahmad/SKILVEX-Studio
 ```
 
 **Manual Clone (Bash / PowerShell):**

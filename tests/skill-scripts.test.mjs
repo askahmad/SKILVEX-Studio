@@ -8,6 +8,9 @@ import { analyzeBilingualScript, validateSrtSubtitles, validateUrduTypographyCon
 import { checkMotionSpec } from "../skills/motion-graphics-expert/scripts/check-easing.mjs";
 import { contrastRatio } from "../skills/premium-frontend-designer/scripts/check-contrast.mjs";
 import { estimateScriptTiming } from "../skills/professional-video-director/scripts/calc-script-timing.mjs";
+import { analyzeDiffRisk } from "../skills/code-reviewer/scripts/review-diff-risk.mjs";
+import { lintDockerfile } from "../skills/devops-cloud-architect/scripts/lint-dockerfile.mjs";
+import { auditSecurityConfig } from "../skills/security-auditor/scripts/audit-security-config.mjs";
 
 test("premium-frontend-designer contrast checker computes WCAG 2.2 AA/AAA ratios", () => {
   const high = contrastRatio("#0f172a", "#ffffff");
@@ -141,4 +144,37 @@ test("islamic-cartoon-producer helper flags Roman Urdu, computes EN/UR expansion
   assert.equal(badSrtRes.valid, false);
   assert.ok(badSrtRes.errors.some((e) => e.includes("overlaps")));
   assert.ok(badSrtRes.errors.some((e) => e.includes("no native Urdu Unicode")));
+});
+
+test("code-reviewer diff risk analyzer flags debug leaks and missing tests", () => {
+  const risky = analyzeDiffRisk({
+    changedFiles: ["src/auth/login.ts"],
+    diffText: "+console.log(userToken);\n+return true;",
+  });
+  assert.equal(risky.ok, false);
+  assert.equal(risky.riskLevel, "high");
+  assert.ok(risky.findings.some((f) => f.rule === "debug-artifact-in-diff"));
+});
+
+test("devops-cloud-architect Dockerfile linter catches :latest, root user, and hardcoded secrets", () => {
+  const unsafe = lintDockerfile("FROM node:latest\nENV API_KEY=secret123\nCOPY . .\nCMD [\"node\", \"index.js\"]");
+  assert.equal(unsafe.safe, false);
+  assert.ok(unsafe.findings.some((f) => f.rule === "unpinned-base-image"));
+  assert.ok(unsafe.findings.some((f) => f.rule === "missing-non-root-user"));
+  assert.ok(unsafe.findings.some((f) => f.rule === "hardcoded-secret-in-layer"));
+
+  const safe = lintDockerfile("FROM node:22-alpine\nUSER node\nHEALTHCHECK CMD node -e \"process.exit(0)\"\nCMD [\"node\", \"index.js\"]");
+  assert.equal(safe.safe, true);
+});
+
+test("security-auditor config auditor flags wildcard CORS with credentials and unpinned JWT", () => {
+  const unsafe = auditSecurityConfig({
+    cors: { origin: "*", credentials: true },
+    cookie: { httpOnly: false, secure: false },
+    jwt: { algorithms: [] },
+  });
+  assert.equal(unsafe.ok, false);
+  assert.ok(unsafe.findings.some((f) => f.rule === "wildcard-cors-with-credentials"));
+  assert.ok(unsafe.findings.some((f) => f.rule === "cookie-missing-httponly"));
+  assert.ok(unsafe.findings.some((f) => f.rule === "jwt-missing-algorithm-allowlist"));
 });

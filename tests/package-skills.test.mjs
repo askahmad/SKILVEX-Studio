@@ -13,12 +13,14 @@ test("packageSkills creates flat-root, clean ZIP archives compatible with Claude
 
   try {
     const manifest = packageSkills(DEFAULT_REPO_ROOT, outDir);
-    assert.equal(manifest.packages.length, 10);
+    assert.equal(manifest.packages.length, 13);
 
     const skillNames = manifest.packages.map((p) => p.skill).sort();
     assert.deepEqual(skillNames, [
       "advanced-prompt-engineer",
       "ai-automation-engineer",
+      "code-reviewer",
+      "devops-cloud-architect",
       "digital-marketing-strategist",
       "fullstack-engineer",
       "islamic-cartoon-producer",
@@ -26,6 +28,7 @@ test("packageSkills creates flat-root, clean ZIP archives compatible with Claude
       "motion-graphics-expert",
       "premium-frontend-designer",
       "professional-video-director",
+      "security-auditor",
       "skilvex-studio",
     ]);
 

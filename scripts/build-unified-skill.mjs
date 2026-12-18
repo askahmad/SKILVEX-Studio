@@ -54,7 +54,43 @@ const SPECIALIST_ORDER = [
     domains: "Bilingual EN & UR Islamic cartoons, Sharia ethics, halal audio, Urdu TTS diacritics, RTL Nastaliq",
     triggers: "Islamic kids cartoons, separate English/Urdu animations, lip-sync timing, Nastaliq fixes",
   },
+  {
+    name: "code-reviewer",
+    domains: "Two-stage PR reviews, spec compliance, root-cause debugging, diff risk scoring",
+    triggers: "PR reviews, code diffs, bug triage, flaky tests, regression analysis",
+  },
+  {
+    name: "devops-cloud-architect",
+    domains: "Dockerfiles, CI/CD pipelines, Kubernetes, Terraform IaC, observability & rollbacks",
+    triggers: "Docker, Kubernetes, CI/CD, GitHub Actions, Terraform, deployment, cloud infra",
+  },
+  {
+    name: "security-auditor",
+    domains: "STRIDE threat modeling, OWASP ASVS, AuthZ/IDOR, CORS/CSP/JWT, supply-chain security",
+    triggers: "Security audit, threat model, OWASP, CORS, JWT, AuthZ, IDOR, vulnerability review",
+  },
 ];
+
+export const BUNDLE_PROFILES = {
+  full: null,
+  dev: new Set([
+    "master-orchestrator",
+    "fullstack-engineer",
+    "premium-frontend-designer",
+    "code-reviewer",
+    "devops-cloud-architect",
+    "security-auditor",
+    "advanced-prompt-engineer",
+    "ai-automation-engineer",
+  ]),
+  media: new Set([
+    "master-orchestrator",
+    "digital-marketing-strategist",
+    "professional-video-director",
+    "motion-graphics-expert",
+    "islamic-cartoon-producer",
+  ]),
+};
 
 function rewriteSpecialistMarkdown(content, skillName, isRootSkillMd) {
   let text = content.replace(/\r\n/g, "\n");
@@ -175,16 +211,22 @@ ${tableRows}
 ## Step 3 — Cross-Platform Execution & Honesty Rules
 
 - **Optional Deterministic Scripts (\`scripts/\`):** When local shell access with Node.js \`>= 20\` is available, run the matched specialist's \`scripts/<specialist>--*.mjs\` utility to verify contrast, SQL migration safety, script WPM timing, easing physics, prompt hygiene, LLM retry/cost budgets, or funnel metrics deterministically. In web chat environments without shell access (Claude.ai standard chat, Gemini Apps), follow the pure-Markdown rules directly.
+- **Concise / Low-Token Mode:** When the user asks for terse/concise output or in routine CLI edits, skip repetitive filler and output only actionable findings, diffs, and verification results.
 - **No Fabricated Tool Runs:** Never claim live browser rendering, Adobe After Effects/Premiere renders, live database migrations, or production API benchmarks executed unless verified directly in the current session.
 - **Single-Install Note:** Do not also install individual sibling SKILVEX Studio skill folders alongside \`skilvex-studio\` in the same workspace, so trigger matching stays clean and unambiguous.
 `;
 }
 
-export function buildUnifiedSkillFiles(repoRoot = DEFAULT_REPO_ROOT) {
+export function buildUnifiedSkillFiles(repoRoot = DEFAULT_REPO_ROOT, options = {}) {
+  const profileSet = options.profile ? BUNDLE_PROFILES[options.profile] : null;
+  if (options.profile && !(options.profile in BUNDLE_PROFILES)) {
+    throw new Error(`Unknown bundle profile "${options.profile}". Valid: ${Object.keys(BUNDLE_PROFILES).join(", ")}`);
+  }
+
   const skillsRoot = path.join(repoRoot, "skills");
   const skillDirs = fs
     .readdirSync(skillsRoot, { withFileTypes: true })
-    .filter((entry) => entry.isDirectory())
+    .filter((entry) => entry.isDirectory() && (!profileSet || profileSet.has(entry.name)))
     .map((entry) => entry.name)
     .sort();
 
