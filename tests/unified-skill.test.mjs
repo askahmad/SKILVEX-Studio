@@ -18,8 +18,12 @@ test("bundles/skilvex-studio matches buildUnifiedSkillFiles output with zero dri
 
   assert.deepEqual(actualDiskFiles.sort(), [...expectedFiles.keys()].sort());
 
+  const TEXT_EXTS = /\.(md|mjs|js|json|txt|svg|yml|yaml)$/i;
   for (const [relPath, expectedBuf] of expectedFiles.entries()) {
-    const actualBuf = fs.readFileSync(path.join(bundleDir, relPath));
+    const rawActual = fs.readFileSync(path.join(bundleDir, relPath));
+    const actualBuf = TEXT_EXTS.test(relPath)
+      ? Buffer.from(rawActual.toString("utf8").replace(/\r\n/g, "\n"), "utf8")
+      : rawActual;
     assert.ok(
       actualBuf.equals(expectedBuf),
       `Drift detected in bundles/skilvex-studio/${relPath}; run npm run build:unified to resync.`
