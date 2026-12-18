@@ -34,7 +34,7 @@ How it works:
 
 ## Specialist Skills Catalog (`v0.4.0`)
 
-All **12 core specialist skills** are active, scenario-tested, and compiled into [`bundles/skilvex-studio/`](bundles/skilvex-studio/SKILL.md). See [`skills/README.md`](skills/README.md).
+All **13 core specialist skills** are active, scenario-tested, and compiled into [`bundles/skilvex-studio/`](bundles/skilvex-studio/SKILL.md). See [`skills/README.md`](skills/README.md).
 
 | Skill | Role | Core Capabilities | Bundle Entry |
 | :--- | :--- | :--- | :--- |
@@ -50,6 +50,7 @@ All **12 core specialist skills** are active, scenario-tested, and compiled into
 | `code-reviewer` | PR Review & Debugging | Two-stage spec + quality reviews, systematic root-cause debugging, diff risk analyzer (`scripts/review-diff-risk.mjs`). | [SKILL.md](skills/code-reviewer/SKILL.md) |
 | `devops-cloud-architect` | DevOps & Cloud Infra | Multi-stage Dockerfiles, CI/CD gates, Kubernetes, Terraform IaC, rollbacks, Dockerfile linter (`scripts/lint-dockerfile.mjs`). | [SKILL.md](skills/devops-cloud-architect/SKILL.md) |
 | `security-auditor` | AppSec & Threat Modeling | STRIDE threat models, OWASP ASVS, AuthZ/IDOR, CORS/CSP/JWT hardening, config auditor (`scripts/audit-security-config.mjs`). | [SKILL.md](skills/security-auditor/SKILL.md) |
+| `interactive-3d-frontend` | 3D Web & Scroll UI (2027) | Three.js `WebGPURenderer` + TSL shaders, R3F v9, native CSS `scroll()`/`view()` & `@view-transition`, KTX2/Meshopt/Splats, 3D budget auditor (`scripts/audit-3d-budget.mjs`). | [SKILL.md](skills/interactive-3d-frontend/SKILL.md) |
 
 ---
 

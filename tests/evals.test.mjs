@@ -5,7 +5,7 @@ import test from "node:test";
 import { DEFAULT_REPO_ROOT } from "../scripts/validate-repo.mjs";
 import { evaluateSkillCoverage } from "./scenario-runner.mjs";
 
-test("all 12 active skills pass realistic scenario coverage and reference alignment", () => {
+test("all 13 active skills pass realistic scenario coverage and reference alignment", () => {
   const skillsDir = path.join(DEFAULT_REPO_ROOT, "skills");
   const activeSkills = fs
     .readdirSync(skillsDir, { withFileTypes: true })
@@ -20,6 +20,7 @@ test("all 12 active skills pass realistic scenario coverage and reference alignm
     "devops-cloud-architect",
     "digital-marketing-strategist",
     "fullstack-engineer",
+    "interactive-3d-frontend",
     "islamic-cartoon-producer",
     "master-orchestrator",
     "motion-graphics-expert",

@@ -8,7 +8,7 @@ Use this matrix during **Phase 2 (Task Classification & Skill Discovery)** to ma
 
 Before assigning any subtask to a specialist skill, verify availability using the host environment's capabilities:
 
-- **Unified Bundle Mode (`skilvex-studio`):** When installed via the single unified bundle, all 12 specialist playbooks live directly under `references/<specialist>--SKILL.md`.
+- **Unified Bundle Mode (`skilvex-studio`):** When installed via the single unified bundle, all 13 specialist playbooks live directly under `references/<specialist>--SKILL.md`.
 - **Modular CLI Mode (Claude Code, Gemini CLI, Codex):** Check loaded skill metadata or active skill folders (`.claude/skills/`, `.gemini/skills/`, `.agents/skills/`, or repository `skills/`) to confirm `<skill-name>/SKILL.md` exists.
 - **Hosted Web Environments (Claude.ai, Gemini Apps):** Only route to skills explicitly installed/enabled in the current session or bundled inside the active skill upload.
 - **Mandatory Honesty Rule:** Even when a skill exists in the SKILVEX Studio repository, **never claim an uninstalled skill executed a task** in a user environment that lacks it.
@@ -31,6 +31,7 @@ Before assigning any subtask to a specialist skill, verify availability using th
 | Two-stage PR reviews, spec compliance, root-cause debugging, flaky test isolation, diff risk scoring | `code-reviewer` | `fullstack-engineer` / `security-auditor` | **Phase 5 — Active** |
 | Multi-stage Dockerfiles, CI/CD pipelines, Kubernetes, Terraform IaC, OpenTelemetry, zero-downtime rollbacks | `devops-cloud-architect` | `fullstack-engineer` / `security-auditor` | **Phase 5 — Active** |
 | STRIDE threat modeling, OWASP ASVS, AuthZ/IDOR prevention, CORS/CSP/JWT hardening, supply-chain security | `security-auditor` | `fullstack-engineer` / `code-reviewer` | **Phase 5 — Active** |
+| WebGPU/TSL 3D web scenes, R3F v9, CSS scroll-driven animations (`scroll()`/`view()`), View Transitions, 3D camera splines, KTX2/Meshopt/Gaussian Splats | `interactive-3d-frontend` | `premium-frontend-designer` / `motion-graphics-expert` | **Phase 5 — Active** |
 
 ---
 

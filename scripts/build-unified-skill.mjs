@@ -69,6 +69,11 @@ const SPECIALIST_ORDER = [
     domains: "STRIDE threat modeling, OWASP ASVS, AuthZ/IDOR, CORS/CSP/JWT, supply-chain security",
     triggers: "Security audit, threat model, OWASP, CORS, JWT, AuthZ, IDOR, vulnerability review",
   },
+  {
+    name: "interactive-3d-frontend",
+    domains: "WebGPU/TSL 3D scenes, R3F v9, CSS scroll-driven animations, View Transitions, 3D camera splines, spatial UI",
+    triggers: "3D scroll, Three.js, WebGPU, TSL shaders, React Three Fiber, ScrollTrigger, View Transitions, interactive 3D UI",
+  },
 ];
 
 export const BUNDLE_PROFILES = {
@@ -77,6 +82,7 @@ export const BUNDLE_PROFILES = {
     "master-orchestrator",
     "fullstack-engineer",
     "premium-frontend-designer",
+    "interactive-3d-frontend",
     "code-reviewer",
     "devops-cloud-architect",
     "security-auditor",
@@ -85,6 +91,7 @@ export const BUNDLE_PROFILES = {
   ]),
   media: new Set([
     "master-orchestrator",
+    "interactive-3d-frontend",
     "digital-marketing-strategist",
     "professional-video-director",
     "motion-graphics-expert",

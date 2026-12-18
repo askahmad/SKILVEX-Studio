@@ -7,14 +7,15 @@ import { installSkills, listAvailableSkills, runDoctor, scaffoldSkill } from "..
 import { validateSkillDirectory } from "../scripts/lib/skill-validator.mjs";
 import { evaluateSkillCoverage } from "./scenario-runner.mjs";
 
-test("CLI lists unified bundle and all 12 specialists", () => {
+test("CLI lists unified bundle and all 13 specialists", () => {
   const catalog = listAvailableSkills();
   assert.equal(catalog.unified, true);
-  assert.equal(catalog.specialists.length, 12);
+  assert.equal(catalog.specialists.length, 13);
   assert.ok(catalog.specialists.includes("master-orchestrator"));
   assert.ok(catalog.specialists.includes("code-reviewer"));
   assert.ok(catalog.specialists.includes("devops-cloud-architect"));
   assert.ok(catalog.specialists.includes("security-auditor"));
+  assert.ok(catalog.specialists.includes("interactive-3d-frontend"));
 });
 
 test("CLI installs unified bundle and detects duplicate conflict in doctor", () => {

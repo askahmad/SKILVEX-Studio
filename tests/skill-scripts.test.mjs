@@ -11,6 +11,7 @@ import { estimateScriptTiming } from "../skills/professional-video-director/scri
 import { analyzeDiffRisk } from "../skills/code-reviewer/scripts/review-diff-risk.mjs";
 import { lintDockerfile } from "../skills/devops-cloud-architect/scripts/lint-dockerfile.mjs";
 import { auditSecurityConfig } from "../skills/security-auditor/scripts/audit-security-config.mjs";
+import { audit3dSourceCode, auditSceneBudget } from "../skills/interactive-3d-frontend/scripts/audit-3d-budget.mjs";
 
 test("premium-frontend-designer contrast checker computes WCAG 2.2 AA/AAA ratios", () => {
   const high = contrastRatio("#0f172a", "#ffffff");
@@ -177,4 +178,39 @@ test("security-auditor config auditor flags wildcard CORS with credentials and u
   assert.ok(unsafe.findings.some((f) => f.rule === "wildcard-cors-with-credentials"));
   assert.ok(unsafe.findings.some((f) => f.rule === "cookie-missing-httponly"));
   assert.ok(unsafe.findings.some((f) => f.rule === "jwt-missing-algorithm-allowlist"));
+});
+
+test("interactive-3d-frontend auditor catches mobile VRAM/4K PNG bloat and WebGPU/TSL anti-patterns", () => {
+  const badBudget = auditSceneBudget({
+    tier: "mobile",
+    drawCalls: 85,
+    triangles: 140_000,
+    dpr: 3,
+    textures: [{ name: "hero_albedo", width: 4096, height: 4096, format: "png" }],
+  });
+  assert.equal(badBudget.ok, false);
+  assert.ok(badBudget.findings.some((f) => f.rule === "uncompressed-high-res-texture"));
+  assert.ok(badBudget.findings.some((f) => f.rule === "draw-call-budget-exceeded"));
+  assert.ok(badBudget.findings.some((f) => f.rule === "excessive-dpr"));
+
+  const goodBudget = auditSceneBudget({
+    tier: "mobile",
+    drawCalls: 28,
+    triangles: 45_000,
+    dpr: 1.5,
+    payloadMb: 1.1,
+    textures: [{ name: "hero_albedo", width: 2048, height: 2048, format: "ktx2" }],
+  });
+  assert.equal(goodBudget.ok, true);
+
+  const badCode = audit3dSourceCode(`
+    import * as CORE from "three";
+    import * as THREE from "three/webgpu";
+    const r = new THREE.WebGPURenderer();
+    const m = new THREE.ShaderMaterial();
+  `);
+  assert.equal(badCode.ok, false);
+  assert.ok(badCode.findings.some((f) => f.rule === "mixed-three-webgpu-imports"));
+  assert.ok(badCode.findings.some((f) => f.rule === "missing-webgpu-init"));
+  assert.ok(badCode.findings.some((f) => f.rule === "legacy-webgl-api-with-webgpu"));
 });

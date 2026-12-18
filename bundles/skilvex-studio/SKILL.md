@@ -46,6 +46,7 @@ Match the user's request to the table below and read the selected playbook from 
 | Two-stage PR reviews, spec compliance, root-cause debugging, diff risk scoring | PR reviews, code diffs, bug triage, flaky tests, regression analysis | [`code-reviewer`](references/code-reviewer--SKILL.md) |
 | Dockerfiles, CI/CD pipelines, Kubernetes, Terraform IaC, observability & rollbacks | Docker, Kubernetes, CI/CD, GitHub Actions, Terraform, deployment, cloud infra | [`devops-cloud-architect`](references/devops-cloud-architect--SKILL.md) |
 | STRIDE threat modeling, OWASP ASVS, AuthZ/IDOR, CORS/CSP/JWT, supply-chain security | security audit, threat model, OWASP, CORS, JWT, AuthZ, IDOR, vulnerability review | [`security-auditor`](references/security-auditor--SKILL.md) |
+| WebGPU/TSL 3D scenes, R3F v9, CSS scroll-driven animations, View Transitions, 3D scroll choreography, spatial UI | 3D scroll, Three.js, WebGPU, TSL shaders, React Three Fiber, Lenis, ScrollTrigger, View Transitions, interactive 3D UI, award-level landing page | [`interactive-3d-frontend`](references/interactive-3d-frontend--SKILL.md) |
 
 ---
 
