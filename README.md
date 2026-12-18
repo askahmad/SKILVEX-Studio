@@ -70,14 +70,26 @@ Read [`docs/PLATFORMS.md`](docs/PLATFORMS.md) for the complete compatibility and
 
 ### Option 1: Install the Unified All-in-One Skill (Recommended)
 
-**Local CLI Agents (`.agents/skills/` shared by Gemini CLI & Codex — swap `.claude/skills/` for Claude Code):**
+**Zero-dependency CLI Installer (`.agents/skills/`, `.claude/skills/`, or `.gemini/skills/`):**
+```bash
+# Install unified router bundle for Gemini CLI / Codex (.agents/skills/)
+npx skilvex-studio install --target agents
+
+# Or target Claude Code (.claude/skills/) or Gemini CLI (.gemini/skills/)
+npx skilvex-studio install --target claude
+npx skilvex-studio install --target gemini
+
+# Check for duplicate standalone + unified trigger conflicts
+npx skilvex-studio doctor
+```
+
+**Manual Clone (Bash / PowerShell):**
 ```bash
 git clone https://github.com/askahmad/SKILVEX-Studio.git
 mkdir -p .agents/skills
 cp -R SKILVEX-Studio/bundles/skilvex-studio .agents/skills/
 ```
 
-**Windows (PowerShell):**
 ```powershell
 New-Item -ItemType Directory -Force -Path ".agents\skills" | Out-Null
 Copy-Item -Recurse -Force ".\SKILVEX-Studio\bundles\skilvex-studio" ".agents\skills\"
@@ -112,6 +124,9 @@ npm test
 # Run validation + full test suite together
 npm run check
 
+# Run optional live LLM router + rubric behavioral evals (requires GEMINI_API_KEY or OPENAI_API_KEY)
+npm run eval:live -- --dry-run
+
 # Build individual + unified flat-root ZIP bundles under dist/
 npm run package
 ```
@@ -124,8 +139,8 @@ See [`evals/README.md`](evals/README.md) and [`SECURITY.md`](SECURITY.md) for de
 
 1. Read [`CONTRIBUTING.md`](CONTRIBUTING.md) and [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md).
 2. Propose new skills using the [New Skill Proposal template](.github/ISSUE_TEMPLATE/new_skill_proposal.yml).
-3. Follow [`docs/SKILL_AUTHORING_GUIDE.md`](docs/SKILL_AUTHORING_GUIDE.md) (10 expertise pillars, `< 500` line `SKILL.md`, self-contained `references/` / `assets/` / optional offline `scripts/`, and `evals/<skill>.evals.json`).
-4. Run `npm run build:unified && npm run check && npm run package` before opening a Pull Request.
+3. Scaffold a compliant starter skill + eval suite with `node bin/skilvex-studio.mjs create <skill-name>`, then follow [`docs/SKILL_AUTHORING_GUIDE.md`](docs/SKILL_AUTHORING_GUIDE.md) (10 expertise pillars, `< 500` line `SKILL.md`, self-contained `references/` / `assets/` / optional offline `scripts/`, and `evals/<skill>.evals.json`).
+4. Register the skill in [`skills/master-orchestrator/references/routing-matrix.md`](skills/master-orchestrator/references/routing-matrix.md) and run `npm run build:unified && npm run check && npm run package` before opening a Pull Request.
 
 ---
 

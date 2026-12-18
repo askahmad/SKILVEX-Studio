@@ -7,6 +7,13 @@
   "bin": {
     "skilvex-studio": "bin/skilvex-studio.mjs"
   },
+  "files": [
+    "bin/",
+    "bundles/skilvex-studio/",
+    "skills/",
+    "README.md",
+    "LICENSE"
+  ],
   "engines": {
     "node": ">=20.0.0"
   },

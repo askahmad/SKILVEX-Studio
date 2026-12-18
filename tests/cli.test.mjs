@@ -3,7 +3,9 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
-import { installSkills, listAvailableSkills, runDoctor } from "../bin/skilvex-studio.mjs";
+import { installSkills, listAvailableSkills, runDoctor, scaffoldSkill } from "../bin/skilvex-studio.mjs";
+import { validateSkillDirectory } from "../scripts/lib/skill-validator.mjs";
+import { evaluateSkillCoverage } from "./scenario-runner.mjs";
 
 test("CLI lists unified bundle and all 9 specialists", () => {
   const catalog = listAvailableSkills();
@@ -33,6 +35,26 @@ test("CLI installs unified bundle and detects duplicate conflict in doctor", () 
     const conflictDoctor = runDoctor({ cwd: tmpDir });
     assert.equal(conflictDoctor.ok, false);
     assert.ok(conflictDoctor.findings[0].message.includes("Duplicate trigger conflict"));
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
+});
+
+test("CLI create scaffolds a skill that passes validator and scenario coverage", () => {
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "skilvex-scaffold-test-"));
+  try {
+    const res = scaffoldSkill({ name: "data-engineer", cwd: tmpDir });
+    assert.ok(fs.existsSync(path.join(res.skillDir, "SKILL.md")));
+    assert.ok(fs.existsSync(res.evalFile));
+
+    const validation = validateSkillDirectory(res.skillDir, tmpDir, {
+      enforceExpertiseSections: true,
+    });
+    assert.equal(validation.errors.length, 0, JSON.stringify(validation.errors, null, 2));
+
+    const coverage = evaluateSkillCoverage(tmpDir, "data-engineer");
+    assert.equal(coverage.issues.length, 0, JSON.stringify(coverage.issues, null, 2));
+    assert.equal(coverage.scenarioCount, 4);
   } finally {
     fs.rmSync(tmpDir, { recursive: true, force: true });
   }
