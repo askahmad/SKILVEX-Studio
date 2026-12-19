@@ -1,11 +1,13 @@
 ---
 name: skilvex-studio
 description: >-
-  Unified single-install smart router for SKILVEX Studio. Automatically
-  classifies user intent and loads only the best specialist playbook on demand
-  across full-stack engineering, UI/UX design, digital marketing, video
-  direction, motion graphics, Islamic English/Urdu cartoons, prompt engineering,
-  AI automation, or multi-skill orchestration. Use on matching tasks.
+  Unified single-install smart router for SKILVEX Studio (13 specialists).
+  Automatically classifies user intent and loads only the best specialist
+  playbook on demand across full-stack engineering, UI/UX design, 3D WebGPU &
+  scroll-driven frontends, code review & debugging, DevOps/Cloud/Docker/CI,
+  AppSec/OWASP security audits, pro video editing & kinetic captions, motion
+  graphics, digital marketing, Islamic EN/UR cartoons, prompt engineering, AI
+  automation, or multi-skill orchestration. Use on matching tasks.
 license: Apache-2.0
 compatibility: >-
   Portable single-install bundle across Claude Code, Claude.ai, Gemini Apps,
@@ -34,7 +36,7 @@ Match the user's request to the table below and read the selected playbook from 
 
 | Domain & Expertise | Best For | Specialist Playbook (Load On Demand) |
 | :--- | :--- | :--- |
-| Multi-domain coordination, ambiguous specs, DAG planning, contract freezes, final QA | Complex multi-specialty builds, architecture + UI + GTM + AI launches | [`master-orchestrator`](references/master-orchestrator--SKILL.md) |
+| Multi-domain coordination, ambiguous specs, DAG planning, contract freezes, final QA | Complex multi-specialty builds, architecture + UI + 3D + DevOps + security + video + GTM launches | [`master-orchestrator`](references/master-orchestrator--SKILL.md) |
 | Backend APIs, DB schemas & expand/contract migrations, Auth/OWASP, tests, debugging | Services, endpoints, SQL, security reviews, incidents, end-to-end backend logic | [`fullstack-engineer`](references/fullstack-engineer--SKILL.md) |
 | Design tokens, responsive UI, WCAG 2.2 accessibility, component states, Core Web Vitals | Web apps, landing pages, dashboards, CSS systems, React/UI components | [`premium-frontend-designer`](references/premium-frontend-designer--SKILL.md) |
 | ICP positioning, CAC/LTV unit economics, conversion copy, technical SEO, UTMs, A/B tests | Product launches, funnel diagnostics, growth plans, SEO/attribution specs | [`digital-marketing-strategist`](references/digital-marketing-strategist--SKILL.md) |

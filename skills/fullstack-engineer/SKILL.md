@@ -16,6 +16,8 @@ metadata:
   version: "0.3.0"
   category: software-engineering
   phase: "1"
+  domains: Backend APIs, DB schemas & expand/contract migrations, Auth/OWASP, tests, debugging
+  triggers: Services, endpoints, SQL, security reviews, incidents, end-to-end backend logic
 ---
 
 # Full-Stack Engineer

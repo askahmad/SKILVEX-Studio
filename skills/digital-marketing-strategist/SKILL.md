@@ -16,6 +16,8 @@ metadata:
   version: "0.3.0"
   category: digital-marketing
   phase: "3"
+  domains: ICP positioning, CAC/LTV unit economics, conversion copy, technical SEO, UTMs, A/B tests
+  triggers: Product launches, funnel diagnostics, growth plans, SEO/attribution specs
 ---
 
 # Digital Marketing Strategist

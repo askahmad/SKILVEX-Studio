@@ -18,6 +18,8 @@ metadata:
   version: "0.4.0"
   category: islamic-animation
   phase: "4"
+  domains: Bilingual EN & UR Islamic cartoons, Sharia ethics, halal audio, Urdu TTS diacritics, RTL Nastaliq
+  triggers: Islamic kids cartoons, separate English/Urdu animations, lip-sync timing, Nastaliq fixes
 ---
 
 # Islamic Cartoon Producer (English & Urdu)

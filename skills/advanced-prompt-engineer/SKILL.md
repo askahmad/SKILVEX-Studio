@@ -16,6 +16,8 @@ metadata:
   version: "0.3.0"
   category: prompt-engineering
   phase: "2"
+  domains: Layered prompts, strict JSON schemas, tool disambiguation, injection defense, eval rubrics
+  triggers: System prompts, structured extraction, RAG injection fixes, LLM benchmarks
 ---
 
 # Advanced Prompt Engineer

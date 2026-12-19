@@ -8,18 +8,18 @@ SKILVEX Studio transforms fragile, ad-hoc prompts into modular, versioned, secur
 
 ## Install Only One Skill — Automatic Specialist Routing
 
-Do you want every domain capability without uploading 9 separate archives or copying 9 directories?
+Do you want every domain capability without uploading 13 separate archives or copying 13 directories?
 
 Use the **compiled single-install smart router (`skilvex-studio`)**:
 - **Pre-built folder:** [`bundles/skilvex-studio/`](bundles/skilvex-studio/SKILL.md) (ready to copy into `.agents/skills/`, `.claude/skills/`, `.gemini/skills/`, or upload to Gemini Apps)
-- **Single flat-root ZIP (for Claude.ai):** Run `npm run package` -> upload `dist/skilvex-studio.zip` once (53 files, well under Claude.ai's 200-file cap)
+- **Single flat-root ZIP (for Claude.ai):** Run `npm run package` -> upload `dist/skilvex-studio.zip` once (77 files, well under Claude.ai's 200-file cap)
 
 How it works:
 1. At startup, the agent loads **only one** tiny skill metadata block (`name: skilvex-studio`).
 2. When you send a task, the smart router classifies your need and loads **only** the matching specialist playbook from `references/` (keeping context lean!).
-3. For multi-domain launches (e.g., API + UI + GTM + Video), it loads `master-orchestrator` first to coordinate contracts across specialists wave by wave.
+3. For multi-domain launches (e.g., API + UI + 3D + DevOps + Security + GTM + Video), it loads `master-orchestrator` first to coordinate contracts across specialists wave by wave.
 
-*(Prefer installing individual standalone specialists? All 9 modular directories under `skills/` also remain independently installable and zippable.)*
+*(Prefer installing individual standalone specialists? All 13 modular directories under `skills/` also remain independently installable and zippable.)*
 
 ---
 

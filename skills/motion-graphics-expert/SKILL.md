@@ -16,6 +16,8 @@ metadata:
   version: "0.3.0"
   category: motion-graphics
   phase: "2"
+  domains: Easing/spring physics, kinetic typography, 60fps CSS/WAAPI, Remotion, Lottie/After Effects
+  triggers: Animations, kinetic titles, motion systems, frame timing, rendering jank
 ---
 
 # Motion Graphics Expert

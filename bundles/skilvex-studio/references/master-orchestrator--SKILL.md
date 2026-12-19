@@ -1,6 +1,6 @@
 <!-- Compiled Specialist Playbook: master-orchestrator -->
 > **Specialist:** `master-orchestrator`
-> **Scope:** Central coordinator that clarifies complex requirements, classifies task domains, verifies available specialist skills, decomposes work into dependency-ordered subtasks, enforces cross-domain quality gates, and produces truthful final delivery reports. Use when a request spans multiple specialties or needs structured decomposition across engineering, design, video, motion, prompts, AI automation, or digital marketing. Do NOT invoke unnecessary multi-wave ceremony for trivial single-file fixes.
+> **Scope:** Central coordinator that clarifies complex requirements, classifies task domains, verifies available specialist skills, decomposes work into dependency-ordered subtasks, enforces cross-domain quality gates, and produces truthful final delivery reports. Use when a request spans multiple specialties or needs structured decomposition across engineering, UI/UX, 3D scroll frontends, code review, DevOps, security, video editing, motion, prompts, AI automation, Islamic cartoons, or digital marketing. Do NOT invoke unnecessary multi-wave ceremony for trivial single-file fixes.
 > **Portability:** Portable across SKILL.md-compatible agents (Claude Code, Claude.ai, Gemini Apps, Gemini CLI, Codex). Pure-Markdown workflow and references; no scripts, telemetry, or external integrations required.
 # Master Orchestrator
 
@@ -26,7 +26,7 @@ Follow these six phases in order. For simple single-file or single-question task
 ### Phase 2 — Task Classification & Skill Discovery
 1. Identify the primary and secondary task categories using [references/routing-matrix.md](master-orchestrator--routing-matrix.md).
 2. **Verify Skill Availability Before Routing:**
-   - Check which specialist skills are actually loaded or installed in the current environment (`master-orchestrator`, `premium-frontend-designer`, `fullstack-engineer`, `digital-marketing-strategist`, `professional-video-director`, `motion-graphics-expert`, `advanced-prompt-engineer`, `ai-automation-engineer`, `islamic-cartoon-producer`, or unified `skilvex-studio` references).
+   - Check which specialist skills are actually loaded or installed in the current environment (`master-orchestrator`, `premium-frontend-designer`, `interactive-3d-frontend`, `fullstack-engineer`, `code-reviewer`, `devops-cloud-architect`, `security-auditor`, `digital-marketing-strategist`, `professional-video-director`, `motion-graphics-expert`, `advanced-prompt-engineer`, `ai-automation-engineer`, `islamic-cartoon-producer`, or unified `skilvex-studio` references).
    - **Never claim you invoked a skill or external integration that is not present.** If a specialist skill is absent from the user's workspace or chat bundle, inform the user transparently and apply documented baseline engineering/production principles directly (or recommend installing the missing skill / unified bundle).
 
 ### Phase 3 — Subtask Decomposition & Dependency Graph (DAG)

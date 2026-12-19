@@ -16,6 +16,8 @@ metadata:
   version: "0.3.0"
   category: ai-engineering
   phase: "2"
+  domains: Deterministic vs agentic topologies, idempotent state machines, retries, HITL gates, cost budgets
+  triggers: AI pipelines, workflow queues, tool loops, 429 recovery, LLM trace observability
 ---
 
 # AI Automation Engineer

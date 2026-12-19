@@ -58,11 +58,15 @@ SKILVEX-Studio/
 ├── evals/                    # Realistic task scenarios, rubrics & boundary tests
 ├── scripts/                  # Zero-dependency validator, security scanner, unified compiler & ZIP packager
 │   └── lib/
-├── skills/                   # Single source of truth for all 9 modular specialists
+├── skills/                   # Single source of truth for all 13 modular specialists
 │   ├── README.md
 │   ├── master-orchestrator/
 │   ├── premium-frontend-designer/
+│   ├── interactive-3d-frontend/
 │   ├── fullstack-engineer/
+│   ├── code-reviewer/
+│   ├── devops-cloud-architect/
+│   ├── security-auditor/
 │   ├── digital-marketing-strategist/
 │   ├── islamic-cartoon-producer/
 │   ├── professional-video-director/
@@ -99,27 +103,33 @@ skills/<skill-name>/
 
 ---
 
-## 5. Modular 9-Skill Ecosystem & Single-Install Smart Router
+## 5. Modular 13-Skill Ecosystem & Single-Install Smart Router
 
-SKILVEX Studio decomposes complex digital product, growth, media, bilingual Islamic animation, and AI workflows into **one central orchestrator** and **eight domain specialists**, and compiles them via `scripts/build-unified-skill.mjs` into **one unified package** (`bundles/skilvex-studio/` + `dist/skilvex-studio.zip`) so users can install a single skill and get automatic specialist routing:
+SKILVEX Studio decomposes complex digital product, 3D web, verification, infrastructure, security, growth, media, bilingual Islamic animation, and AI workflows into **one central orchestrator** and **twelve domain specialists**, and compiles them via `scripts/build-unified-skill.mjs` into **one unified package** (`bundles/skilvex-studio/` + `dist/skilvex-studio.zip`) so users can install a single skill and get automatic specialist routing:
 
 ```mermaid
 flowchart TD
     User["User Request"] --> Router["skilvex-studio (Single-Install Router)"]
     Router -->|"Multi-Domain"| MO["master-orchestrator"]
     Router -->|"UI / UX / WCAG"| PFD["premium-frontend-designer"]
+    Router -->|"3D WebGPU & Scroll UI"| I3D["interactive-3d-frontend"]
     Router -->|"APIs / DB / Auth / Tests"| FSE["fullstack-engineer"]
+    Router -->|"PR Review & Debugging"| CR["code-reviewer"]
+    Router -->|"Docker / K8s / CI / IaC"| DCA["devops-cloud-architect"]
+    Router -->|"STRIDE / OWASP / AuthZ"| SEC["security-auditor"]
     Router -->|"ICP / Funnel / SEO / UTMs"| DMS["digital-marketing-strategist"]
     Router -->|"EN & UR Islamic Cartoons"| ICP["islamic-cartoon-producer"]
-    Router -->|"Video Scripts / Cuts / Audio"| PVD["professional-video-director"]
+    Router -->|"Pro Video Editing & Captions"| PVD["professional-video-director"]
     Router -->|"Motion & Kinetic Systems"| MGE["motion-graphics-expert"]
     Router -->|"Prompt & Eval Systems"| APE["advanced-prompt-engineer"]
     Router -->|"Agentic & Workflow Pipelines"| AAE["ai-automation-engineer"]
 
     PFD <-->|"Design Tokens & API Contracts"| FSE
+    I3D <-->|"Semantic Overlays & Tokens"| PFD
+    CR <-->|"Diff Risk & Security Gates"| SEC
     DMS <-->|"Message Match & Tracking"| PFD
     ICP <-->|"Timing, Lip-Sync & RTL Motion"| PVD
-    PVD <-->|"Timing & Brand Visual System"| MGE
+    PVD <-->|"Timing & Kinetic Presets"| MGE
     APE <-->|"Structured Prompts & Guardrails"| AAE
     MO -->|"Integration QA & Delivery Report"| Report["Verified Delivery Summary"]
 ```
@@ -131,12 +141,16 @@ flowchart TD
 | `master-orchestrator` | **Phase 1 (Active)** | Requirement intake, domain classification, installed-skill discovery, DAG subtask planning, contract synchronization, cross-skill QA, final delivery reporting. |
 | `premium-frontend-designer` | **Phase 1 (Active)** | Design system architecture, typography/spacing/color tokens, WCAG 2.2 accessibility, state completeness, responsive layouts, Core Web Vitals performance, contrast checker script. |
 | `fullstack-engineer` | **Phase 1 (Active)** | System boundaries, API contract design (RFC 9457 errors, validation), relational schema & safe expand/contract migrations, OWASP security, testing pyramid, SQL migration linter script. |
-| `professional-video-director` | **Phase 2 (Active)** | Scripting, shot lists, storyboards, retention pacing, `-14 LUFS` audio targets, aspect safe zones, edit cue sheets, WPM runtime estimator script. |
+| `professional-video-director` | **Phase 2 (Active)** | Scripting, shot lists, automated silence/take editing, WhisperX word-level alignment, 4 non-boring 2027 kinetic caption presets (`.ass` + Remotion JSON), `-14 LUFS`, OTIO, WPM & caption scripts. |
 | `motion-graphics-expert` | **Phase 2 (Active)** | Keyframe easing physics, kinetic typography specs, 60fps SVG/CSS/WebGL/Remotion/After Effects/Lottie motion blueprints, easing & frame validator script. |
 | `advanced-prompt-engineer` | **Phase 2 (Active)** | Layered cache-friendly prompt architecture, strict JSON schemas, tool-use disambiguation, delimiter-based injection defense, rubric evaluation matrices, prompt auditor script. |
 | `ai-automation-engineer` | **Phase 2 (Active)** | Deterministic vs agentic topology selection, idempotent state machines, retries/circuit breakers, HITL checkpoints, cost/latency budgeting, retry/budget estimator script. |
 | `digital-marketing-strategist` | **Phase 3 (Active)** | ICP positioning, gross-margin CAC/LTV unit economics, landing conversion wireframes, technical SEO, UTM governance, A/B statistical rigor, funnel metrics script. |
 | `islamic-cartoon-producer` | **Phase 4 (Active)** | Separate English & Urdu Islamic children's cartoon production, Sharia non-depiction & halal audio rules, Urdu TTS *A'rab*, RTL Nastaliq rendering fixes, bilingual timing script. |
+| `code-reviewer` | **Phase 5 (Active)** | Two-stage PR reviews (spec + quality), systematic root-cause & flaky-test debugging, diff risk analyzer script. |
+| `devops-cloud-architect` | **Phase 5 (Active)** | Multi-stage Dockerfiles, CI/CD gates, Kubernetes, Terraform IaC, OpenTelemetry, zero-downtime rollbacks, Dockerfile linter script. |
+| `security-auditor` | **Phase 5 (Active)** | STRIDE threat modeling, OWASP ASVS, AuthZ/IDOR prevention, CORS/CSP/JWT hardening, supply-chain hygiene, security config auditor script. |
+| `interactive-3d-frontend` | **Phase 5 (Active)** | Three.js `WebGPURenderer` + TSL shaders, R3F v9, native CSS `scroll()`/`view()` & `@view-transition`, KTX2/Meshopt/Gaussian Splats, 3D budget & code auditor script. |
 
 ### Cross-Skill Contract & Handoff Protocol
 

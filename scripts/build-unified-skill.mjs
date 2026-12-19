@@ -165,11 +165,13 @@ function buildUnifiedRouterSkillMd(availableSkills, skillMetadataMap = new Map()
   return `---
 name: skilvex-studio
 description: >-
-  Unified single-install smart router for SKILVEX Studio. Automatically
-  classifies user intent and loads only the best specialist playbook on demand
-  across full-stack engineering, UI/UX design, digital marketing, video
-  direction, motion graphics, Islamic English/Urdu cartoons, prompt engineering,
-  AI automation, or multi-skill orchestration. Use on matching tasks.
+  Unified single-install smart router for SKILVEX Studio (13 specialists).
+  Automatically classifies user intent and loads only the best specialist
+  playbook on demand across full-stack engineering, UI/UX design, 3D WebGPU &
+  scroll-driven frontends, code review & debugging, DevOps/Cloud/Docker/CI,
+  AppSec/OWASP security audits, pro video editing & kinetic captions, motion
+  graphics, digital marketing, Islamic EN/UR cartoons, prompt engineering, AI
+  automation, or multi-skill orchestration. Use on matching tasks.
 license: Apache-2.0
 compatibility: >-
   Portable single-install bundle across Claude Code, Claude.ai, Gemini Apps,

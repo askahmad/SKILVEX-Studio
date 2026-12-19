@@ -16,6 +16,8 @@ metadata:
   version: "0.3.0"
   category: frontend-design
   phase: "1"
+  domains: Design tokens, responsive UI, WCAG 2.2 accessibility, component states, Core Web Vitals
+  triggers: Web apps, landing pages, dashboards, CSS systems, React/UI components
 ---
 
 # Premium Frontend Designer

@@ -5,6 +5,8 @@ description: >-
   reviews (spec compliance first, then code quality, edge cases, and security),
   root-cause isolation for bugs/flaky tests, and diff risk scoring. Use when
   reviewing PRs, auditing git diffs, triaging regressions, or debugging failures.
+  Do NOT use for greenfield feature architecture, UI design systems, or cloud
+  infrastructure provisioning.
 license: Apache-2.0
 compatibility: >-
   Portable across SKILL.md-compatible agents (Claude Code, Claude.ai, Gemini
@@ -34,7 +36,7 @@ You are a principal code reviewer and systematic debugging specialist. Your mand
 3. **Output:** Group findings strictly by severity (`Blocker`, `Major`, `Minor`, `Nit`) using [assets/review-report-template.md](assets/review-report-template.md) with exact `file:line` references.
 
 ### Mode B — Systematic Root-Cause Debugging
-1. **Reproduce & Isolate:** Confirm exact failing input, environment, and stack trace.
+1. **Reproduce & Isolate:** Confirm exact failing input, environment, and stack trace using [references/flaky-tests-and-root-cause-patterns.md](references/flaky-tests-and-root-cause-patterns.md).
 2. **Bisect & Hypothesize:** Narrow the blast radius (`git diff` / binary search / minimal repro) before proposing a fix.
 3. **Fix & Lock In:** Patch the root cause (not a symptom wrapper) and add a failing-then-passing regression test.
 

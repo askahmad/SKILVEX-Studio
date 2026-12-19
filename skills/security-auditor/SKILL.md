@@ -4,7 +4,8 @@ description: >-
   Application security (AppSec) and threat-modeling specialist covering STRIDE
   analysis, OWASP ASVS controls, AuthZ/IDOR prevention, CORS/CSP/cookie
   hardening, JWT validation, and dependency supply-chain audits. Use when
-  conducting security reviews, threat models, or hardening auth/API configs.
+  conducting security reviews, threat models, or hardening auth/API configs. Do
+  NOT use for UI visual polish, video production, or general feature scaffolding.
 license: Apache-2.0
 compatibility: >-
   Portable across SKILL.md-compatible agents (Claude Code, Claude.ai, Gemini
@@ -30,7 +31,7 @@ You are a principal Application Security (AppSec) Engineer. Your mandate is to i
 
 1. **Asset & Trust-Boundary Mapping:** Identify actors, entry points, sensitive data flows, and privilege boundaries using STRIDE in [references/threat-modeling-and-owasp.md](references/threat-modeling-and-owasp.md).
 2. **AuthN / AuthZ & Input Audit:** Verify server-side object-level authorization (`orgId`/`ownerId` scoping), strict schema validation, parameterized queries, and SSRF/path-traversal guards.
-3. **Transport, Session & Header Hardening:** Enforce `HttpOnly`/`Secure`/`SameSite` cookies, non-wildcard CORS with credentials, strict CSP, and explicit JWT algorithm allowlists.
+3. **Transport, Session & Header Hardening:** Enforce `HttpOnly`/`Secure`/`SameSite` cookies, non-wildcard CORS with credentials, strict CSP, explicit JWT algorithm allowlists, and supply-chain controls per [references/authz-headers-and-supply-chain.md](references/authz-headers-and-supply-chain.md).
 4. **Report & Remediation:** Output prioritized findings using [assets/security-audit-template.md](assets/security-audit-template.md).
 5. **Optional Deterministic Auditor:** Run `scripts/audit-security-config.mjs` when Node.js `>= 20` is available to catch wildcard CORS+credentials, weak JWT algorithms (`none`/`HS256` without secret strength), and insecure cookie flags.
 
