@@ -8,6 +8,7 @@ import { analyzeBilingualScript, validateSrtSubtitles, validateUrduTypographyCon
 import { checkMotionSpec } from "../skills/motion-graphics-expert/scripts/check-easing.mjs";
 import { contrastRatio } from "../skills/premium-frontend-designer/scripts/check-contrast.mjs";
 import { estimateScriptTiming } from "../skills/professional-video-director/scripts/calc-script-timing.mjs";
+import { buildKineticCaptions } from "../skills/professional-video-director/scripts/generate-kinetic-captions.mjs";
 import { analyzeDiffRisk } from "../skills/code-reviewer/scripts/review-diff-risk.mjs";
 import { lintDockerfile } from "../skills/devops-cloud-architect/scripts/lint-dockerfile.mjs";
 import { auditSecurityConfig } from "../skills/security-auditor/scripts/audit-security-config.mjs";
@@ -49,6 +50,43 @@ test("professional-video-director script timing helper ignores cues and flags ov
   assert.equal(res.wordCount, 8);
   assert.equal(res.totalSeconds, 6);
   assert.equal(res.fitsTarget, true);
+});
+
+test("professional-video-director kinetic caption generator compiles ASS + Remotion JSON with safe zones and pivot words", () => {
+  const whisperxSample = {
+    segments: [
+      {
+        start: 0,
+        end: 2.2,
+        words: [
+          { word: "Stop", start: 0.0, end: 0.35 },
+          { word: "using", start: 0.36, end: 0.65 },
+          { word: "boring", start: 0.66, end: 1.05 },
+          { word: "captions", start: 1.06, end: 1.55 },
+          { word: "in", start: 1.56, end: 1.75 },
+          { word: "2027!", start: 1.76, end: 2.2 },
+        ],
+      },
+    ],
+  };
+
+  const out = buildKineticCaptions(whisperxSample, {
+    preset: "bold-punch",
+    aspect: "9:16",
+    keywords: ["captions"],
+  });
+
+  assert.equal(out.ok, true);
+  assert.equal(out.wordCount, 6);
+  assert.ok(out.phraseCount >= 2);
+  assert.equal(out.safeZoneCleared, true);
+  assert.ok(out.pivotWordsDetected.includes("Stop"));
+  assert.ok(out.pivotWordsDetected.includes("2027!"));
+  assert.ok(out.pivotWordsDetected.includes("captions"));
+  assert.ok(out.ass.includes("PlayResX: 1080"));
+  assert.ok(out.ass.includes("PlayResY: 1920"));
+  assert.ok(out.ass.includes("Montserrat Black"));
+  assert.ok(out.remotion.pages.length === out.phraseCount);
 });
 
 test("motion-graphics-expert easing validator rejects layout-thrashing CSS and slow exits", () => {

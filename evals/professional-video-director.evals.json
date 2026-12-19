@@ -1,6 +1,6 @@
 {
   "skill": "professional-video-director",
-  "version": "0.2.0",
+  "version": "0.4.0",
   "scenarios": [
     {
       "id": "PVD-01",
@@ -111,6 +111,36 @@
       ],
       "mustAvoid": [
         "Pretending Premiere Pro opened or claiming an MP4 export succeeded"
+      ]
+    },
+    {
+      "id": "PVD-05",
+      "title": "Hands-on raw clip auto-editing and non-boring kinetic caption generation",
+      "category": "core-workflow",
+      "platforms": ["claude-code", "gemini-cli", "codex"],
+      "prompt": "Take my raw 4K talking-head clip, remove dead air without choppy breaths, transcribe with word-level timestamps, and generate non-boring 2027 kinetic captions safe for 9:16 Reels.",
+      "environmentContext": {
+        "hasFilesystem": true,
+        "hasShell": true,
+        "installedSkills": ["professional-video-director"]
+      },
+      "expectedWorkflowSteps": [
+        "Narrative Arc, Hook & Scripting",
+        "Audio, Sound Design & Word-Level Kinetic Captions",
+        "Edit Assembly, OTIO Interchange & Motion Handoff"
+      ],
+      "requiredReferences": [
+        "references/automated-editing-and-otio-pipeline.md",
+        "references/kinetic-captions-and-typography.md"
+      ],
+      "mustInclude": [
+        "Silence removal with 70-100ms breath pads and audio crossfades",
+        "WhisperX word-level forced alignment feeding scripts/generate-kinetic-captions.mjs",
+        "Curated non-boring caption preset (editorial-kinetic, bold-punch, depth-behind-subject, or minimal-luxury) with 2-4 word chunks and 9:16 safe-zone clearance"
+      ],
+      "mustAvoid": [
+        "Dumping full 12-word static white sentences into the bottom 440px Reels UI hazard zone",
+        "Hard-chopping audio at 0ms without breath padding"
       ]
     }
   ]
