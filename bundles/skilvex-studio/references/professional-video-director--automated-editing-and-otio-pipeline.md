@@ -1,47 +1,71 @@
-# Automated Video Editing, Matting & OpenTimelineIO Pipeline (2027)
+# Automated Video Editing, Multi-Take Cutting & OpenTimelineIO Pipeline
 
-Use this reference whenever the user provides **raw video clips** and wants hands-on automated editing, dead-air removal, word-level auto-captioning, subject-depth layering, or non-destructive NLE export.
-
----
-
-## 1. Environment Probe First (Honest Execution Gate)
-
-Before running any editing command in a CLI workspace, check what binaries are installed:
-- `ffmpeg` + `ffprobe` (video inspection, trimming, loudnorm, ASS caption burn-in, encoding)
-- `whisperx` or `faster-whisper` or `whisper-cli` (audio transcription with **word-level millisecond timestamps**)
-- Optional compositors: **Remotion** (`@remotion/captions`, React spring compositions) or **SAM 2 / Robust Video Matting (RVM)** for foreground subject cutouts
-
-If local media binaries are unavailable (e.g., hosted web chat without shell), output the complete deterministic script, `.ass` subtitle file, `.otio` timeline blueprint, and exact copy-paste `ffmpeg` pipeline—never claim a render ran unless executed and observed.
+Synthesizes battle-tested engineering patterns from open-source local editing agents (`ffmpeg-skill`, `cut-video`, `video-agent-skills`, and `remotion-ffmpeg-skill`) into one deterministic, cross-platform workflow.
 
 ---
 
-## 2. Five-Stage Pro Automated Edit Pipeline
+## 1. Environment Probe & Binary Checklist (Measure Phase)
 
-### Stage 1 — Media Audit & Color/Audio Normalization
-1. Inspect source with `ffprobe` (`width`, `height`, `r_frame_rate`, `color_transfer`, `sample_rate`).
-2. Detect iPhone/Android HDR (`arib-std-b67` HLG or `smpte2084` PQ) and explicitly tone-map to `Rec.709` SDR before grading or burning captions so skin tones and highlights never blow out.
-3. Extract clean `48 kHz` mono PCM WAV for transcription while keeping original `48 kHz` stereo for mastering.
+Before touching media in a CLI workspace, check available tools and record exact paths:
 
-### Stage 2 — Intelligent Silence Removal, Filler Trimming & Best-Take Selection
-1. Detect dead air via `ffmpeg -af silencedetect=noise=-32dB:d=0.25`.
-2. **Never hard-chop vocal tails:** Keep a `70ms–100ms` lead-in/lead-out breath pad around every speech segment and apply `15ms` audio crossfades (`acrossfade`) so edits sound natural instead of robotic.
-3. When multiple raw takes exist for the same line, transcribe all takes first, keep the cleanest/most energetic delivery, and discard false starts or filler-heavy retakes (`um`, `uh`, long stumbles).
+| Tool | Purpose | Common Check |
+| :--- | :--- | :--- |
+| `ffmpeg` + `ffprobe` | Probe streams, silence detect, trim/concat, HDR tone-map, 2-pass `loudnorm`, libass burn-in | `ffmpeg -version` & `ffmpeg -filters \| findstr ass` (or `grep ass`) |
+| `whisperx` / `faster-whisper` | Word-level transcription + wav2vec2 forced alignment (`~10–20ms` precision) | `whisperx --help` |
+| **Remotion** (optional) | React/TS spring-physics captions, animated UI cards, `<TransitionSeries>` | `npx remotion --version` |
+| **SAM 2 / RVM / MediaPipe** (optional) | Alpha subject cutout for 3-layer Text-Behind-Subject depth matting | Local Python venv check |
 
-### Stage 3 — Word-Level Forced Alignment (Exact Millisecond Sync)
-- Standard SRT transcription produces sloppy 3–5 second blocks that feel boring and lag behind speech.
-- Run **WhisperX** (wav2vec2 forced alignment) to produce word-level JSON (`[{ word, start, end, score }]`) accurate to `~20ms`.
-- Feed that word-level JSON into `scripts/professional-video-director--generate-kinetic-captions.mjs` to automatically build phrase chunks, pivot-word emphasis, `.ass` kinetic subtitles, and Remotion caption JSON.
+> **Rule:** On Apple Silicon (`CoreML`), matting runs fast locally. On CPU-only Windows/Linux boxes, run matting in the background while building the cut plan and captions, and tell the user clearly.
 
-### Stage 4 — Retention Visual Choreography & Depth Layering
-1. **4K-to-1080p Motivated Punch-Ins:** On sentence pivots or key takeaways (every `4–7s` in short-form), shift framing cleanly (`100% -> 118%–125%` crop centered on speaker eyes, keeping headroom consistent).
-2. **Text-Behind-Subject Depth Matting (3-Layer Stack):**
-   - `Layer 3 (Top)`: Subject foreground cutout with alpha mask (SAM 2 / RVM / MediaPipe)
-   - `Layer 2 (Mid)`: Oversized kinetic hook word or stat typography
-   - `Layer 1 (Base)`: Original talking-head footage
-3. **Audio Mastering (2-Pass Broadcast Loudnorm):**
-   - Run two-pass `ffmpeg` `loudnorm=I=-14:TP=-1.0:LRA=11` on final dialogue mix.
-   - Duck background music `-18 dB` to `-24 dB` beneath voice; place subtle whooshes/risers/UI clicks only on visual transitions.
+---
 
-### Stage 5 — Non-Destructive Interchange (`OpenTimelineIO`) & Verification
-- For collaborative or DaVinci Resolve / Premiere Pro finishing, emit **OpenTimelineIO (`.otio`)** JSON timelines capturing clip in/out points, J/L audio overlaps, and marker metadata without duplicating multi-gigabyte footage.
-- **Frame-by-Frame QA Before Final Delivery:** Extract verification frames at key cuts and caption peaks (`ffmpeg -ss <time> -vframes 1`) to visually confirm zero safe-zone collisions, zero clipped text, and clean audio-video sync.
+## 2. Step-by-Step Pipeline (`Measure -> Plan -> Draw -> Render -> Verify`)
+
+### Step A — Media Probe & HDR Detection
+```bash
+ffprobe -v error -show_entries stream=codec_name,width,height,r_frame_rate,color_transfer,sample_rate,channels -of json raw.mp4
+```
+- If `color_transfer` is `arib-std-b67` (iPhone HLG) or `smpte2084` (PQ HDR), pass `--hdr` to `scripts/professional-video-director--plan-video-edit.mjs` so `zscale` + `hable` tone-maps cleanly to `Rec.709` SDR before grading or burning captions.
+
+### Step B — Word-Level Alignment & Transcript Correction
+```bash
+whisperx raw.mp4 --model large-v3 --compute_type int8 --output_format json --output_dir ./work
+```
+- **Multi-take selection:** When multiple raw clips cover the same script, compare each take's transcript, pacing, and energy. Keep the single cleanest take per sentence; reject false starts and stumbles.
+- **Mishearing fix pass:** Build `fixes.json` (e.g., `{"cloud":"Claude","scale":"skill","emotion":"Remotion"}`) and pass it to `scripts/generate-kinetic-captions.mjs --fixes fixes.json` before generating subtitles.
+
+### Step C — Cut Plan Gate (`scripts/professional-video-director--plan-video-edit.mjs`)
+Generate the deterministic rough-cut manifest, FFmpeg `filter_complex`, and OpenTimelineIO (`.otio`) interchange **before** encoding:
+```bash
+node scripts/plan-video-edit.mjs --input work/raw.json --video raw.mp4 --out out/rough.mp4 --aspect 9:16 --src-w 2160 --src-h 3840 --fps 30 --write-plan work/plan.json --write-otio out/timeline.otio
+```
+- Dead air `> 0.25s` collapses while keeping `0.08s` (`80ms`) breath pads on both ends.
+- Every kept clip gets `15ms` `afade` in/out to kill edit clicks and pops.
+- Punch-ins toggle cleanly (`1.0x <-> 1.2x`, eye-line crop at `32%` height) without exceeding native pixel resolution (`maxCrispScale`).
+- Subtle SFX (`subtle-whoosh`, `soft-pop`) sit at `-18 dB` only on visual shifts.
+
+### Step D — Two-Pass Broadcast `loudnorm` (Never Single-Pass!)
+1. **Pass 1 (Measure):**
+   ```bash
+   ffmpeg -i out/rough.mp4 -vn -af "loudnorm=I=-14:LRA=11:tp=-1.0:print_format=json" -f null -
+   ```
+2. **Pass 2 (Linear Apply — plug exact JSON numbers from Pass 1):**
+   ```bash
+   ffmpeg -y -i out/rough.mp4 -c:v copy -af "loudnorm=I=-14:LRA=11:tp=-1.0:measured_I=<I>:measured_LRA=<LRA>:measured_tp=<TP>:measured_thresh=<THRESH>:offset=<OFFSET>:linear=true" -ar 48000 -c:a aac -b:a 256k out/master_audio.mp4
+   ```
+
+### Step E — Cross-Platform `ass` Path Escaping Trap (Windows / macOS / Linux)
+FFmpeg's filter parser breaks on Windows drive colons and backslashes (`C:\work\captions.ass`). Always format paths using forward slashes and escaped colons:
+```text
+-vf "ass='C\:/work/captions.ass'"
+```
+`scripts/professional-video-director--generate-kinetic-captions.mjs` handles this automatically via `escapeFfmpegFilterPath()`.
+
+### Step F — Final-Render Proof Verification (Mandatory)
+Never trust intermediate drafts or logs alone. On the **final rendered MP4**:
+1. Run `ffprobe` to verify exact width, height, fps, `yuv420p`, `aac 48000 Hz`, and duration delta.
+2. Run the `verifyCommands` emitted by `plan-video-edit.mjs` to dump PNG stills at the first frame, every punch-in cut, and the final frame:
+   ```bash
+   ffmpeg -y -ss 0.15 -i out/final_captioned.mp4 -vframes 1 out/qa_frame_01.png
+   ```
+3. Visually inspect those frames (if vision tools exist) or list them for user sign-off, verifying zero clipped heads, zero safe-zone collisions, zero garbled glyphs, and clean color tone.

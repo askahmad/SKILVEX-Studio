@@ -1,6 +1,6 @@
 {
   "skill": "professional-video-director",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "scenarios": [
     {
       "id": "PVD-01",
@@ -125,22 +125,56 @@
         "installedSkills": ["professional-video-director"]
       },
       "expectedWorkflowSteps": [
-        "Narrative Arc, Hook & Scripting",
-        "Audio, Sound Design & Word-Level Kinetic Captions",
-        "Edit Assembly, OTIO Interchange & Motion Handoff"
+        "Transcript, Multi-Take Selection & Cut Plan Gate",
+        "Kinetic Captions (`ASS` / `Remotion`) & Audio Mastering",
+        "Render & Cross-Platform Delivery",
+        "Final-Render Proof & Pre-Export QA"
       ],
       "requiredReferences": [
         "references/automated-editing-and-otio-pipeline.md",
-        "references/kinetic-captions-and-typography.md"
+        "references/kinetic-captions-and-typography.md",
+        "references/remotion-and-ffmpeg-recipes.md",
+        "assets/edit-plan-and-qa-checklist.md"
       ],
       "mustInclude": [
         "Silence removal with 70-100ms breath pads and audio crossfades",
         "WhisperX word-level forced alignment feeding scripts/generate-kinetic-captions.mjs",
-        "Curated non-boring caption preset (editorial-kinetic, bold-punch, depth-behind-subject, or minimal-luxury) with 2-4 word chunks and 9:16 safe-zone clearance"
+        "Curated non-boring caption preset (editorial-kinetic, bold-punch, karaoke-glow, depth-behind-subject, or minimal-luxury) with 2-4 word chunks and 9:16 safe-zone clearance"
       ],
       "mustAvoid": [
-        "Dumping full 12-word static white sentences into the bottom 440px Reels UI hazard zone",
+        "Dumping full 12-word static white sentences into the bottom 450px Reels UI hazard zone",
         "Hard-chopping audio at 0ms without breath padding"
+      ]
+    },
+    {
+      "id": "PVD-06",
+      "title": "Multi-take reel edit with Remotion Caption[], Whisper fixes, and final-render proof",
+      "category": "integration",
+      "platforms": ["claude-code", "gemini-cli", "codex"],
+      "prompt": "Pick the cleanest takes across 3 raw 9:16 clips, fix Whisper mishearings ('cloud'->'Claude', 'scale'->'skill'), add karaoke-glow captions plus Remotion JSON and subtle SFX, and prove every cut from the final MP4.",
+      "environmentContext": {
+        "hasFilesystem": true,
+        "hasShell": true,
+        "installedSkills": ["professional-video-director", "motion-graphics-expert"]
+      },
+      "expectedWorkflowSteps": [
+        "Measure & Environment Probe",
+        "Transcript, Multi-Take Selection & Cut Plan Gate",
+        "Kinetic Captions (`ASS` / `Remotion`) & Audio Mastering",
+        "Final-Render Proof & Pre-Export QA"
+      ],
+      "requiredReferences": [
+        "references/remotion-and-ffmpeg-recipes.md",
+        "assets/edit-plan-and-qa-checklist.md"
+      ],
+      "mustInclude": [
+        "Multi-take best-line selection before cutting",
+        "Transcript fix pass correcting proper nouns and stripping em-dashes",
+        "Remotion white-space: pre Caption[] format and final-render frame extraction verification"
+      ],
+      "mustAvoid": [
+        "Using CSS transitions in Remotion",
+        "Modifying original raw clips or proving cuts from intermediate drafts"
       ]
     }
   ]

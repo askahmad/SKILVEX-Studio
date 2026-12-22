@@ -8,7 +8,8 @@ import { analyzeBilingualScript, validateSrtSubtitles, validateUrduTypographyCon
 import { checkMotionSpec } from "../skills/motion-graphics-expert/scripts/check-easing.mjs";
 import { contrastRatio } from "../skills/premium-frontend-designer/scripts/check-contrast.mjs";
 import { estimateScriptTiming } from "../skills/professional-video-director/scripts/calc-script-timing.mjs";
-import { buildKineticCaptions } from "../skills/professional-video-director/scripts/generate-kinetic-captions.mjs";
+import { buildKineticCaptions, escapeFfmpegFilterPath } from "../skills/professional-video-director/scripts/generate-kinetic-captions.mjs";
+import { buildEditPlan } from "../skills/professional-video-director/scripts/plan-video-edit.mjs";
 import { analyzeDiffRisk } from "../skills/code-reviewer/scripts/review-diff-risk.mjs";
 import { lintDockerfile } from "../skills/devops-cloud-architect/scripts/lint-dockerfile.mjs";
 import { auditSecurityConfig } from "../skills/security-auditor/scripts/audit-security-config.mjs";
@@ -87,6 +88,88 @@ test("professional-video-director kinetic caption generator compiles ASS + Remot
   assert.ok(out.ass.includes("PlayResY: 1920"));
   assert.ok(out.ass.includes("Montserrat Black"));
   assert.ok(out.remotion.pages.length === out.phraseCount);
+});
+
+test("professional-video-director captions support karaoke \\kf, fixes, em-dash strip, RTL safety, and Windows escaping", () => {
+  const sample = {
+    segments: [
+      {
+        start: 0,
+        end: 2.0,
+        words: [
+          { word: "cloud—", start: 0.0, end: 0.4, score: 0.5 },
+          { word: "scale", start: 0.42, end: 0.85, score: 0.95 },
+          { word: "edits", start: 0.87, end: 1.35, score: 0.98 },
+          { word: "fast", start: 1.37, end: 1.8, score: 0.97 },
+        ],
+      },
+    ],
+  };
+
+  const karaoke = buildKineticCaptions(sample, {
+    preset: "karaoke-glow",
+    aspect: "9:16",
+    fixes: { cloud: "Claude", scale: "skill" },
+    assPath: "C:\\reels\\captions.ass",
+  });
+
+  assert.equal(karaoke.ok, true);
+  assert.equal(karaoke.fixesApplied, 2);
+  assert.ok(karaoke.ass.includes("\\kf"));
+  assert.ok(!karaoke.ass.includes("\u2014")); // em-dash stripped
+  assert.ok(karaoke.remotion.captions[0].text === "CLAUDE");
+  assert.ok(karaoke.remotion.captions[1].text === " SKILL"); // leading space preserved for white-space: pre
+  assert.ok(karaoke.warnings.some((w) => w.includes("low-confidence")));
+  assert.equal(escapeFfmpegFilterPath("C:\\reels\\captions.ass"), "C\\:/reels/captions.ass");
+  assert.ok(karaoke.ffmpegCommand.includes("C\\:/reels/captions.ass"));
+
+  const rtl = buildKineticCaptions(
+    [{ word: "سچائی", start: 0, end: 0.6 }, { word: "ہمیشہ", start: 0.62, end: 1.2 }],
+    { preset: "bold-punch", aspect: "9:16" }
+  );
+  assert.equal(rtl.rtl, true);
+  assert.equal(rtl.fontName, "Noto Nastaliq Urdu");
+  assert.ok(rtl.warnings.some((w) => w.includes("RTL/Arabic-script")));
+});
+
+test("professional-video-director edit planner trims dead air/fillers, emits punch-ins, FFmpeg filter_complex, and OTIO", () => {
+  const words = [
+    { word: "Stop", start: 0.0, end: 0.3 },
+    { word: "um", start: 0.35, end: 0.55 },
+    { word: "losing", start: 0.6, end: 1.0 },
+    { word: "viewers", start: 1.02, end: 1.45 },
+    // 1.5s dead air gap -> should collapse
+    { word: "Use", start: 2.95, end: 3.2 },
+    { word: "5", start: 3.22, end: 3.45 },
+    { word: "pro", start: 3.47, end: 3.75 },
+    { word: "cuts", start: 3.77, end: 4.1 },
+    // 1.2s dead air gap past punchInEverySec
+    { word: "right", start: 5.3, end: 5.6 },
+    { word: "now", start: 5.62, end: 5.95 },
+  ];
+
+  const plan = buildEditPlan(words, {
+    inputFile: "raw.mp4",
+    outputFile: "final.mp4",
+    aspect: "9:16",
+    sourceWidth: 2160,
+    sourceHeight: 3840,
+    isHdr: true,
+    punchInEverySec: 1.0,
+  });
+
+  assert.equal(plan.ok, true);
+  assert.equal(plan.stats.removedFillerCount, 1);
+  assert.ok(plan.stats.savedSeconds > 1.5);
+  assert.equal(plan.stats.keepSegmentCount, 4); // filler removal also cuts the 0.30s gap after "Stop"
+  assert.ok(plan.brollCues.some((c) => c.triggerWord === "5"));
+  assert.ok(plan.sfxCues.length >= 1);
+  assert.ok(plan.ffmpegCommand.includes("tonemap=tonemap=hable"));
+  assert.ok(plan.ffmpegCommand.includes("afade=t=in:st=0:d=0.015"));
+  assert.ok(plan.ffmpegCommand.includes("concat=n=4:v=1:a=1"));
+  assert.equal(plan.otio.OTIO_SCHEMA, "Timeline.1");
+  assert.equal(plan.otio.tracks.children[0].children.length, 4);
+  assert.ok(plan.verifyCommands.length >= 2);
 });
 
 test("motion-graphics-expert easing validator rejects layout-thrashing CSS and slow exits", () => {

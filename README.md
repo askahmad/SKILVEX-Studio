@@ -12,7 +12,7 @@ Do you want every domain capability without uploading 13 separate archives or co
 
 Use the **compiled single-install smart router (`skilvex-studio`)**:
 - **Pre-built folder:** [`bundles/skilvex-studio/`](bundles/skilvex-studio/SKILL.md) (ready to copy into `.agents/skills/`, `.claude/skills/`, `.gemini/skills/`, or upload to Gemini Apps)
-- **Single flat-root ZIP (for Claude.ai):** Run `npm run package` -> upload `dist/skilvex-studio.zip` once (77 files, well under Claude.ai's 200-file cap)
+- **Single flat-root ZIP (for Claude.ai):** Run `npm run package` -> upload `dist/skilvex-studio.zip` once (80 files, well under Claude.ai's 200-file cap)
 
 How it works:
 1. At startup, the agent loads **only one** tiny skill metadata block (`name: skilvex-studio`).
@@ -42,7 +42,7 @@ All **13 core specialist skills** are active, scenario-tested, and compiled into
 | `premium-frontend-designer` | UI/UX & Frontend Systems | Design tokens, WCAG 2.2 AA accessibility, full component state matrices, Core Web Vitals, offline contrast checker (`scripts/check-contrast.mjs`). | [SKILL.md](skills/premium-frontend-designer/SKILL.md) |
 | `fullstack-engineer` | Full-Stack Systems | Layered boundaries, RFC 9457 APIs, expand/contract DB migrations, OWASP defenses, SQL migration linter (`scripts/lint-migration.mjs`). | [SKILL.md](skills/fullstack-engineer/SKILL.md) |
 | `digital-marketing-strategist` | Growth & Go-To-Market | ICP positioning, gross-margin CAC/LTV math, funnel diagnostics, technical SEO, UTM hygiene, offline calculator (`scripts/funnel-metrics.mjs`). | [SKILL.md](skills/digital-marketing-strategist/SKILL.md) |
-| `professional-video-director` | Pro Video Editor & Director | Automated silence/take editing, WhisperX word-level alignment, 4 non-boring 2027 kinetic caption presets (`.ass` + Remotion JSON via `scripts/generate-kinetic-captions.mjs`), `-14 LUFS`, OTIO, WPM estimator (`scripts/calc-script-timing.mjs`). | [SKILL.md](skills/professional-video-director/SKILL.md) |
+| `professional-video-director` | Pro Video Editor & Director | Multi-take cutting, dead-air/filler edit planner + `.otio` + FFmpeg `filter_complex` (`scripts/plan-video-edit.mjs`), WhisperX/MFA alignment, 5 kinetic caption presets (`\kf` karaoke, ASS + Remotion `Caption[]`, `--fixes`, RTL safety via `scripts/generate-kinetic-captions.mjs`), 2-pass `-14 LUFS`, final-render QA. | [SKILL.md](skills/professional-video-director/SKILL.md) |
 | `motion-graphics-expert` | Motion Design | Easing/spring physics, kinetic typography, 60fps CSS/WAAPI specs, deterministic Remotion, easing/frame checker (`scripts/check-easing.mjs`). | [SKILL.md](skills/motion-graphics-expert/SKILL.md) |
 | `advanced-prompt-engineer` | Prompt Systems | Cache-friendly prompt layering, strict JSON schemas, tool disambiguation, injection isolation, prompt auditor (`scripts/audit-prompt.mjs`). | [SKILL.md](skills/advanced-prompt-engineer/SKILL.md) |
 | `ai-automation-engineer` | AI Workflows | Deterministic vs agentic topologies, idempotent state machines, HITL gates, retry/cost estimator (`scripts/estimate-pipeline-budget.mjs`). | [SKILL.md](skills/ai-automation-engineer/SKILL.md) |

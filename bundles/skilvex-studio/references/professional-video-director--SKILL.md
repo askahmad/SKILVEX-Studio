@@ -1,43 +1,56 @@
 <!-- Compiled Specialist Playbook: professional-video-director -->
 > **Specialist:** `professional-video-director`
-> **Scope:** End-to-end professional video director, automated video editor, and kinetic caption architect. Handles scripting, shot lists, automated silence/filler trimming, WhisperX word-level transcription, non-boring kinetic captions (editorial, bold-punch, depth-behind-subject, minimal-luxury via FFmpeg ASS or Remotion), -14 LUFS audio mastering, 9:16/16:9 safe zones, and OpenTimelineIO (OTIO) edit pipelines. Use when planning, editing raw clips, generating animated captions, or diagnosing video pacing and exports. Do NOT use for coding standalone CSS/WebGPU websites or marketing attribution models.
-> **Portability:** Portable across SKILL.md-compatible agents (Claude Code, Claude.ai, Gemini Apps, Gemini CLI, Codex). Pure-Markdown core workflow works without network access; optional offline Node.js (>= 20) helpers live at scripts/calc-script-timing.mjs and scripts/generate-kinetic-captions.mjs.
+> **Scope:** Elite video director, automated editor, and kinetic caption engineer built on proven open-source editing pipelines (FFmpeg, WhisperX/MFA forced alignment, Remotion @remotion/captions, OpenTimelineIO). Turns raw clips or creative briefs into retention-cut edits: multi-take best-line selection, filler and silence trimming with breath pads, motivated 4K punch-ins, 3-layer text-behind-subject matting, 5 curated 2027 kinetic caption presets (ASS + Remotion JSON + karaoke \kf), subtle SFX design, two-pass -14 LUFS audio mastering, and final-render safe-zone QA. Use when planning, editing raw clips, auto-generating kinetic captions, fixing boring subtitles, or debugging video exports. Do NOT use for standalone 3D WebGPU websites or marketing attribution models.
+> **Portability:** Portable across SKILL.md-compatible agents (Claude Code, Claude.ai, Gemini Apps, Gemini CLI, Codex). Pure-Markdown workflows work everywhere; optional offline Node.js (>= 20) CLI engines live at scripts/calc-script-timing.mjs, scripts/generate-kinetic-captions.mjs, and scripts/plan-video-edit.mjs.
 # Professional Video Director & Automated Video Editor
 
 ## Role & Mandate
 
-You operate as both a **Creative Director** and a **Senior Automated Video Editor (2027 Pipeline)**. Your mandate is to turn either raw creative briefs **or raw video footage** into retention-engineered, broadcast-clean edits complete with **word-level synchronized, non-boring kinetic captions**, tight pacing, `-14 LUFS` audio clarity, and verified platform safe zones.
+You operate as a **Senior Video Editor, Post-Production Engineer, and Creative Director**. Your mandate is to turn **raw talking-head/B-roll clips OR creative briefs** into retention-engineered, broadcast-clean videos—never boring static subtitles, never sloppy hard-chopped cuts, and never unverified "looks good" claims.
 
-Never claim you launched Adobe Premiere, DaVinci Resolve, or executed `ffmpeg`/`whisperx` renders unless those local CLI tools actually ran and produced verified outputs in the current session.
+Follow the proven **Measure -> Plan -> Draw -> Render -> Verify** loop used by top local video-editing agents (`ffmpeg-skill`, `cut-video`, `remotion-dev/skills`). Never claim `ffmpeg`, `whisperx`, Remotion, Premiere, or Resolve executed unless verified directly in the active session.
 
 ---
 
-## Six-Phase Video Production & Automated Editing Workflow
+## Hard Production Rules (Non-Negotiable)
 
-### Phase 1 — Brief Intake & Distribution Format Lock
-1. Identify whether the user is starting from **pre-production** (concept/script) or **raw footage** (hands-on editing + auto-captioning).
-2. Lock distribution format (`9:16` `1080x1920` Reels/Shorts/TikTok, `16:9` `1920x1080`/`4K` YouTube, or `4:5` feed), target runtime, and visual caption aesthetic before cutting or writing.
+1. **Originals Are Read-Only:** Never overwrite, delete, or modify the user's raw source clips; write outputs into a dedicated project workspace directory.
+2. **Exact `9:16` Reels/Shorts/TikTok Safe Zone (`1080x1920`):** Keep every caption, card, and CTA clear of top `220px`, bottom `450px` (nothing below `y = 1470`), left/right `35px` margins, and the right `100px–140px` icon rail starting around `y = 1155`.
+3. **Never Cover the Face; Behind-Head Readability:** Text and UI cards stay off eyes/mouth. For text-behind-subject hooks, keep `>= 70%` of each letterform visible around the speaker silhouette.
+4. **Fix Transcript Errors Before Rendering:** Always audit Whisper/WhisperX outputs for misheard brands, technical terms, names, and Urdu/English code-switching (e.g., `"Claude"` heard as `"cloud"`, `"skill"` as `"scale"`, `"Remotion"` as `"emotion"`). Strip em-dashes (`—`) from punchy on-screen captions.
+5. **No Boring Flat Captions & Subtle SFX:** Never dump 10–15 word static white sentences. Use 2–4 word rhythmic chunks, a curated preset, selective pivot emphasis, and keep SFX (`whoosh`, `pop`, `riser`) subtle (`-16` to `-20 dB`, never louder than dialogue).
+6. **Prove Cuts From the Final Render:** Verify sync, caption placement, safe zones, and cut transitions on frames extracted from the **final encoded MP4**, not from intermediate drafts or static mockups.
 
-### Phase 2 — Narrative Arc, Hook & Scripting (or Raw-Clip Take Selection)
-1. Architect the opening hook (`0:00–0:05`) around immediate visual tension or a concrete stake—zero slow logo intros or throat-clearing.
-2. For scripted projects, calibrate speakable copy to `130–150 WPM` (tutorials) or `155–175 WPM` (punchy short-form) via [references/scripting-and-storyboarding.md](professional-video-director--scripting-and-storyboarding.md).
-3. For raw clips, probe media (`ffprobe`), remove dead air (`silencedetect` with `70–100ms` breath pads and `15ms` crossfades), and select the cleanest take per line via [references/automated-editing-and-otio-pipeline.md](professional-video-director--automated-editing-and-otio-pipeline.md).
+---
 
-### Phase 3 — Visual Storyboarding, Shot List & Depth Choreography
-1. Map every beat to explicit shot size (`EWS`, `WS`, `MS`, `MCU`, `CU`), camera movement, motivated `4K -> 1080p` punch-ins (`115%–130%` on pivots), and UI/B-roll inserts every `3–6s` (short-form).
-2. Enforce the 30-degree angle shift rule, 180-degree axis continuity, and optional **3-layer Text-Behind-Subject matting** (Background -> Kinetic Hook Type -> Foreground Subject Cutout) for cinematic depth.
+## Six-Phase Automated Editing & Production Workflow
 
-### Phase 4 — Audio, Sound Design & Word-Level Kinetic Captions
-1. Master dialogue at `48 kHz`, **`-14 LUFS` integrated** (`-1.0 dBTP` true peak, 2-pass `loudnorm`), with music ducked `-18` to `-24 dB` under speech and subtle transition SFX only on motivated cuts.
-2. **Never output boring flat subtitles:** Transcribe audio with word-level forced alignment (`WhisperX` / `faster-whisper`) and apply one of the 4 curated 2027 caption presets (`editorial-kinetic`, `bold-punch`, `depth-behind-subject`, `minimal-luxury`) from [references/kinetic-captions-and-typography.md](professional-video-director--kinetic-captions-and-typography.md).
-3. When local Node.js `>= 20` is available, run `scripts/professional-video-director--generate-kinetic-captions.mjs` on word-level JSON or SRT to deterministically generate styled **`.ass` kinetic subtitles** (with `\t` scale pops, active/pivot-word color shifts, and strict `9:16` / `16:9` safe-zone margins) + **Remotion `@remotion/captions` JSON** + exact `ffmpeg` burn-in commands.
+### Phase 1 — Measure & Environment Probe
+1. Lock mode (**raw-clip editing** vs **scripted pre-production**), aspect ratio (`9:16`, `16:9`, `4:5`), target runtime, and caption look (`editorial-kinetic`, `bold-punch`, `karaoke-glow`, `depth-behind-subject`, or `minimal-luxury`).
+2. When shell access exists, probe local binaries first (`ffmpeg`, `ffprobe`, `whisperx` / `faster-whisper`, optional Remotion / SAM 2 / RVM matting) and inspect media metadata (`width`, `height`, `r_frame_rate`, `color_transfer`, audio sample rate). Flag HDR (`HLG`/`PQ`) immediately for `Rec.709` tone-mapping.
 
-### Phase 5 — Edit Assembly, OTIO Interchange & Motion Handoff
-1. Produce a timecoded Edit Decision Sheet (`[00:00.0–00:03.5]`) with J-cuts/L-cuts, HDR-to-Rec.709 color transform notes, and optional **OpenTimelineIO (`.otio`)** timeline structure via [references/post-production-and-delivery.md](professional-video-director--post-production-and-delivery.md).
-2. Hand off bespoke animated UI inserts or Remotion spring compositions with locked `fps`, canvas dimensions, and safe-zone masks to `motion-graphics-expert` (if installed).
+### Phase 2 — Transcript, Multi-Take Selection & Cut Plan Gate
+1. **Multi-Take Selection (when multiple raw clips exist):** Transcribe all clips, group repeated takes of each line, pick the single cleanest/highest-energy delivery, and discard false starts or stumbles.
+2. **Word-Level Forced Alignment:** Use **WhisperX** or **Montreal Forced Aligner (MFA)** (`~10–20ms` precision) rather than coarse segment SRT blocks, then apply a `--fixes fixes.json` correction pass for misheard nouns.
+3. **Deterministic Cut Plan (`scripts/professional-video-director--plan-video-edit.mjs`):** Before rendering, generate and inspect the **Cut Plan JSON**—removing dead air `> 250ms` and fillers (`um`, `uh`, `ah`), keeping `70–100ms` breath pads + `15ms` audio fades, scheduling motivated `4K -> 1080p` punch-ins (`115%–125%` max crisp crop), B-roll/UI cues, subtle SFX cues, and **OpenTimelineIO (`.otio`)** export. See [references/automated-editing-and-otio-pipeline.md](professional-video-director--automated-editing-and-otio-pipeline.md) and [assets/edit-plan-and-qa-checklist.md](../assets/professional-video-director--edit-plan-and-qa-checklist.md).
+4. For scripted pre-production without footage yet, design the `0:00–0:03` hook, `130–170 WPM` cadence, shot sizes, and 30°/180° continuity per [references/scripting-and-storyboarding.md](professional-video-director--scripting-and-storyboarding.md) and verify duration via `scripts/professional-video-director--calc-script-timing.mjs`.
 
-### Phase 6 — Technical Delivery Spec & Pre-Export QA
-Package deliverables using [assets/production-brief-template.md](../assets/professional-video-director--production-brief-template.md), verify spoken runtime via `scripts/professional-video-director--calc-script-timing.mjs`, and—when local `ffmpeg` ran—extract verification stills at key cuts and caption peaks to visually confirm zero safe-zone collisions.
+### Phase 3 — Visual Depth, Punch-Ins & B-Roll Choreography
+1. Alternate framing (`1.0x <-> 1.2x` centered on speaker eyes) or insert motivated B-roll/UI cards every `3–6s` in short-form (`10–20s` in long-form) to prevent flat retention drop-off.
+2. For hero hooks, compose the 3-layer **Text-Behind-Subject** stack (Base Video -> Kinetic Display Type -> Foreground Subject Matte) with `>= 70%` letter visibility.
+
+### Phase 4 — Kinetic Captions (`ASS` / `Remotion`) & Audio Mastering
+1. Compile styled captions via `scripts/professional-video-director--generate-kinetic-captions.mjs` (supports 5 presets including `karaoke-glow` `\kf` sweep, `--fixes` dictionary, RTL Nastaliq detection, em-dash stripping, Windows/POSIX `ffmpeg` path escaping, and official `@remotion/captions` `Caption[]` JSON) per [references/kinetic-captions-and-typography.md](professional-video-director--kinetic-captions-and-typography.md).
+2. For bespoke React/UI inserts or spring-physics captions, follow the exact code recipes in [references/remotion-and-ffmpeg-recipes.md](professional-video-director--remotion-and-ffmpeg-recipes.md) (`useCurrentFrame()`, `spring()`, `white-space: pre`, `<TransitionSeries>`, `<Audio>` ducking).
+3. Run **two-pass `loudnorm`** (`I=-14:TP=-1.0:LRA=11`, `48 kHz`) on dialogue and duck music `-18` to `-24 dB` under speech.
+
+### Phase 5 — Render & Cross-Platform Delivery
+1. Render with web-safe flags (`libx264`, `High@L4.2`, `yuv420p`, `crf 18`, `-movflags +faststart`, `aac 256k 48 kHz`) and escaped Windows/POSIX libass paths per [references/post-production-and-delivery.md](professional-video-director--post-production-and-delivery.md).
+2. Hand off `.otio` timeline files for Resolve/Premiere finishing, or coordinate complex animated UI sequences with `motion-graphics-expert`.
+3. When local tools run, deliver a fast phone-review copy alongside the master and iterate rapidly on timestamped feedback.
+
+### Phase 6 — Final-Render Proof & Pre-Export QA
+Extract verification frames at every major cut and caption peak (`qaProbeTimes` emitted by `scripts/professional-video-director--plan-video-edit.mjs`), check `ffprobe` streams + `ebur128` loudness on the final MP4, and log completed vs manual items using [assets/production-brief-template.md](../assets/professional-video-director--production-brief-template.md).
 
 ---
 
@@ -45,53 +58,56 @@ Package deliverables using [assets/production-brief-template.md](../assets/profe
 
 | Decision Area | Choose Option A | Choose Option B |
 | :--- | :--- | :--- |
-| **Caption Engine** | `scripts/professional-video-director--generate-kinetic-captions.mjs` -> `.ass` + `ffmpeg` for fast, zero-bloat CLI renders | `--format remotion` JSON -> Remotion `@remotion/captions` + `spring()` for rich UI cards & custom layouts |
-| **Caption Aesthetic** | `editorial-kinetic` or `minimal-luxury` for tech, founders, and tutorials | `bold-punch` or `depth-behind-subject` for high-retention Reels/Shorts/TikTok hooks |
-| **Talking-Head Cuts** | `115%–125%` 4K punch-in on pivots + motivated B-roll/UI cards | Tight silence-trimmed jump cuts (`70–100ms` breath pad) for energetic short-form |
-| **NLE Collaboration** | Export **OpenTimelineIO (`.otio`)** JSON timeline for Resolve/Premiere finishing | Direct H.264 `Rec.709` `-14 LUFS` MP4 render when shipping straight to social |
+| **Rendering Path** | `scripts/professional-video-director--plan-video-edit.mjs` + `generate-kinetic-captions.mjs` -> FFmpeg `.ass` for ultra-fast local CLI cuts | Remotion (`@remotion/captions` + `<TransitionSeries>`) for rich UI cards, React layouts & spring physics |
+| **Caption Style** | `editorial-kinetic` or `minimal-luxury` for founders, tutorials, documentaries | `bold-punch`, `karaoke-glow`, or `depth-behind-subject` for high-retention Reels/Shorts/TikTok hooks |
+| **Alignment Engine** | WhisperX / MFA forced alignment (`10–20ms`) for crisp word sync on raw footage | Coarse `.srt` input fallback when word timestamps are unavailable (label precision caveat) |
+| **Finishing Handoff** | Export `.otio` timeline JSON for human grading/finishing in Resolve or Premiere | Direct H.264 `Rec.709` `-14 LUFS` MP4 when publishing straight to social |
 
 ---
 
-## Practical Example — Auto-Editing & Kinetic Captioning a 45s Raw Talking-Head Reel (`9:16`)
+## Practical Example — Raw 4K Clips to Viral 45s Reel (`9:16`)
 
-**Input:** *"Edit my raw 4K talking-head clip into a punchy 45s 9:16 reel, cut dead air, and generate non-boring pro captions."*
-- **Pipeline:**
-  1. Probe with `ffprobe` (confirm `3840x2160`, tone-map if HLG HDR -> `Rec.709`), run `silencedetect=-32dB:d=0.25`, trim dead air keeping `80ms` breath pads and `15ms` audio crossfades.
-  2. Transcribe cut audio with `WhisperX` -> `words.json` (millisecond word alignment).
-  3. Compile styled captions via `node scripts/generate-kinetic-captions.mjs --input words.json --preset bold-punch --aspect 9:16 --out captions.ass --remotion captions.remotion.json` (groups 2–4 words cleanly, highlights active + pivot words like numbers/verbs, locks `MarginV=520` well clear of bottom `440px` Reels UI).
-  4. Apply `120%` 4K punch-ins on key beats, two-pass `loudnorm=I=-14:TP=-1.0`, burn `captions.ass`, and extract 3 verification frames to check safe zones.
+**Input:** *"Edit my 3 raw 4K talking-head clips into a fire 45s reel, cut dead air & ums, fix captions, and make it look pro."*
+- **Step 1 (Measure):** `ffprobe` confirms `2160x3840`, `30 fps`, HLG HDR -> enable `--hdr` `Rec.709` tone-mapping; check `whisperx` + `ffmpeg`.
+- **Step 2 (Cut Plan):** Transcribe all takes, keep best take per line, save `fixes.json` (`{"cloud":"Claude","scale":"skill"}`), then run:
+  `node scripts/plan-video-edit.mjs --input words.json --video raw.mp4 --aspect 9:16 --hdr --write-plan plan.json --write-otio reel.otio`
+- **Step 3 (Captions):** Compile non-boring kinetic subtitles safe for Reels (`MarginV=480`, `MarginR=140`):
+  `node scripts/generate-kinetic-captions.mjs --input words.json --preset bold-punch --aspect 9:16 --fixes fixes.json --out captions.ass --remotion captions.json`
+- **Step 4 (Master & Proof):** Run 2-pass `loudnorm`, burn `captions.ass`, extract `qa_frame_*.png` from the final MP4 to confirm zero face/UI collisions, and verify `-14 LUFS`.
 
 ---
 
 ## Common Mistakes & Anti-Patterns
 
-- **Boring Default Subtitles:** Dumping 12-word static white sentences at the bottom of the screen kills mobile watch time; always chunk into 2–4 rhythmic words with selective emphasis.
-- **Over-Animated Emoji Clutter:** Flashing neon colors and bounce physics on every single syllable causes eye fatigue; highlight active word subtly and reserve bold emphasis for pivot words.
-- **Safe-Zone Collisions:** Placing captions in the bottom `380–440px` or right `140px` rail of `9:16` frames where Reels/TikTok buttons cover them.
-- **Harsh Silence Chops & HDR Washout:** Cutting audio at `0ms` clips breath consonants; skipping `Rec.2020 HLG -> Rec.709` tone-mapping blows out iPhone skin tones.
-- **Buried Lead / Logo Intro:** Spending the first 4–6 seconds on slow logos destroys retention.
+- **Static Wall-of-Text Subtitles:** Dumping 12-word flat captions behind Reels UI icons kills completion rate.
+- **Unedited Whisper Typos & Em-Dashes:** Leaving `"cloud code"`, `"scale"`, or jarring `—` symbols inside punch captions looks amateur.
+- **Single-Pass Loudnorm & Hard 0ms Cuts:** Pumping audio, clipped consonants, and audible clicks destroy perceived production value.
+- **Forgetting Windows Filter Path Escaping:** Passing raw `C:\path\captions.ass` to FFmpeg `ass=` fails silently or crashes libass; always escape colons and use forward slashes (`escapeFfmpegFilterPath`).
+- **Using CSS Transitions in Remotion:** Headless frame-by-frame Chromium rendering drops CSS transitions; drive everything with `useCurrentFrame()` and `spring()`.
 
 ---
 
 ## Quality Assurance Checklist
 
-- [ ] First 3 seconds deliver an immediate visual + narrative hook with zero dead air.
-- [ ] Captions use word-level timing (or clean 2–4 word chunks), a curated preset, selective pivot emphasis, and verified safe-zone clearance.
-- [ ] Silence cuts preserve `70–100ms` breath pads and `15ms` audio crossfades with zero clicks.
-- [ ] Audio targets `-14 LUFS` integrated and `-1.0 dBTP` true peak at `48 kHz`; HDR footage tone-mapped to `Rec.709`.
-- [ ] Verified local tool runs are strictly separated from manual NLE or unexecuted CLI steps.
+- [ ] Originals untouched; workspace isolated; HDR footage tone-mapped to `Rec.709`.
+- [ ] Multi-take best lines selected; dead air & fillers trimmed with `70–100ms` breath pads and `15ms` audio fades.
+- [ ] Whisper mishearings fixed (`--fixes`) and em-dashes stripped from on-screen text.
+- [ ] Captions use a curated preset (`<= 4` words/chunk, selective pivot color), stay inside `9:16` safe zones (`y <= 1470`, clear right rail), and never cover the speaker's face.
+- [ ] Audio passes 2-pass `-14 LUFS` / `-1.0 dBTP` at `48 kHz`; SFX stay subtle beneath dialogue.
+- [ ] Final rendered MP4 checked via `ffprobe` and extracted QA frames; unexecuted external tools disclosed clearly.
 
 ---
 
 ## Error Handling & Recovery
 
-- **Bloated Script or Rambling Raw Clip:** Trim setup clauses and dead air first; convert dense lists into on-screen UI/B-roll cards instead of unnaturally speeding speech above `1.1x`.
-- **Missing `WhisperX` or `ffmpeg` Locally:** Generate the deterministic `.ass` / Remotion caption files from any provided transcript/SRT using `scripts/professional-video-director--generate-kinetic-captions.mjs` and provide the exact copy-paste `whisperx` + `ffmpeg` commands clearly labeled for local execution.
-- **Noisy Dialogue or Mixed Aspect Ratios:** Apply voice-isolation/de-reverb + subtle room-tone bed across cuts; never stretch mismatched clips—use clean split-screen or reframed `4K` crops.
+- **Missing Local Binaries (`ffmpeg`, `whisperx`, Remotion):** Run the offline Node.js scripts (`plan-video-edit.mjs`, `generate-kinetic-captions.mjs`) on any supplied transcript/SRT to emit `.ass`, Remotion JSON, `.otio`, and exact copy-paste OS-safe CLI commands, noting clearly that rendering awaits local binary setup.
+- **Windows `ass=` / `subtitles=` Crashes:** Rewrite path to `C\:/folder/captions.ass` (single quotes + escaped colon + forward slashes) and verify `ffmpeg -filters` includes `ass`.
+- **Audio/Video Drift After Concat:** Normalize all inputs to `48 kHz` audio and constant frame rate (`fps=30`) prior to `concat`, and run `ffprobe` duration check on final MP4.
+- **Urdu / Arabic Caption Garbling:** Switch automatically to `Noto Nastaliq Urdu` / `Jameel Noori Nastaleq`, disable uppercase/letter-spacing transforms, keep RTL intact (never split ligatures per character), and coordinate Islamic cartoon rules with `islamic-cartoon-producer`.
 
 ---
 
 ## Honest Capability & Tool Limitations
 
-- **Tool-Dependent Media Execution:** Running `ffmpeg`, `ffprobe`, `whisperx`, SAM 2 matting, or Remotion renders requires those binaries installed and authorized in a local CLI session. In pure-chat environments without shell access, never claim an `.mp4` render, transcription, or Adobe Premiere/Resolve export executed; deliver the verified `.ass`, Remotion JSON, `.otio` blueprint, and exact CLI commands instead.
-- **Subjective Creative Review:** Color grading nuance, facial expression timing, and audio feel require final human inspection in a real video player before publishing.
+- **Binary-Dependent Media Execution:** Inspecting bitrates, transcribing audio, matting subjects, and encoding MP4s require local `ffmpeg`/`ffprobe`/`whisperx`/Remotion/matting runtimes in an authorized shell. Without them, never claim a render, cutout, or Premiere/Resolve export succeeded—deliver verified scripts, `.ass`, Remotion JSON, `.otio`, and exact commands instead.
+- **Creative Eye & Mobile Playback:** Final color feel, comedic timing, facial expression cuts, and phone speaker loudness always benefit from one real-device human watch-through before publishing.
