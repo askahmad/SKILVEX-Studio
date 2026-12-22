@@ -10,6 +10,8 @@ import { contrastRatio } from "../skills/premium-frontend-designer/scripts/check
 import { estimateScriptTiming } from "../skills/professional-video-director/scripts/calc-script-timing.mjs";
 import { buildKineticCaptions, escapeFfmpegFilterPath } from "../skills/professional-video-director/scripts/generate-kinetic-captions.mjs";
 import { buildEditPlan } from "../skills/professional-video-director/scripts/plan-video-edit.mjs";
+import { selectBestTakes } from "../skills/professional-video-director/scripts/select-best-takes.mjs";
+import { buildLoudnormPass2Filter, buildReviewHtml, evaluateProbeReport, parseLoudnormJson } from "../skills/professional-video-director/scripts/verify-and-review.mjs";
 import { analyzeDiffRisk } from "../skills/code-reviewer/scripts/review-diff-risk.mjs";
 import { lintDockerfile } from "../skills/devops-cloud-architect/scripts/lint-dockerfile.mjs";
 import { auditSecurityConfig } from "../skills/security-auditor/scripts/audit-security-config.mjs";
@@ -170,6 +172,106 @@ test("professional-video-director edit planner trims dead air/fillers, emits pun
   assert.equal(plan.otio.OTIO_SCHEMA, "Timeline.1");
   assert.equal(plan.otio.tracks.children[0].children.length, 4);
   assert.ok(plan.verifyCommands.length >= 2);
+});
+
+test("professional-video-director multi-take selector picks cleanest delivery and stitches words", () => {
+  const res = selectBestTakes([
+    {
+      clip: "clip_01",
+      transcript: [
+        { word: "Your", start: 0.0, end: 0.25, confidence: 0.8 },
+        { word: "um", start: 0.3, end: 0.55, confidence: 0.9 },
+        { word: "CI", start: 0.6, end: 0.85, confidence: 0.7 },
+        { word: "bill", start: 0.88, end: 1.15, confidence: 0.75 },
+        { word: "bill", start: 1.18, end: 1.45, confidence: 0.7 },
+        { word: "doubled.", start: 1.48, end: 1.9, confidence: 0.85 },
+      ],
+    },
+    {
+      clip: "clip_02",
+      transcript: [
+        { word: "Your", start: 0.0, end: 0.24, confidence: 0.98 },
+        { word: "CI", start: 0.26, end: 0.52, confidence: 0.96 },
+        { word: "bill", start: 0.55, end: 0.82, confidence: 0.97 },
+        { word: "doubled.", start: 0.84, end: 1.3, confidence: 0.99 },
+      ],
+    },
+  ]);
+
+  assert.equal(res.ok, true);
+  assert.equal(res.stats.uniqueLines, 1);
+  assert.equal(res.stats.discardedRetakes, 1);
+  assert.equal(res.selectedTakes[0].clip, "clip_02");
+  assert.equal(res.rejectedTakes[0].clip, "clip_01");
+  assert.equal(res.stitchedWords.length, 4);
+});
+
+test("professional-video-director supports speaker diarization, voice polish, color presets, music ducking, and procedural SFX", () => {
+  const multi = [
+    { word: "How", start: 0.0, end: 0.25, speaker: "SPEAKER_00" },
+    { word: "fast?", start: 0.28, end: 0.6, speaker: "SPEAKER_00" },
+    { word: "Ten", start: 0.7, end: 0.95, speaker: "SPEAKER_01" },
+    { word: "times!", start: 0.98, end: 1.35, speaker: "SPEAKER_01" },
+  ];
+
+  const caps = buildKineticCaptions(multi, { preset: "editorial-kinetic", aspect: "9:16" });
+  assert.equal(caps.speakerCount, 2);
+  assert.ok(caps.remotion.pages.length >= 2);
+  assert.notEqual(caps.speakerColors.SPEAKER_00, caps.speakerColors.SPEAKER_01);
+
+  const plan = buildEditPlan(multi, {
+    inputFile: "pod.mp4",
+    outputFile: "pod_cut.mp4",
+    musicFile: "bg.mp3",
+    colorPreset: "warm-editorial",
+    voicePolish: true,
+    punchInEverySec: 99,
+  });
+  assert.equal(plan.stats.multiSpeaker, true);
+  assert.equal(plan.stats.colorPreset, "warm-editorial");
+  assert.equal(plan.stats.voicePolish, true);
+  assert.ok(plan.ffmpegCommand.includes("colorbalance="));
+  assert.ok(plan.ffmpegCommand.includes("highpass=f=80"));
+  assert.ok(plan.musicDuckCommand.includes("sidechaincompress="));
+  assert.ok(plan.proceduralSfxCommands["subtle-whoosh"].includes("lavfi"));
+});
+
+test("professional-video-director verifier parses loudnorm JSON, audits ffprobe, and renders safe-zone review HTML", () => {
+  const log = `
+  [Parsed_loudnorm_0 @ 0x1] {
+    "input_i" : "-14.20",
+    "input_tp" : "-1.50",
+    "input_lra" : "8.10",
+    "input_thresh" : "-24.50",
+    "target_offset" : "0.20"
+  }`;
+  const ln = parseLoudnormJson(log);
+  assert.equal(ln.ok, true);
+  assert.equal(ln.withinWebTarget, true);
+  const filter = buildLoudnormPass2Filter(ln.measured);
+  assert.ok(filter.includes("measured_I=-14.2") && filter.includes("linear=true"));
+
+  const badProbe = evaluateProbeReport({
+    streams: [
+      { codec_type: "video", codec_name: "h264", width: 1080, height: 1920, pix_fmt: "yuv422p", r_frame_rate: "30/1", duration: "10.0" },
+      { codec_type: "audio", codec_name: "aac", sample_rate: "44100", channels: 2, duration: "10.4" },
+    ],
+  });
+  assert.equal(badProbe.ok, false);
+  assert.ok(badProbe.issues.some((i) => i.rule === "non-web-pix-fmt"));
+  assert.ok(badProbe.issues.some((i) => i.rule === "av-duration-drift"));
+
+  const html = buildReviewHtml({
+    videoFile: "reel<test>.mp4",
+    frames: [{ src: "qa_01.png", label: "Cut 1" }],
+    aspect: "9:16",
+    probeSummary: badProbe,
+    loudnessSummary: ln,
+  });
+  assert.ok(html.includes("Toggle Safe-Zone Overlay"));
+  assert.ok(html.includes("BOTTOM 450px"));
+  assert.ok(!html.includes("reel<test>.mp4")); // XSS-escaped
+  assert.ok(html.includes("reel&lt;test&gt;.mp4"));
 });
 
 test("motion-graphics-expert easing validator rejects layout-thrashing CSS and slow exits", () => {

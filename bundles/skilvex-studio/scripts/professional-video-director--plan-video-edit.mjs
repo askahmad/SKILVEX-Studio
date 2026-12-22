@@ -18,6 +18,25 @@ import { isPivotWord, normalizeWordTimings } from "./generate-kinetic-captions.m
 
 const FILLER_WORDS = new Set(["um", "uh", "uhh", "umm", "er", "erm", "ah", "hmm", "like,"]);
 
+export const COLOR_PRESETS = {
+  none: "",
+  "clean-creator": "eq=contrast=1.06:brightness=0.02:saturation=1.05,unsharp=3:3:0.4:3:3:0.0",
+  "warm-editorial": "eq=contrast=1.08:brightness=0.01:saturation=1.03,colorbalance=rs=0.03:gs=0.01:bs=-0.03:rm=0.02:bm=-0.02,unsharp=3:3:0.35:3:3:0.0",
+  "moody-contrast": "eq=contrast=1.14:brightness=-0.02:saturation=0.92,colorbalance=rs=-0.02:bs=0.04:rh=0.02:bh=-0.02,unsharp=3:3:0.45:3:3:0.0",
+};
+
+export const VOICE_POLISH_CHAIN =
+  "highpass=f=80,afftdn=nf=-25,deesser=i=0.35,acompressor=threshold=-18dB:ratio=3:attack=5:release=80:makeup=2,alimiter=limit=-1.0dB";
+
+export const PROCEDURAL_SFX_COMMANDS = {
+  "subtle-whoosh":
+    'ffmpeg -y -f lavfi -i "anoisesrc=color=pink:duration=0.28:sample_rate=48000" -af "bandpass=f=650:width_type=h:w=900,afade=t=in:st=0:d=0.14,afade=t=out:st=0.14:d=0.14,volume=-18dB" "sfx_whoosh.wav"',
+  "soft-pop":
+    'ffmpeg -y -f lavfi -i "sine=frequency=420:duration=0.09:sample_rate=48000" -af "afade=t=in:st=0:d=0.008,afade=t=out:st=0.025:d=0.065,volume=-20dB" "sfx_pop.wav"',
+  "hook-hit":
+    'ffmpeg -y -f lavfi -i "sine=frequency=95:duration=0.45:sample_rate=48000" -af "afade=t=in:st=0:d=0.01,afade=t=out:st=0.06:d=0.39,lowpass=f=220,volume=-16dB" "sfx_hook_hit.wav"',
+};
+
 function round3(n) {
   return Math.round(n * 1000) / 1000;
 }
@@ -25,11 +44,14 @@ function round3(n) {
 export function buildEditPlan(wordInput, {
   inputFile = "raw.mp4",
   outputFile = "final_edit.mp4",
+  musicFile = null,
   aspect = "9:16",
   sourceWidth = 2160,
   sourceHeight = 3840,
   fps = 30,
   isHdr = false,
+  colorPreset = "none",
+  voicePolish = false,
   silenceThresholdSec = 0.25,
   breathPadSec = 0.08,
   removeFillers = true,
@@ -37,6 +59,9 @@ export function buildEditPlan(wordInput, {
   punchInEverySec = 5.0,
   keywords = [],
 } = {}) {
+  if (!(colorPreset in COLOR_PRESETS)) {
+    throw new Error(`Unknown colorPreset "${colorPreset}". Valid: ${Object.keys(COLOR_PRESETS).join(", ")}`);
+  }
   const allWords = normalizeWordTimings(wordInput);
   if (allWords.length === 0) {
     return {
@@ -72,9 +97,10 @@ export function buildEditPlan(wordInput, {
     const prev = cleanWords[i - 1];
     const curr = cleanWords[i];
     const gap = curr.start - prev.end;
+    const speakerChanged = curr.speaker && prev.speaker && curr.speaker !== prev.speaker;
 
-    if (gap > silenceThresholdSec) {
-      rawSegments.push({ start: round3(segStart), end: round3(segEnd), words: segWords });
+    if (gap > silenceThresholdSec || speakerChanged) {
+      rawSegments.push({ start: round3(segStart), end: round3(segEnd), speaker: prev.speaker ?? null, words: segWords });
       segStart = Math.max(segEnd - 0.02, curr.start - breathPadSec);
       segEnd = curr.end + breathPadSec;
       segWords = [curr];
@@ -83,7 +109,12 @@ export function buildEditPlan(wordInput, {
       segWords.push(curr);
     }
   }
-  rawSegments.push({ start: round3(segStart), end: round3(segEnd), words: segWords });
+  rawSegments.push({
+    start: round3(segStart),
+    end: round3(segEnd),
+    speaker: segWords[0]?.speaker ?? null,
+    words: segWords,
+  });
 
   // Prevent overlapping keep-segments after breath padding
   for (let i = 1; i < rawSegments.length; i++) {
@@ -109,22 +140,31 @@ export function buildEditPlan(wordInput, {
   const sfxCues = [];
   const qaProbeTimes = [];
 
+  const uniqueSpeakers = [...new Set(rawSegments.map((s) => s.speaker).filter(Boolean))];
+  const isMultiSpeaker = uniqueSpeakers.length >= 2;
+  const speakerCropX = new Map(
+    uniqueSpeakers.map((spk, idx) => [spk, idx === 0 ? "(iw-ow)*0.28" : "(iw-ow)*0.72"])
+  );
+
   for (let i = 0; i < rawSegments.length; i++) {
     const seg = rawSegments[i];
     const duration = round3(Math.max(0.05, seg.end - seg.start));
-    const shouldTogglePunch = i > 0 && timelineCursor - lastPunchTime >= punchInEverySec;
+    const prevSpeaker = i > 0 ? rawSegments[i - 1].speaker : null;
+    const speakerSwitched = isMultiSpeaker && seg.speaker && prevSpeaker && seg.speaker !== prevSpeaker;
+    const shouldTogglePunch = i > 0 && (speakerSwitched || timelineCursor - lastPunchTime >= punchInEverySec);
     if (shouldTogglePunch) {
-      zoomed = !zoomed;
+      zoomed = speakerSwitched ? true : !zoomed;
       lastPunchTime = timelineCursor;
       sfxCues.push({
         timeSec: round3(timelineCursor),
-        type: zoomed ? "subtle-whoosh" : "soft-pop",
+        type: speakerSwitched ? "soft-pop" : zoomed ? "subtle-whoosh" : "soft-pop",
         gainDb: -18,
-        reason: zoomed ? "Motivated punch-in cut" : "Reset to wide framing",
+        reason: speakerSwitched ? `Active speaker switch to ${seg.speaker}` : zoomed ? "Motivated punch-in cut" : "Reset to wide framing",
       });
     }
 
     const scale = zoomed ? effectivePunchIn : 1.0;
+    const cropX = isMultiSpeaker && seg.speaker ? speakerCropX.get(seg.speaker) : "(iw-ow)/2";
     const text = seg.words.map((w) => w.word).join(" ");
     const pivots = seg.words.filter((w) => isPivotWord(w.word, keywords));
 
@@ -141,12 +181,14 @@ export function buildEditPlan(wordInput, {
 
     keepSegments.push({
       id: `SEG-${String(i + 1).padStart(2, "0")}`,
+      speaker: seg.speaker ?? null,
       sourceStart: seg.start,
       sourceEnd: seg.end,
       timelineStart: round3(timelineCursor),
       timelineEnd: round3(timelineCursor + duration),
       durationSec: duration,
       zoomScale: scale,
+      cropX,
       text,
     });
 
@@ -161,10 +203,11 @@ export function buildEditPlan(wordInput, {
   const savedSeconds = round3(Math.max(0, originalDurationSec - editedDurationSec));
   const compressionRatio = originalDurationSec > 0 ? +(editedDurationSec / originalDurationSec).toFixed(2) : 1;
 
-  // Build deterministic FFmpeg filter_complex with micro-fades to eliminate audio clicks
+  // Build deterministic FFmpeg filter_complex with micro-fades, optional HDR tonemap, color look & voice polish
   const tonemapChain = isHdr
-    ? "zscale=t=linear:npl=100,format=gbrpf32le,zscale=p=bt709,tonemap=tonemap=hable:desat=0,zscale=t=bt709:m=bt709:r=tv,format=yuv420p,"
+    ? "zscale=t=linear:npl=100,format=gbrpf32le,zscale=p=bt709,tonemap=tonemap=hable:desat=0,zscale=t=bt709:m=bt709:r=tv,format=yuv420p"
     : "";
+  const colorChain = COLOR_PRESETS[colorPreset] || "";
 
   const filterParts = [];
   const concatInputs = [];
@@ -174,11 +217,12 @@ export function buildEditPlan(wordInput, {
     const scaledW = Math.round((targetWidth * s.zoomScale) / 2) * 2;
     const scaledH = Math.round((targetHeight * s.zoomScale) / 2) * 2;
     const cropExpr = s.zoomScale > 1
-      ? `,scale=${scaledW}:${scaledH}:force_original_aspect_ratio=increase,crop=${targetWidth}:${targetHeight}:(iw-ow)/2:(ih-oh)*0.32`
+      ? `,scale=${scaledW}:${scaledH}:force_original_aspect_ratio=increase,crop=${targetWidth}:${targetHeight}:${s.cropX}:(ih-oh)*0.32`
       : `,scale=${targetWidth}:${targetHeight}:force_original_aspect_ratio=increase,crop=${targetWidth}:${targetHeight}`;
 
+    const extras = [tonemapChain, colorChain].filter(Boolean).join(",");
     filterParts.push(
-      `[0:v]trim=start=${s.sourceStart}:end=${s.sourceEnd},setpts=PTS-STARTPTS${tonemapChain ? "," + tonemapChain.slice(0, -1) : ""}${cropExpr},fps=${fps}[v${i}]`
+      `[0:v]trim=start=${s.sourceStart}:end=${s.sourceEnd},setpts=PTS-STARTPTS${extras ? "," + extras : ""}${cropExpr},fps=${fps}[v${i}]`
     );
     const fadeOutStart = round3(Math.max(0, s.durationSec - 0.015));
     filterParts.push(
@@ -187,12 +231,23 @@ export function buildEditPlan(wordInput, {
     concatInputs.push(`[v${i}][a${i}]`);
   }
 
-  filterParts.push(`${concatInputs.join("")}concat=n=${keepSegments.length}:v=1:a=1[outv][outa]`);
+  filterParts.push(`${concatInputs.join("")}concat=n=${keepSegments.length}:v=1:a=1[outv][cat_a]`);
+  if (voicePolish) {
+    filterParts.push(`[cat_a]${VOICE_POLISH_CHAIN}[outa]`);
+  } else {
+    filterParts.push(`[cat_a]anull[outa]`);
+  }
 
   const ffmpegCommand =
     `ffmpeg -y -i "${inputFile}" -filter_complex "${filterParts.join(";")}" ` +
     `-map "[outv]" -map "[outa]" -c:v libx264 -profile:v high -level 4.2 -pix_fmt yuv420p -crf 18 -movflags +faststart ` +
     `-c:a aac -b:a 256k -ar 48000 "${outputFile}"`;
+
+  const musicDuckCommand = musicFile
+    ? `ffmpeg -y -i "${outputFile}" -stream_loop -1 -i "${musicFile}" ` +
+      `-filter_complex "[0:a]asplit=2[vo_main][vo_sc];[1:a]volume=0.22[bg_raw];[bg_raw][vo_sc]sidechaincompress=threshold=0.02:ratio=6:attack=25:release=250[bg_duck];[vo_main][bg_duck]amix=inputs=2:duration=first:normalize=0,alimiter=limit=-1.0dB[aout]" ` +
+      `-map 0:v -map "[aout]" -c:v copy -c:a aac -b:a 256k -ar 48000 "mixed_${path.basename(outputFile)}"`
+    : null;
 
   // OpenTimelineIO (.otio) JSON interchange for DaVinci Resolve / Premiere Pro
   const otio = {
@@ -244,6 +299,10 @@ export function buildEditPlan(wordInput, {
       compressionRatio,
       keepSegmentCount: keepSegments.length,
       removedFillerCount: removedFillers.length,
+      multiSpeaker: isMultiSpeaker,
+      speakerCount: uniqueSpeakers.length,
+      colorPreset,
+      voicePolish,
       effectivePunchInScale: effectivePunchIn,
       maxCrispScaleFromSource: +maxCrispScale.toFixed(2),
     },
@@ -251,8 +310,10 @@ export function buildEditPlan(wordInput, {
     keepSegments,
     brollCues,
     sfxCues,
+    proceduralSfxCommands: PROCEDURAL_SFX_COMMANDS,
     qaProbeTimes,
     ffmpegCommand,
+    musicDuckCommand,
     verifyCommands,
     loudnormPass1Command: `ffmpeg -i "${outputFile}" -vn -af "loudnorm=I=-14:LRA=11:tp=-1.0:print_format=json" -f null -`,
     otio,
@@ -263,7 +324,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const args = process.argv.slice(2);
   if (args.length === 0 || args.includes("--help")) {
     console.log(
-      "Usage: node plan-video-edit.mjs --input words.json|subs.srt [--video raw.mp4] [--out final_edit.mp4] [--aspect 9:16|16:9|4:5] [--src-w 2160] [--src-h 3840] [--fps 30] [--hdr] [--silence 0.25] [--pad 0.08] [--write-plan plan.json] [--write-otio timeline.otio]"
+      "Usage: node plan-video-edit.mjs --input words.json|subs.srt [--video raw.mp4] [--out final_edit.mp4] [--music bg.mp3] [--aspect 9:16|16:9|4:5] [--color none|clean-creator|warm-editorial|moody-contrast] [--voice-polish] [--src-w 2160] [--src-h 3840] [--fps 30] [--hdr] [--silence 0.25] [--pad 0.08] [--write-plan plan.json] [--write-otio timeline.otio]"
     );
     process.exit(0);
   }
@@ -282,7 +343,10 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const plan = buildEditPlan(parsed, {
     inputFile: getArg("--video") || "raw.mp4",
     outputFile: getArg("--out") || "final_edit.mp4",
+    musicFile: getArg("--music") || null,
     aspect: getArg("--aspect") || "9:16",
+    colorPreset: getArg("--color") || "none",
+    voicePolish: args.includes("--voice-polish"),
     sourceWidth: Number(getArg("--src-w") || 2160),
     sourceHeight: Number(getArg("--src-h") || 3840),
     fps: Number(getArg("--fps") || 30),

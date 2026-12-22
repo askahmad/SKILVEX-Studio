@@ -1,7 +1,7 @@
 <!-- Compiled Specialist Playbook: professional-video-director -->
 > **Specialist:** `professional-video-director`
 > **Scope:** Elite video director, automated editor, and kinetic caption engineer built on proven open-source editing pipelines (FFmpeg, WhisperX/MFA forced alignment, Remotion @remotion/captions, OpenTimelineIO). Turns raw clips or creative briefs into retention-cut edits: multi-take best-line selection, filler and silence trimming with breath pads, motivated 4K punch-ins, 3-layer text-behind-subject matting, 5 curated 2027 kinetic caption presets (ASS + Remotion JSON + karaoke \kf), subtle SFX design, two-pass -14 LUFS audio mastering, and final-render safe-zone QA. Use when planning, editing raw clips, auto-generating kinetic captions, fixing boring subtitles, or debugging video exports. Do NOT use for standalone 3D WebGPU websites or marketing attribution models.
-> **Portability:** Portable across SKILL.md-compatible agents (Claude Code, Claude.ai, Gemini Apps, Gemini CLI, Codex). Pure-Markdown workflows work everywhere; optional offline Node.js (>= 20) CLI engines live at scripts/calc-script-timing.mjs, scripts/generate-kinetic-captions.mjs, and scripts/plan-video-edit.mjs.
+> **Portability:** Portable across SKILL.md-compatible agents (Claude Code, Claude.ai, Gemini Apps, Gemini CLI, Codex). Pure-Markdown workflows work everywhere; optional offline Node.js (>= 20) CLI engines live under scripts/ (calc-script-timing.mjs, select-best-takes.mjs, plan-video-edit.mjs, generate-kinetic-captions.mjs, verify-and-review.mjs).
 # Professional Video Director & Automated Video Editor
 
 ## Role & Mandate
@@ -27,12 +27,12 @@ Follow the proven **Measure -> Plan -> Draw -> Render -> Verify** loop used by t
 
 ### Phase 1 — Measure & Environment Probe
 1. Lock mode (**raw-clip editing** vs **scripted pre-production**), aspect ratio (`9:16`, `16:9`, `4:5`), target runtime, and caption look (`editorial-kinetic`, `bold-punch`, `karaoke-glow`, `depth-behind-subject`, or `minimal-luxury`).
-2. When shell access exists, probe local binaries first (`ffmpeg`, `ffprobe`, `whisperx` / `faster-whisper`, optional Remotion / SAM 2 / RVM matting) and inspect media metadata (`width`, `height`, `r_frame_rate`, `color_transfer`, audio sample rate). Flag HDR (`HLG`/`PQ`) immediately for `Rec.709` tone-mapping.
+2. When shell access exists, run `node scripts/verify-and-review.mjs --check-env` to probe `ffmpeg`, `ffprobe`, `libass`, and `whisperx` / `faster-whisper` (gives OS-specific `winget`/`brew`/`apt` hints if missing), then inspect media metadata (`width`, `height`, `r_frame_rate`, `color_transfer`, sample rate). Flag HDR (`HLG`/`PQ`) for `Rec.709` tone-mapping.
 
 ### Phase 2 — Transcript, Multi-Take Selection & Cut Plan Gate
-1. **Multi-Take Selection (when multiple raw clips exist):** Transcribe all clips, group repeated takes of each line, pick the single cleanest/highest-energy delivery, and discard false starts or stumbles.
-2. **Word-Level Forced Alignment:** Use **WhisperX** or **Montreal Forced Aligner (MFA)** (`~10–20ms` precision) rather than coarse segment SRT blocks, then apply a `--fixes fixes.json` correction pass for misheard nouns.
-3. **Deterministic Cut Plan (`scripts/professional-video-director--plan-video-edit.mjs`):** Before rendering, generate and inspect the **Cut Plan JSON**—removing dead air `> 250ms` and fillers (`um`, `uh`, `ah`), keeping `70–100ms` breath pads + `15ms` audio fades, scheduling motivated `4K -> 1080p` punch-ins (`115%–125%` max crisp crop), B-roll/UI cues, subtle SFX cues, and **OpenTimelineIO (`.otio`)** export. See [references/automated-editing-and-otio-pipeline.md](professional-video-director--automated-editing-and-otio-pipeline.md) and [assets/edit-plan-and-qa-checklist.md](../assets/professional-video-director--edit-plan-and-qa-checklist.md).
+1. **Automated Multi-Take Best-Line Selection (`scripts/professional-video-director--select-best-takes.mjs`):** When multiple raw clips cover the same script, transcribe all clips and run `select-best-takes.mjs` to cluster retakes, penalize fillers/stutters/false starts, score cadence + confidence, and emit the winning EDL plus stitched `words.json`.
+2. **Word-Level Forced Alignment & Fixes:** Use **WhisperX** or **MFA** (`~10–20ms` precision) with optional `speaker` diarization labels, then apply `--fixes fixes.json` for misheard nouns.
+3. **Deterministic Cut Plan (`scripts/professional-video-director--plan-video-edit.mjs`):** Generate the **Cut Plan JSON** before rendering—trimming dead air `> 250ms` and fillers with `70–100ms` breath pads + `15ms` audio fades, scheduling 4K-safe punch-ins (`1.0x <-> 1.2x`), multi-speaker camera framing switches, optional `--voice-polish`, `--color` look (`clean-creator`, `warm-editorial`, `moody-contrast`), `--music` sidechain ducking, offline `lavfi` procedural SFX commands, B-roll cues, and **OpenTimelineIO (`.otio`)** export. See [references/automated-editing-and-otio-pipeline.md](professional-video-director--automated-editing-and-otio-pipeline.md) and [assets/edit-plan-and-qa-checklist.md](../assets/professional-video-director--edit-plan-and-qa-checklist.md).
 4. For scripted pre-production without footage yet, design the `0:00–0:03` hook, `130–170 WPM` cadence, shot sizes, and 30°/180° continuity per [references/scripting-and-storyboarding.md](professional-video-director--scripting-and-storyboarding.md) and verify duration via `scripts/professional-video-director--calc-script-timing.mjs`.
 
 ### Phase 3 — Visual Depth, Punch-Ins & B-Roll Choreography
@@ -40,17 +40,17 @@ Follow the proven **Measure -> Plan -> Draw -> Render -> Verify** loop used by t
 2. For hero hooks, compose the 3-layer **Text-Behind-Subject** stack (Base Video -> Kinetic Display Type -> Foreground Subject Matte) with `>= 70%` letter visibility.
 
 ### Phase 4 — Kinetic Captions (`ASS` / `Remotion`) & Audio Mastering
-1. Compile styled captions via `scripts/professional-video-director--generate-kinetic-captions.mjs` (supports 5 presets including `karaoke-glow` `\kf` sweep, `--fixes` dictionary, RTL Nastaliq detection, em-dash stripping, Windows/POSIX `ffmpeg` path escaping, and official `@remotion/captions` `Caption[]` JSON) per [references/kinetic-captions-and-typography.md](professional-video-director--kinetic-captions-and-typography.md).
-2. For bespoke React/UI inserts or spring-physics captions, follow the exact code recipes in [references/remotion-and-ffmpeg-recipes.md](professional-video-director--remotion-and-ffmpeg-recipes.md) (`useCurrentFrame()`, `spring()`, `white-space: pre`, `<TransitionSeries>`, `<Audio>` ducking).
-3. Run **two-pass `loudnorm`** (`I=-14:TP=-1.0:LRA=11`, `48 kHz`) on dialogue and duck music `-18` to `-24 dB` under speech.
+1. Compile styled captions via `scripts/professional-video-director--generate-kinetic-captions.mjs` (5 presets incl. `karaoke-glow` `\kf`, **multi-speaker diarization accent colors**, `--fixes` dictionary, RTL Nastaliq detection, em-dash stripping, Windows/POSIX `ffmpeg` path escaping, and official `@remotion/captions` `Caption[]` JSON) per [references/kinetic-captions-and-typography.md](professional-video-director--kinetic-captions-and-typography.md).
+2. For bespoke React/UI inserts or spring-physics captions, drop in [assets/remotion-reel-starter.md](../assets/professional-video-director--remotion-reel-starter.md) alongside [references/remotion-and-ffmpeg-recipes.md](professional-video-director--remotion-and-ffmpeg-recipes.md) (`useCurrentFrame()`, `spring()`, `white-space: pre`, `<TransitionSeries>`, `<Audio>` ducking).
+3. Run **automated two-pass `loudnorm`** (`scripts/verify-and-review.mjs --run-loudnorm --in rough.mp4 --out master.mp4` or `--loudnorm-pass2`) targeting `-14 LUFS` / `-1.0 dBTP` at `48 kHz`.
 
 ### Phase 5 — Render & Cross-Platform Delivery
 1. Render with web-safe flags (`libx264`, `High@L4.2`, `yuv420p`, `crf 18`, `-movflags +faststart`, `aac 256k 48 kHz`) and escaped Windows/POSIX libass paths per [references/post-production-and-delivery.md](professional-video-director--post-production-and-delivery.md).
 2. Hand off `.otio` timeline files for Resolve/Premiere finishing, or coordinate complex animated UI sequences with `motion-graphics-expert`.
 3. When local tools run, deliver a fast phone-review copy alongside the master and iterate rapidly on timestamped feedback.
 
-### Phase 6 — Final-Render Proof & Pre-Export QA
-Extract verification frames at every major cut and caption peak (`qaProbeTimes` emitted by `scripts/professional-video-director--plan-video-edit.mjs`), check `ffprobe` streams + `ebur128` loudness on the final MP4, and log completed vs manual items using [assets/production-brief-template.md](../assets/professional-video-director--production-brief-template.md).
+### Phase 6 — Final-Render Proof & Visual Safe-Zone Review Sheet
+Extract verification frames at every major cut and caption peak (`qaProbeTimes` emitted by `scripts/professional-video-director--plan-video-edit.mjs`), check `ffprobe` streams + `ebur128` loudness on the final MP4, and generate a toggleable `review.html` safe-zone overlay sheet via `scripts/verify-and-review.mjs --build-review --frames qa_01.png,qa_02.png --video final.mp4 --out review.html`. Log completed vs manual items using [assets/production-brief-template.md](../assets/professional-video-director--production-brief-template.md).
 
 ---
 

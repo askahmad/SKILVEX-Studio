@@ -1,6 +1,6 @@
 {
   "skill": "professional-video-director",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "scenarios": [
     {
       "id": "PVD-01",
@@ -175,6 +175,37 @@
       "mustAvoid": [
         "Using CSS transitions in Remotion",
         "Modifying original raw clips or proving cuts from intermediate drafts"
+      ]
+    },
+    {
+      "id": "PVD-07",
+      "title": "Podcast multi-speaker edit with auto best-take EDL, voice polish, music ducking, and review.html QA",
+      "category": "core-workflow",
+      "platforms": ["claude-code", "gemini-cli", "codex"],
+      "prompt": "Select the best takes from 3 podcast clip transcripts, color-code two speakers in captions, apply studio voice polish + warm-editorial color + sidechain music ducking, generate procedural SFX, and build a safe-zone review.html sheet.",
+      "environmentContext": {
+        "hasFilesystem": true,
+        "hasShell": true,
+        "installedSkills": ["professional-video-director"]
+      },
+      "expectedWorkflowSteps": [
+        "Measure & Environment Probe",
+        "Transcript, Multi-Take Selection & Cut Plan Gate",
+        "Kinetic Captions (`ASS` / `Remotion`) & Audio Mastering",
+        "Final-Render Proof & Visual Safe-Zone Review Sheet"
+      ],
+      "requiredReferences": [
+        "references/post-production-and-delivery.md",
+        "assets/remotion-reel-starter.md"
+      ],
+      "mustInclude": [
+        "scripts/select-best-takes.mjs scoring fillers, stutters, and completeness",
+        "Speaker diarization color-coding and active-speaker crop switching",
+        "Voice polish chain, sidechain music ducking, procedural lavfi SFX, and verify-and-review.mjs review.html"
+      ],
+      "mustAvoid": [
+        "Single-pass loudnorm guessing dynamics",
+        "Skipping visual safe-zone verification"
       ]
     }
   ]

@@ -148,6 +148,13 @@ export const ASPECT_LAYOUTS = {
 
 const ARABIC_SCRIPT_RE = /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]/;
 
+const SPEAKER_ACCENT_PALETTE = [
+  { ass: "&H00F8BD38", hex: "#38BDF8" }, // cyan
+  { ass: "&H0024BFFB", hex: "#FBBF24" }, // amber
+  { ass: "&H0080DE4A", hex: "#4ADE80" }, // emerald
+  { ass: "&H008571FB", hex: "#FB7185" }, // rose
+];
+
 function parseSrtTimestamp(ts) {
   const m = ts.trim().match(/^(\d{2}):(\d{2}):(\d{2})[,.](\d{3})$/);
   if (!m) return 0;
@@ -238,6 +245,7 @@ export function normalizeWordTimings(input) {
         start: Number(w.start ?? (w.startMs !== undefined ? w.startMs / 1000 : 0)),
         end: Number(w.end ?? (w.endMs !== undefined ? w.endMs / 1000 : Number(w.start ?? 0) + 0.25)),
         confidence: w.score ?? w.confidence ?? null,
+        speaker: w.speaker ?? null,
       }))
       .filter((w) => w.word.length > 0);
   }
@@ -254,12 +262,13 @@ export function normalizeWordTimings(input) {
               start: Number(w.start ?? seg.start ?? 0),
               end: Number(w.end ?? seg.end ?? Number(w.start ?? 0) + 0.25),
               confidence: w.score ?? w.probability ?? null,
+              speaker: w.speaker ?? seg.speaker ?? null,
             });
           }
         }
       } else if (seg.text) {
         const fakeSrt = `1\n${formatSrtTs(seg.start || 0)} --> ${formatSrtTs(seg.end || 1)}\n${seg.text}`;
-        out.push(...parseWordsFromSrt(fakeSrt));
+        out.push(...parseWordsFromSrt(fakeSrt).map((w) => ({ ...w, speaker: seg.speaker ?? null })));
       }
     }
     return out;
@@ -284,6 +293,7 @@ export function chunkWordsIntoPhrases(words, { maxWords = 3, maxChars = 22, paus
     phrases.push({
       start: current[0].start,
       end: current[current.length - 1].end,
+      speaker: current[0].speaker ?? null,
       words: current.map((w) => ({ ...w, isPivot: isPivotWord(w.word, keywords) })),
       text: current.map((w) => w.word).join(" "),
     });
@@ -294,6 +304,7 @@ export function chunkWordsIntoPhrases(words, { maxWords = 3, maxChars = 22, paus
     const w = words[i];
     const prev = current[current.length - 1];
     const gap = prev ? w.start - prev.end : 0;
+    const speakerChanged = prev && w.speaker && prev.speaker && w.speaker !== prev.speaker;
     const candidateText = current.map((x) => x.word).concat(w.word).join(" ");
     const prevEndedSentence = prev && /[.!?؟۔]$/.test(prev.word);
     const prevIsOrphan = prev && TRAILING_ORPHANS.has(prev.word.toLowerCase().replace(/[^a-z]/g, ""));
@@ -301,7 +312,7 @@ export function chunkWordsIntoPhrases(words, { maxWords = 3, maxChars = 22, paus
     const exceedsSoftLimits = current.length >= maxWords || candidateText.length > maxChars;
     const shouldBreakBefore =
       current.length > 0 &&
-      (gap >= pauseGapSec || prevEndedSentence || (exceedsSoftLimits && !(prevIsOrphan && current.length <= maxWords)));
+      (speakerChanged || gap >= pauseGapSec || prevEndedSentence || (exceedsSoftLimits && !(prevIsOrphan && current.length <= maxWords)));
 
     if (shouldBreakBefore) flush();
     current.push(w);
@@ -360,6 +371,11 @@ export function buildKineticCaptions(wordInput, {
 
   const effectiveUppercase = containsRtlScript ? false : style.uppercase;
   const effectiveFontName = containsRtlScript ? "Noto Nastaliq Urdu" : style.fontName;
+  const uniqueSpeakers = [...new Set(words.map((w) => w.speaker).filter(Boolean))];
+  const speakerColorMap = new Map(
+    uniqueSpeakers.map((spk, idx) => [spk, SPEAKER_ACCENT_PALETTE[idx % SPEAKER_ACCENT_PALETTE.length]])
+  );
+  const useSpeakerColors = uniqueSpeakers.length >= 2;
   const phrases = chunkWordsIntoPhrases(words, {
     maxWords: maxWords || style.maxWords,
     maxChars: layout.maxChars,
@@ -388,6 +404,9 @@ export function buildKineticCaptions(wordInput, {
 
   const events = [];
   for (const phrase of phrases) {
+    const spkAccent = useSpeakerColors && phrase.speaker ? speakerColorMap.get(phrase.speaker) : null;
+    const activeColor = spkAccent ? spkAccent.ass : style.activeAssColor;
+
     if (style.karaoke && !containsRtlScript) {
       // Single dialogue line per phrase using native libass \kf smooth karaoke sweep
       const karaokeText = phrase.words
@@ -395,7 +414,7 @@ export function buildKineticCaptions(wordInput, {
           const nextStart = phrase.words[idx + 1]?.start ?? w.end;
           const durCs = Math.max(5, Math.round((Math.max(w.end, nextStart) - w.start) * 100));
           const display = escapeAss(effectiveUppercase ? w.word.toUpperCase() : w.word);
-          const colorTag = w.isPivot ? `\\1c${style.pivotAssColor}` : `\\1c${style.activeAssColor}`;
+          const colorTag = w.isPivot ? `\\1c${style.pivotAssColor}` : `\\1c${activeColor}`;
           return `{${colorTag}\\kf${durCs}}${display}`;
         })
         .join(" ");
@@ -415,12 +434,12 @@ export function buildKineticCaptions(wordInput, {
         const display = escapeAss(effectiveUppercase ? w.word.toUpperCase() : w.word);
         const resetInline = `{\\c${style.baseAssColor}\\fscx100\\fscy100}`;
         if (j === idx && !containsRtlScript) {
-          const col = w.isPivot ? style.pivotAssColor : style.activeAssColor;
+          const col = w.isPivot ? style.pivotAssColor : activeColor;
           const sc = style.activeWordScale;
           return `{\\c${col}\\fscx${sc}\\fscy${sc}}${display}${resetInline}`;
         }
         if (j === idx && containsRtlScript) {
-          const col = w.isPivot ? style.pivotAssColor : style.activeAssColor;
+          const col = w.isPivot ? style.pivotAssColor : activeColor;
           return `{\\c${col}}${display}{\\c${style.baseAssColor}}`;
         }
         if (w.isPivot) {
@@ -449,15 +468,19 @@ export function buildKineticCaptions(wordInput, {
       endMs,
       timestampMs: startMs,
       confidence: w.confidence,
+      speaker: w.speaker ?? null,
       isPivot: isPivotWord(w.word, keywords),
     };
   });
+
+  const speakerColors = Object.fromEntries([...speakerColorMap.entries()].map(([k, v]) => [k, v.hex]));
 
   const remotion = {
     preset,
     aspect,
     rtl: containsRtlScript,
     fontFamily: effectiveFontName,
+    speakerColors,
     canvas: { width: layout.width, height: layout.height },
     safeZones: {
       marginLeft: layout.marginL,
@@ -470,6 +493,8 @@ export function buildKineticCaptions(wordInput, {
       text: effectiveUppercase ? p.text.toUpperCase() : p.text,
       startMs: Math.round(p.start * 1000),
       endMs: Math.round(p.end * 1000),
+      speaker: p.speaker ?? null,
+      accentHex: useSpeakerColors && p.speaker ? speakerColorMap.get(p.speaker)?.hex || null : null,
       tokens: p.words.map((w, idx) => {
         const label = effectiveUppercase ? w.word.toUpperCase() : w.word;
         return {
@@ -494,6 +519,8 @@ export function buildKineticCaptions(wordInput, {
     aspect,
     rtl: containsRtlScript,
     fontName: effectiveFontName,
+    speakerCount: uniqueSpeakers.length,
+    speakerColors,
     wordCount: words.length,
     phraseCount: phrases.length,
     fixesApplied: replacedCount,
@@ -553,6 +580,8 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
         aspect: result.aspect,
         rtl: result.rtl,
         fontName: result.fontName,
+        speakerCount: result.speakerCount,
+        speakerColors: result.speakerColors,
         wordCount: result.wordCount,
         phraseCount: result.phraseCount,
         fixesApplied: result.fixesApplied,

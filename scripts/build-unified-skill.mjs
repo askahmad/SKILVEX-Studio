@@ -99,7 +99,7 @@ export const BUNDLE_PROFILES = {
   ]),
 };
 
-function rewriteSpecialistMarkdown(content, skillName, isRootSkillMd) {
+function rewriteSpecialistMarkdown(content, skillName, isRootSkillMd, sourceFolder = "references") {
   let text = content.replace(/\r\n/g, "\n");
 
   if (isRootSkillMd) {
@@ -121,9 +121,9 @@ function rewriteSpecialistMarkdown(content, skillName, isRootSkillMd) {
       .replace(/\n{3,}/g, "\n\n");
   }
 
-  // Rewrite markdown links targeting references/, assets/, scripts/, or ../assets/, ../scripts/
+  // Rewrite markdown links targeting references/, assets/, scripts/, or ../assets/, ../scripts/, ../references/
   text = text.replace(/\[([^\]]+)\]\((?:\.\.\/)?(references|assets|scripts)\/([^)\s]+)\)/g, (_, label, folder, target) => {
-    if (folder === "references") {
+    if (folder === sourceFolder) {
       return `[${label}](${skillName}--${target})`;
     }
     return `[${label}](../${folder}/${skillName}--${target})`;
@@ -272,7 +272,9 @@ export function buildUnifiedSkillFiles(repoRoot = DEFAULT_REPO_ROOT, options = {
         fileMap.set(`references/${skillName}--${sub}`, Buffer.from(compiled, "utf8"));
       } else if (rel.startsWith("assets/")) {
         const sub = rel.slice("assets/".length).replace(/\//g, "--");
-        const content = rel.endsWith(".md") ? rawBuf.toString("utf8").replace(/\r\n/g, "\n") : rawBuf;
+        const content = rel.endsWith(".md")
+          ? rewriteSpecialistMarkdown(rawBuf.toString("utf8"), skillName, false, "assets")
+          : rawBuf;
         fileMap.set(
           `assets/${skillName}--${sub}`,
           typeof content === "string" ? Buffer.from(content, "utf8") : content

@@ -38,3 +38,21 @@ Every handoff must freeze:
 - Exact timeline `fps` (`24`, `29.97`, `30`, `60`)
 - Exact canvas dimensions (`1080x1920`, `1920x1080`, `3840x2160`)
 - Alpha channel format if delivered separately (ProRes 4444 Straight/Unmatted Alpha or PNG/WebM sequence)
+
+---
+
+## 4. Studio Audio Chain, Procedural SFX & Subtle Color Looks
+
+### Voice Polish Filterchain (`--voice-polish` in `scripts/professional-video-director--plan-video-edit.mjs`)
+- `highpass=f=80` (sub-rumble cut) -> `afftdn=nf=-25` (light denoise) -> `deesser=i=0.35` -> `acompressor=threshold=-18dB:ratio=3:attack=5:release=80:makeup=2` -> `alimiter=limit=-1.0dB`.
+- For background music, apply **sidechain ducking** (`sidechaincompress=threshold=0.02:ratio=6:attack=25:release=250` via `--music bg.mp3`) so music automatically dips beneath speech and recovers smoothly in pauses.
+
+### Subtle Skin-Tone-Safe Color Presets (`--color` in `scripts/professional-video-director--plan-video-edit.mjs`)
+| Preset | Best For | Look Profile |
+| :--- | :--- | :--- |
+| `clean-creator` | Talking-head tech & SaaS reels | Gentle contrast (`1.06`), mild crispness (`unsharp`), natural skin tones |
+| `warm-editorial` | Founders, lifestyle, storytelling | Slight warm shadows/midtones, crisp highlights, restrained saturation |
+| `moody-contrast` | Cinematic hooks & night/desk setups | Deeper blacks (`1.14` contrast), cool shadows, desaturated neon clutter |
+
+### Zero-Download Procedural SFX (`lavfi`)
+When no licensed SFX library is present locally, `plan-video-edit.mjs` emits offline `ffmpeg -f lavfi` synthesis commands for `subtle-whoosh` (`-18 dB`), `soft-pop` (`-20 dB`), and `hook-hit` (`-16 dB`) — zero downloads, zero copyright risk.
