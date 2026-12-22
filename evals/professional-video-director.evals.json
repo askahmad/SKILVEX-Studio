@@ -1,6 +1,6 @@
 {
   "skill": "professional-video-director",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "scenarios": [
     {
       "id": "PVD-01",
@@ -196,7 +196,8 @@
       ],
       "requiredReferences": [
         "references/post-production-and-delivery.md",
-        "assets/remotion-reel-starter.md"
+        "assets/remotion-reel-starter.md",
+        "references/external-tools-and-companion-setup.md"
       ],
       "mustInclude": [
         "scripts/select-best-takes.mjs scoring fillers, stutters, and completeness",

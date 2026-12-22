@@ -1,0 +1,415 @@
+#!/usr/bin/env node
+/**
+ * One-command end-to-end local video editing pipeline for
+ * professional-video-director. Zero npm dependencies, zero network calls.
+ *
+ * Ties together:
+ *  1. Environment probe (ffmpeg + libass + ffprobe + optional whisperx)
+ *  2. Source ffprobe inspection (width, height, fps, HDR HLG/PQ detection)
+ *  3. Transcript input (existing words.json/subs.srt OR auto-run whisperx)
+ *  4. Deterministic Cut Plan + OTIO + Voice Polish + Color Look + SFX cues
+ *  5. Kinetic Captions (.ass + @remotion/captions Caption[] JSON)
+ *  6. FFmpeg rough cut render (with micro-fades & HDR->Rec.709 tone-mapping)
+ *  7. 2-pass linear loudnorm (-14 LUFS, -1.0 dBTP) + optional music ducking
+ *  8. ASS kinetic caption burn-in (Windows/POSIX escaped libass path)
+ *  9. Final-render ffprobe + loudnorm proof + QA PNG stills + review.html
+ */
+import { spawnSync } from "node:child_process";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { buildKineticCaptions, escapeFfmpegFilterPath } from "./professional-video-director--generate-kinetic-captions.mjs";
+import { buildEditPlan, COLOR_PRESETS, VOICE_POLISH_CHAIN } from "./professional-video-director--plan-video-edit.mjs";
+import {
+  buildLoudnormPass2Filter,
+  buildReviewHtml,
+  checkEnvironment,
+  evaluateProbeReport,
+  parseLoudnormJson,
+} from "./professional-video-director--verify-and-review.mjs";
+
+function parseProbeMetrics(probeJson) {
+  const streams = Array.isArray(probeJson?.streams) ? probeJson.streams : [];
+  const video = streams.find((s) => s.codec_type === "video") || {};
+  const transfer = String(video.color_transfer || "").toLowerCase();
+  const isHdr = transfer === "arib-std-b67" || transfer === "smpte2084";
+  let fps = 30;
+  if (video.r_frame_rate) {
+    const [n, d = 1] = String(video.r_frame_rate).split("/").map(Number);
+    if (d > 0 && n > 0) fps = Math.round(n / d);
+  }
+  return {
+    width: Number(video.width || 1080),
+    height: Number(video.height || 1920),
+    fps,
+    isHdr,
+    colorTransfer: transfer || "unknown",
+  };
+}
+
+function runChecked(bin, args, stepName) {
+  const res = spawnSync(bin, args, { encoding: "utf8", maxBuffer: 25 * 1024 * 1024 });
+  if (res.error) {
+    throw new Error(`${stepName} failed to launch "${bin}": ${res.error.message}`);
+  }
+  if (res.status !== 0) {
+    const tail = String(res.stderr || res.stdout || "").split(/\r?\n/).slice(-15).join("\n");
+    throw new Error(`${stepName} exited ${res.status}:\n${tail}`);
+  }
+  return res;
+}
+
+export function buildPipelineManifest({
+  videoPath,
+  transcriptPath = null,
+  workDir = "./edit_work",
+  aspect = "9:16",
+  preset = "bold-punch",
+  colorPreset = "clean-creator",
+  voicePolish = true,
+  musicPath = null,
+  fixesPath = null,
+  keywords = [],
+  dryRun = false,
+} = {}) {
+  const absVideo = path.resolve(videoPath);
+  const absWork = path.resolve(workDir);
+  const targetWidth = aspect === "16:9" ? 1920 : 1080;
+  const targetHeight = aspect === "16:9" ? 1080 : aspect === "4:5" ? 1350 : 1920;
+
+  return {
+    videoPath: absVideo,
+    transcriptPath: transcriptPath ? path.resolve(transcriptPath) : null,
+    workDir: absWork,
+    aspect,
+    targetWidth,
+    targetHeight,
+    preset,
+    colorPreset,
+    voicePolish,
+    musicPath: musicPath ? path.resolve(musicPath) : null,
+    fixesPath: fixesPath ? path.resolve(fixesPath) : null,
+    keywords,
+    dryRun,
+    outputs: {
+      planJson: path.join(absWork, "plan.json"),
+      timelineOtio: path.join(absWork, "timeline.otio"),
+      captionsAss: path.join(absWork, "captions.ass"),
+      captionsRemotionJson: path.join(absWork, "captions.remotion.json"),
+      roughMp4: path.join(absWork, "01_rough_cut.mp4"),
+      masteredMp4: path.join(absWork, "02_master_audio.mp4"),
+      mixedMp4: path.join(absWork, "03_music_mixed.mp4"),
+      finalMp4: path.join(absWork, "final_captioned.mp4"),
+      reviewHtml: path.join(absWork, "review.html"),
+    },
+  };
+}
+
+export function remappedWordsForEditedTimeline(keepSegments, rawWords) {
+  // Remap word timestamps from original source time -> tight edited timeline time
+  const mapped = [];
+  for (const seg of keepSegments) {
+    for (const w of rawWords) {
+      if (w.end <= seg.sourceStart || w.start >= seg.sourceEnd) continue;
+      const clampedStart = Math.max(seg.sourceStart, w.start);
+      const clampedEnd = Math.min(seg.sourceEnd, w.end);
+      const outStart = +(seg.timelineStart + (clampedStart - seg.sourceStart)).toFixed(3);
+      const outEnd = +(seg.timelineStart + Math.max(0.04, clampedEnd - seg.sourceStart)).toFixed(3);
+      mapped.push({
+        ...w,
+        start: outStart,
+        end: outEnd,
+      });
+    }
+  }
+  return mapped;
+}
+
+export function runVideoPipeline(options) {
+  const m = buildPipelineManifest(options);
+  const env = checkEnvironment();
+
+  if (m.dryRun) {
+    return {
+      ok: true,
+      mode: "dry-run",
+      environment: env,
+      manifest: m,
+      stages: [
+        "1. Probe source video via ffprobe (auto HDR detection)",
+        "2. Load transcript or invoke whisperx when installed",
+        "3. Build Cut Plan + OTIO + SFX cues",
+        "4. Remap word timestamps onto tight edited timeline",
+        "5. Compile ASS kinetic captions + Remotion Caption[] JSON",
+        "6. Render FFmpeg rough cut (HDR tonemap, punch-ins, voice polish, color look)",
+        "7. Run 2-pass linear loudnorm (-14 LUFS, -1.0 dBTP) + optional music sidechain ducking",
+        "8. Burn ASS kinetic captions with OS-safe path escaping",
+        "9. Extract QA PNG stills, run final ffprobe audit, emit review.html",
+      ],
+    };
+  }
+
+  if (!fs.existsSync(m.videoPath)) {
+    throw new Error(`Input video not found: ${m.videoPath}`);
+  }
+  if (!env.readyForAutoRender) {
+    throw new Error(
+      `Environment missing required video tools (ffmpeg/ffprobe/libass). Hint: ${env.installHints.ffmpeg || "Verify FFmpeg includes libass."}`
+    );
+  }
+
+  fs.mkdirSync(m.workDir, { recursive: true });
+
+  // 1. Probe source video
+  const probeRaw = runChecked(
+    "ffprobe",
+    ["-v", "error", "-show_entries", "stream=codec_type,codec_name,width,height,r_frame_rate,color_transfer,sample_rate,channels,pix_fmt,duration", "-of", "json", m.videoPath],
+    "ffprobe source"
+  );
+  const src = parseProbeMetrics(JSON.parse(probeRaw.stdout));
+
+  // 2. Obtain word-level transcript (provided OR whisperx)
+  let transcriptInput = null;
+  if (m.transcriptPath) {
+    if (!fs.existsSync(m.transcriptPath)) {
+      throw new Error(`Transcript file not found: ${m.transcriptPath}`);
+    }
+    const rawText = fs.readFileSync(m.transcriptPath, "utf8");
+    transcriptInput = m.transcriptPath.toLowerCase().endsWith(".json") ? JSON.parse(rawText) : rawText;
+  } else if (env.whisperx) {
+    runChecked(
+      "whisperx",
+      [m.videoPath, "--model", "large-v3", "--compute_type", "int8", "--output_format", "json", "--output_dir", m.workDir],
+      "whisperx transcription"
+    );
+    const baseName = path.basename(m.videoPath, path.extname(m.videoPath));
+    const generatedJson = path.join(m.workDir, `${baseName}.json`);
+    if (!fs.existsSync(generatedJson)) {
+      throw new Error(`whisperx completed but expected JSON not found: ${generatedJson}`);
+    }
+    transcriptInput = JSON.parse(fs.readFileSync(generatedJson, "utf8"));
+  } else {
+    throw new Error("No --transcript provided and whisperx is not installed. Pass --transcript words.json|subs.srt or run: pip install whisperx");
+  }
+
+  const fixes = m.fixesPath && fs.existsSync(m.fixesPath) ? JSON.parse(fs.readFileSync(m.fixesPath, "utf8")) : {};
+
+  // 3. Build Cut Plan & OTIO
+  const plan = buildEditPlan(transcriptInput, {
+    inputFile: m.videoPath,
+    outputFile: m.outputs.roughMp4,
+    musicFile: m.musicPath,
+    aspect: m.aspect,
+    sourceWidth: src.width,
+    sourceHeight: src.height,
+    fps: src.fps,
+    isHdr: src.isHdr,
+    colorPreset: m.colorPreset,
+    voicePolish: m.voicePolish,
+    keywords: m.keywords,
+  });
+  if (!plan.ok) {
+    throw new Error(plan.error || "Failed to generate edit plan.");
+  }
+  fs.writeFileSync(m.outputs.planJson, `${JSON.stringify(plan, null, 2)}\n`, "utf8");
+  fs.writeFileSync(m.outputs.timelineOtio, `${JSON.stringify(plan.otio, null, 2)}\n`, "utf8");
+
+  // 4. Build FFmpeg filter_complex with array args (no shell string injection)
+  const tonemapChain = src.isHdr
+    ? "zscale=t=linear:npl=100,format=gbrpf32le,zscale=p=bt709,tonemap=tonemap=hable:desat=0,zscale=t=bt709:m=bt709:r=tv,format=yuv420p"
+    : "";
+  const colorChain = COLOR_PRESETS[m.colorPreset] || "";
+  const extras = [tonemapChain, colorChain].filter(Boolean).join(",");
+
+  const filterParts = [];
+  const concatInputs = [];
+  for (let i = 0; i < plan.keepSegments.length; i++) {
+    const s = plan.keepSegments[i];
+    const scaledW = Math.round((m.targetWidth * s.zoomScale) / 2) * 2;
+    const scaledH = Math.round((m.targetHeight * s.zoomScale) / 2) * 2;
+    const cropExpr =
+      s.zoomScale > 1
+        ? `,scale=${scaledW}:${scaledH}:force_original_aspect_ratio=increase,crop=${m.targetWidth}:${m.targetHeight}:${s.cropX}:(ih-oh)*0.32`
+        : `,scale=${m.targetWidth}:${m.targetHeight}:force_original_aspect_ratio=increase,crop=${m.targetWidth}:${m.targetHeight}`;
+    filterParts.push(
+      `[0:v]trim=start=${s.sourceStart}:end=${s.sourceEnd},setpts=PTS-STARTPTS${extras ? "," + extras : ""}${cropExpr},fps=${src.fps}[v${i}]`
+    );
+    const fadeOutStart = Math.max(0, +(s.durationSec - 0.015).toFixed(3));
+    filterParts.push(
+      `[0:a]atrim=start=${s.sourceStart}:end=${s.sourceEnd},asetpts=PTS-STARTPTS,afade=t=in:st=0:d=0.015,afade=t=out:st=${fadeOutStart}:d=0.015[a${i}]`
+    );
+    concatInputs.push(`[v${i}][a${i}]`);
+  }
+  filterParts.push(`${concatInputs.join("")}concat=n=${plan.keepSegments.length}:v=1:a=1[outv][cat_a]`);
+  filterParts.push(m.voicePolish ? `[cat_a]${VOICE_POLISH_CHAIN}[outa]` : `[cat_a]anull[outa]`);
+
+  runChecked(
+    "ffmpeg",
+    [
+      "-y", "-i", m.videoPath,
+      "-filter_complex", filterParts.join(";"),
+      "-map", "[outv]", "-map", "[outa]",
+      "-c:v", "libx264", "-profile:v", "high", "-level", "4.2", "-pix_fmt", "yuv420p", "-crf", "18", "-movflags", "+faststart",
+      "-c:a", "aac", "-b:a", "256k", "-ar", "48000",
+      m.outputs.roughMp4,
+    ],
+    "ffmpeg rough cut"
+  );
+
+  // 5. Remap word timings onto the edited timeline (excluding removed fillers) & compile kinetic captions
+  const removedKeys = new Set((plan.removedFillers || []).map((f) => `${f.word}@${f.start}`));
+  const rawWordsNormalized = (
+    Array.isArray(transcriptInput)
+      ? transcriptInput
+      : transcriptInput.segments
+        ? transcriptInput.segments.flatMap((seg) => seg.words || [])
+        : []
+  ).filter((w) => !removedKeys.has(`${w.word}@${w.start}`));
+  const editedWords = remappedWordsForEditedTimeline(plan.keepSegments, rawWordsNormalized);
+  const captionInput = editedWords.length > 0 ? editedWords : transcriptInput;
+
+  const caps = buildKineticCaptions(captionInput, {
+    preset: m.preset,
+    aspect: m.aspect,
+    keywords: m.keywords,
+    fixes,
+    assPath: m.outputs.captionsAss,
+  });
+  fs.writeFileSync(m.outputs.captionsAss, caps.ass, "utf8");
+  fs.writeFileSync(m.outputs.captionsRemotionJson, `${JSON.stringify(caps.remotion, null, 2)}\n`, "utf8");
+
+  // 6. Two-pass linear loudnorm (-14 LUFS, -1.0 dBTP)
+  const lnPass1 = spawnSync(
+    "ffmpeg",
+    ["-hide_banner", "-i", m.outputs.roughMp4, "-vn", "-af", "loudnorm=I=-14:LRA=11:tp=-1.0:print_format=json", "-f", "null", "-"],
+    { encoding: "utf8", maxBuffer: 15 * 1024 * 1024 }
+  );
+  const lnParsed = parseLoudnormJson(`${lnPass1.stdout || ""}\n${lnPass1.stderr || ""}`);
+  if (lnParsed.ok) {
+    const pass2Filter = buildLoudnormPass2Filter(lnParsed.measured);
+    runChecked(
+      "ffmpeg",
+      ["-y", "-i", m.outputs.roughMp4, "-c:v", "copy", "-af", pass2Filter, "-ar", "48000", "-c:a", "aac", "-b:a", "256k", "-movflags", "+faststart", m.outputs.masteredMp4],
+      "ffmpeg loudnorm pass2"
+    );
+  } else {
+    fs.copyFileSync(m.outputs.roughMp4, m.outputs.masteredMp4);
+  }
+
+  // 7. Optional sidechain music ducking
+  let preCaptionVideo = m.outputs.masteredMp4;
+  if (m.musicPath && fs.existsSync(m.musicPath)) {
+    runChecked(
+      "ffmpeg",
+      [
+        "-y", "-i", m.outputs.masteredMp4, "-stream_loop", "-1", "-i", m.musicPath,
+        "-filter_complex", "[0:a]asplit=2[vo_main][vo_sc];[1:a]volume=0.22[bg_raw];[bg_raw][vo_sc]sidechaincompress=threshold=0.02:ratio=6:attack=25:release=250[bg_duck];[vo_main][bg_duck]amix=inputs=2:duration=first:normalize=0,alimiter=limit=-1.0dB[aout]",
+        "-map", "0:v", "-map", "[aout]", "-c:v", "copy", "-c:a", "aac", "-b:a", "256k", "-ar", "48000",
+        m.outputs.mixedMp4,
+      ],
+      "ffmpeg music ducking"
+    );
+    preCaptionVideo = m.outputs.mixedMp4;
+  }
+
+  // 8. Burn kinetic ASS captions (Windows/POSIX escaped filter path)
+  const assEscaped = escapeFfmpegFilterPath(m.outputs.captionsAss);
+  runChecked(
+    "ffmpeg",
+    [
+      "-y", "-i", preCaptionVideo,
+      "-vf", `ass='${assEscaped}'`,
+      "-c:v", "libx264", "-profile:v", "high", "-level", "4.2", "-pix_fmt", "yuv420p", "-crf", "18", "-movflags", "+faststart",
+      "-c:a", "copy",
+      m.outputs.finalMp4,
+    ],
+    "ffmpeg caption burn-in"
+  );
+
+  // 9. Final-render ffprobe + loudnorm + QA stills + review.html
+  const finalProbeRes = runChecked(
+    "ffprobe",
+    ["-v", "error", "-show_entries", "stream=codec_type,codec_name,width,height,r_frame_rate,pix_fmt,sample_rate,channels,duration", "-of", "json", m.outputs.finalMp4],
+    "ffprobe final"
+  );
+  const probeSummary = evaluateProbeReport(JSON.parse(finalProbeRes.stdout), {
+    expectedWidth: m.targetWidth,
+    expectedHeight: m.targetHeight,
+    expectedFps: src.fps,
+  });
+
+  const finalLnRun = spawnSync(
+    "ffmpeg",
+    ["-hide_banner", "-i", m.outputs.finalMp4, "-vn", "-af", "loudnorm=I=-14:LRA=11:tp=-1.0:print_format=json", "-f", "null", "-"],
+    { encoding: "utf8", maxBuffer: 15 * 1024 * 1024 }
+  );
+  const finalLn = parseLoudnormJson(`${finalLnRun.stdout || ""}\n${finalLnRun.stderr || ""}`);
+
+  const frameEntries = [];
+  for (let i = 0; i < plan.qaProbeTimes.length; i++) {
+    const t = plan.qaProbeTimes[i];
+    const fileName = `qa_frame_${String(i + 1).padStart(2, "0")}.png`;
+    const absFrame = path.join(m.workDir, fileName);
+    runChecked("ffmpeg", ["-y", "-ss", String(t), "-i", m.outputs.finalMp4, "-vframes", "1", absFrame], `extract ${fileName}`);
+    frameEntries.push({ src: fileName, label: `QA Frame ${i + 1} @ ${t}s` });
+  }
+
+  const html = buildReviewHtml({
+    videoFile: path.basename(m.outputs.finalMp4),
+    frames: frameEntries,
+    aspect: m.aspect,
+    probeSummary,
+    loudnessSummary: finalLn.ok ? finalLn : null,
+  });
+  fs.writeFileSync(m.outputs.reviewHtml, html, "utf8");
+
+  return {
+    ok: probeSummary.ok,
+    mode: "executed",
+    stats: plan.stats,
+    captions: { wordCount: caps.wordCount, phraseCount: caps.phraseCount, preset: caps.preset, speakerCount: caps.speakerCount },
+    probeSummary,
+    loudness: finalLn.ok ? finalLn : null,
+    outputs: m.outputs,
+    framesExtracted: frameEntries.length,
+  };
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const args = process.argv.slice(2);
+  if (args.length === 0 || args.includes("--help")) {
+    console.log(
+      "Usage: node run-video-pipeline.mjs --video raw.mp4 [--transcript words.json|subs.srt] [--work ./edit_work] [--aspect 9:16|16:9|4:5] [--preset bold-punch|editorial-kinetic|karaoke-glow|depth-behind-subject|minimal-luxury] [--color clean-creator|warm-editorial|moody-contrast|none] [--music bg.mp3] [--fixes fixes.json] [--keywords a,b] [--no-voice-polish] [--dry-run]"
+    );
+    process.exit(0);
+  }
+  const getArg = (flag) => {
+    const i = args.indexOf(flag);
+    return i !== -1 ? args[i + 1] : undefined;
+  };
+  const videoPath = getArg("--video");
+  if (!videoPath) {
+    console.error("Missing required --video <raw.mp4>");
+    process.exit(2);
+  }
+  try {
+    const result = runVideoPipeline({
+      videoPath,
+      transcriptPath: getArg("--transcript") || null,
+      workDir: getArg("--work") || "./edit_work",
+      aspect: getArg("--aspect") || "9:16",
+      preset: getArg("--preset") || "bold-punch",
+      colorPreset: getArg("--color") || "clean-creator",
+      voicePolish: !args.includes("--no-voice-polish"),
+      musicPath: getArg("--music") || null,
+      fixesPath: getArg("--fixes") || null,
+      keywords: (getArg("--keywords") || "").split(",").map((s) => s.trim()).filter(Boolean),
+      dryRun: args.includes("--dry-run"),
+    });
+    console.log(JSON.stringify(result, null, 2));
+    if (!result.ok) process.exit(1);
+  } catch (err) {
+    console.error(JSON.stringify({ ok: false, error: err.message }, null, 2));
+    process.exit(1);
+  }
+}

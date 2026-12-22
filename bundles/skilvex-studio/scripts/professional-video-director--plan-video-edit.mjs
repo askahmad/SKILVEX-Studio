@@ -14,7 +14,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { isPivotWord, normalizeWordTimings } from "./generate-kinetic-captions.mjs";
+import { isPivotWord, normalizeWordTimings } from "./professional-video-director--generate-kinetic-captions.mjs";
 
 const FILLER_WORDS = new Set(["um", "uh", "uhh", "umm", "er", "erm", "ah", "hmm", "like,"]);
 

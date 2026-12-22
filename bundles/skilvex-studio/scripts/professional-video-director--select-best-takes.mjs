@@ -10,7 +10,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { normalizeWordTimings } from "./generate-kinetic-captions.mjs";
+import { normalizeWordTimings } from "./professional-video-director--generate-kinetic-captions.mjs";
 
 const FILLERS = new Set(["um", "uh", "uhh", "umm", "er", "erm", "ah", "hmm"]);
 

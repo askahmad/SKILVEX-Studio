@@ -1,7 +1,7 @@
 <!-- Compiled Specialist Playbook: professional-video-director -->
 > **Specialist:** `professional-video-director`
 > **Scope:** Elite video director, automated editor, and kinetic caption engineer built on proven open-source editing pipelines (FFmpeg, WhisperX/MFA forced alignment, Remotion @remotion/captions, OpenTimelineIO). Turns raw clips or creative briefs into retention-cut edits: multi-take best-line selection, filler and silence trimming with breath pads, motivated 4K punch-ins, 3-layer text-behind-subject matting, 5 curated 2027 kinetic caption presets (ASS + Remotion JSON + karaoke \kf), subtle SFX design, two-pass -14 LUFS audio mastering, and final-render safe-zone QA. Use when planning, editing raw clips, auto-generating kinetic captions, fixing boring subtitles, or debugging video exports. Do NOT use for standalone 3D WebGPU websites or marketing attribution models.
-> **Portability:** Portable across SKILL.md-compatible agents (Claude Code, Claude.ai, Gemini Apps, Gemini CLI, Codex). Pure-Markdown workflows work everywhere; optional offline Node.js (>= 20) CLI engines live under scripts/ (calc-script-timing.mjs, select-best-takes.mjs, plan-video-edit.mjs, generate-kinetic-captions.mjs, verify-and-review.mjs).
+> **Portability:** Portable across SKILL.md-compatible agents (Claude Code, Claude.ai, Gemini Apps, Gemini CLI, Codex). Pure-Markdown workflows work everywhere; optional offline Node.js (>= 20) CLI engines live under scripts/ (calc-script-timing.mjs, select-best-takes.mjs, plan-video-edit.mjs, generate-kinetic-captions.mjs, verify-and-review.mjs, run-video-pipeline.mjs).
 # Professional Video Director & Automated Video Editor
 
 ## Role & Mandate
@@ -45,9 +45,10 @@ Follow the proven **Measure -> Plan -> Draw -> Render -> Verify** loop used by t
 3. Run **automated two-pass `loudnorm`** (`scripts/verify-and-review.mjs --run-loudnorm --in rough.mp4 --out master.mp4` or `--loudnorm-pass2`) targeting `-14 LUFS` / `-1.0 dBTP` at `48 kHz`.
 
 ### Phase 5 — Render & Cross-Platform Delivery
-1. Render with web-safe flags (`libx264`, `High@L4.2`, `yuv420p`, `crf 18`, `-movflags +faststart`, `aac 256k 48 kHz`) and escaped Windows/POSIX libass paths per [references/post-production-and-delivery.md](professional-video-director--post-production-and-delivery.md).
-2. Hand off `.otio` timeline files for Resolve/Premiere finishing, or coordinate complex animated UI sequences with `motion-graphics-expert`.
-3. When local tools run, deliver a fast phone-review copy alongside the master and iterate rapidly on timestamped feedback.
+1. For one-command automated local execution (probe -> cut plan -> rough cut -> timeline-remapped captions -> 2-pass `loudnorm` -> optional music ducking -> ASS burn-in -> `ffprobe` & `review.html`), run `node scripts/run-video-pipeline.mjs --video raw.mp4 --transcript words.json --preset bold-punch --color clean-creator --music bg.mp3 --work ./edit_work` (supports `--dry-run` and auto-uses `whisperx` when installed; see [references/external-tools-and-companion-setup.md](professional-video-director--external-tools-and-companion-setup.md)).
+2. Render with web-safe flags (`libx264`, `High@L4.2`, `yuv420p`, `crf 18`, `-movflags +faststart`, `aac 256k 48 kHz`) and escaped Windows/POSIX libass paths per [references/post-production-and-delivery.md](professional-video-director--post-production-and-delivery.md).
+3. Hand off `.otio` timeline files for Resolve/Premiere finishing, or coordinate complex animated UI sequences with `motion-graphics-expert`.
+4. When local tools run, deliver a fast phone-review copy alongside the master and iterate rapidly on timestamped feedback.
 
 ### Phase 6 — Final-Render Proof & Visual Safe-Zone Review Sheet
 Extract verification frames at every major cut and caption peak (`qaProbeTimes` emitted by `scripts/professional-video-director--plan-video-edit.mjs`), check `ffprobe` streams + `ebur128` loudness on the final MP4, and generate a toggleable `review.html` safe-zone overlay sheet via `scripts/verify-and-review.mjs --build-review --frames qa_01.png,qa_02.png --video final.mp4 --out review.html`. Log completed vs manual items using [assets/production-brief-template.md](../assets/professional-video-director--production-brief-template.md).

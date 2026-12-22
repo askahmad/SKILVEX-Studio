@@ -281,7 +281,12 @@ export function buildUnifiedSkillFiles(repoRoot = DEFAULT_REPO_ROOT, options = {
         );
       } else if (rel.startsWith("scripts/")) {
         const sub = rel.slice("scripts/".length).replace(/\//g, "--");
-        const content = rawBuf.toString("utf8").replace(/\r\n/g, "\n");
+        let content = rawBuf.toString("utf8").replace(/\r\n/g, "\n");
+        // Rewrite relative sibling script imports so compiled unified scripts resolve cleanly
+        content = content.replace(
+          /(from\s+["'])\.\/([a-zA-Z0-9._-]+\.(?:mjs|js|cjs))(["'])/g,
+          (_, pre, target, post) => `${pre}./${skillName}--${target}${post}`
+        );
         fileMap.set(`scripts/${skillName}--${sub}`, Buffer.from(content, "utf8"));
       }
     }

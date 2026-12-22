@@ -12,6 +12,7 @@ import { buildKineticCaptions, escapeFfmpegFilterPath } from "../skills/professi
 import { buildEditPlan } from "../skills/professional-video-director/scripts/plan-video-edit.mjs";
 import { selectBestTakes } from "../skills/professional-video-director/scripts/select-best-takes.mjs";
 import { buildLoudnormPass2Filter, buildReviewHtml, evaluateProbeReport, parseLoudnormJson } from "../skills/professional-video-director/scripts/verify-and-review.mjs";
+import { remappedWordsForEditedTimeline, runVideoPipeline } from "../skills/professional-video-director/scripts/run-video-pipeline.mjs";
 import { analyzeDiffRisk } from "../skills/code-reviewer/scripts/review-diff-risk.mjs";
 import { lintDockerfile } from "../skills/devops-cloud-architect/scripts/lint-dockerfile.mjs";
 import { auditSecurityConfig } from "../skills/security-auditor/scripts/audit-security-config.mjs";
@@ -272,6 +273,28 @@ test("professional-video-director verifier parses loudnorm JSON, audits ffprobe,
   assert.ok(html.includes("BOTTOM 450px"));
   assert.ok(!html.includes("reel<test>.mp4")); // XSS-escaped
   assert.ok(html.includes("reel&lt;test&gt;.mp4"));
+});
+
+test("professional-video-director one-command pipeline dry-run and word timestamp remapping work cleanly", () => {
+  const dry = runVideoPipeline({ videoPath: "raw.mp4", transcriptPath: "words.json", dryRun: true, aspect: "9:16" });
+  assert.equal(dry.ok, true);
+  assert.equal(dry.mode, "dry-run");
+  assert.equal(dry.stages.length, 9);
+  assert.ok(dry.manifest.outputs.finalMp4.endsWith("final_captioned.mp4"));
+
+  const remapped = remappedWordsForEditedTimeline(
+    [
+      { sourceStart: 0.0, sourceEnd: 1.0, timelineStart: 0.0, timelineEnd: 1.0 },
+      { sourceStart: 2.5, sourceEnd: 3.5, timelineStart: 1.0, timelineEnd: 2.0 },
+    ],
+    [
+      { word: "Hello", start: 0.2, end: 0.6 },
+      { word: "World", start: 2.7, end: 3.1 },
+    ]
+  );
+  assert.equal(remapped.length, 2);
+  assert.equal(remapped[0].start, 0.2);
+  assert.equal(remapped[1].start, 1.2); // shifted tight onto edited timeline
 });
 
 test("motion-graphics-expert easing validator rejects layout-thrashing CSS and slow exits", () => {
