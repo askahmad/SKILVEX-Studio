@@ -1,6 +1,6 @@
 {
   "skill": "professional-video-director",
-  "version": "0.9.0",
+  "version": "1.0.0",
   "scenarios": [
     {
       "id": "PVD-01",
@@ -293,6 +293,35 @@
       "mustAvoid": [
         "Crashing when no transcript or whisperx exists",
         "Falling back to plain unstyled subtitles when frosted-glass CSS captions were requested"
+      ]
+    },
+    {
+      "id": "PVD-11",
+      "title": "Zero-prompt autopilot video edit with Pinterest mixed-serif aesthetic",
+      "category": "core-workflow",
+      "platforms": ["claude-code", "gemini-cli", "codex"],
+      "prompt": "Just edit my raw reel video and make it look viral and aesthetic—you decide everything.",
+      "environmentContext": {
+        "hasFilesystem": true,
+        "hasShell": true,
+        "installedSkills": ["professional-video-director"]
+      },
+      "expectedWorkflowSteps": [
+        "Zero-Prompt Auto-Direction, Measure & Style Pack Lock",
+        "One-Command Render & Cross-Platform Delivery",
+        "Final-Render Proof & Visual Safe-Zone Review Sheet"
+      ],
+      "requiredReferences": [
+        "references/style-packs-and-motion-engines.md"
+      ],
+      "mustInclude": [
+        "Invoke scripts/auto-director.mjs (or --style auto) without interrogating the user with 10 technical questions",
+        "Auto-select one of the 11 Pinterest/2027 Style Packs (e.g., quiet-luxury, film-35mm, paper-editorial, acid-night, hot-mic) with clear creative rationale",
+        "Apply transparent CSS3 captions with 0.5s hook badge, SFX, -14 LUFS mastering, and final-render QA verification"
+      ],
+      "mustAvoid": [
+        "Asking the user to manually pick fonts, hex colors, LUTs, and LUFS targets before starting",
+        "Dumping flat unstyled subtitles"
       ]
     }
   ]

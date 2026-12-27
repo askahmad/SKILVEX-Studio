@@ -19,6 +19,7 @@ import { buildMotionTemplateHtml, renderHtmlMotion } from "../skills/professiona
 import { buildFcpxml, buildWaveformCutPlan, parseSilenceDetectLog } from "../skills/professional-video-director/scripts/auto-cut-waveform.mjs";
 import { compileTimelineSpec, generateBeatGrid } from "../skills/professional-video-director/scripts/compose-timeline.mjs";
 import { buildCssCaptionOverlayHtml, burnCssCaptionsOverVideo } from "../skills/professional-video-director/scripts/render-css-captions.mjs";
+import { autoDirectVideo } from "../skills/professional-video-director/scripts/auto-director.mjs";
 import { analyzeDiffRisk } from "../skills/code-reviewer/scripts/review-diff-risk.mjs";
 import { lintDockerfile } from "../skills/devops-cloud-architect/scripts/lint-dockerfile.mjs";
 import { auditSecurityConfig } from "../skills/security-auditor/scripts/audit-security-config.mjs";
@@ -328,11 +329,14 @@ test("professional-video-director one-command pipeline dry-run and word timestam
   assert.equal(styledDry.manifest.mixSfx, true);
 });
 
-test("professional-video-director 8 Style Packs lock color, boxed pill ASS captions, pacing, and Urdu RTL safety", () => {
-  assert.equal(STYLE_PACK_NAMES.length, 8);
+test("professional-video-director 11 Style Packs lock color, boxed pill ASS captions, pacing, and Urdu RTL safety", () => {
+  assert.equal(STYLE_PACK_NAMES.length, 11);
   const acid = getStylePack("/acid-night");
   assert.equal(acid.id, "acid-night");
   assert.equal(acid.caption.borderStyle, 3);
+  const lux = getStylePack("quiet-luxury");
+  assert.equal(lux.htmlTheme.mixedSerifPivot, true);
+  assert.ok(lux.colorFilter.includes("noise=alls=5"));
 
   const sample = [
     { word: "Stop", start: 0.0, end: 0.35 },
@@ -497,6 +501,61 @@ test("professional-video-director transparent CSS3 caption compositor builds Sty
   assert.equal(dry.ok, true);
   assert.equal(dry.mode, "dry-run");
   assert.equal(dry.stylePack, "acid-night");
+
+  const paper = buildCssCaptionOverlayHtml(words, {
+    stylePack: "paper-editorial",
+    aspect: "9:16",
+    hookTitle: "Why 90% Fail",
+  });
+  assert.equal(paper.ok, true);
+  assert.ok(paper.html.includes("Playfair Display"));
+  assert.ok(paper.html.includes("Why 90% Fail"));
+});
+
+test("professional-video-director zero-prompt auto-director selects ideal Style Pack automatically from content", () => {
+  const techDir = autoDirectVideo({
+    wordInput: [
+      { word: "Build", start: 0, end: 0.3 },
+      { word: "AI", start: 0.35, end: 0.6 },
+      { word: "agents", start: 0.65, end: 1.0 },
+      { word: "with", start: 1.05, end: 1.2 },
+      { word: "GitHub", start: 1.25, end: 1.6 },
+      { word: "code.", start: 1.65, end: 2.0 },
+    ],
+    sourceWidth: 1080,
+    sourceHeight: 1920,
+    durationSec: 32,
+  });
+  assert.equal(techDir.ok, true);
+  assert.equal(techDir.decision.stylePack, "acid-night");
+  assert.equal(techDir.decision.aspect, "9:16");
+  assert.ok(techDir.decision.hookTitle.includes("Build AI"));
+
+  const podDir = autoDirectVideo({
+    wordInput: [
+      { word: "Why", start: 0, end: 0.3, speaker: "SPEAKER_00" },
+      { word: "now?", start: 0.35, end: 0.7, speaker: "SPEAKER_01" },
+    ],
+    sourceWidth: 1920,
+    sourceHeight: 1080,
+    durationSec: 200,
+  });
+  assert.equal(podDir.decision.stylePack, "hot-mic");
+  assert.equal(podDir.decision.aspect, "16:9");
+
+  const quietDir = autoDirectVideo({
+    wordInput: [
+      { word: "Morning", start: 0, end: 0.4 },
+      { word: "coffee", start: 0.45, end: 0.8 },
+      { word: "minimalist", start: 0.85, end: 1.3 },
+      { word: "luxury", start: 1.35, end: 1.7 },
+      { word: "routine.", start: 1.75, end: 2.2 },
+    ],
+    sourceWidth: 1080,
+    sourceHeight: 1920,
+    durationSec: 25,
+  });
+  assert.equal(quietDir.decision.stylePack, "quiet-luxury");
 });
 
 test("motion-graphics-expert easing validator rejects layout-thrashing CSS and slow exits", () => {

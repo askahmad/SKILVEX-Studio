@@ -19,6 +19,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildWaveformCutPlan, detectSilencesWithFfmpeg } from "./auto-cut-waveform.mjs";
+import { autoDirectVideo } from "./auto-director.mjs";
 import { buildKineticCaptions, escapeFfmpegFilterPath, normalizeWordTimings } from "./generate-kinetic-captions.mjs";
 import { buildEditPlan, COLOR_PRESETS, VOICE_POLISH_CHAIN } from "./plan-video-edit.mjs";
 import { getStylePack, STYLE_PACK_NAMES } from "./style-packs.mjs";
@@ -92,6 +93,7 @@ export function buildPipelineManifest({
   stylePack = null,
   preset = null,
   captionEngine = "ass",
+  hookTitle = null,
   colorPreset = null,
   voicePolish = true,
   mixSfx = null,
@@ -101,10 +103,11 @@ export function buildPipelineManifest({
   keywords = [],
   dryRun = false,
 } = {}) {
-  const pack = stylePack ? getStylePack(stylePack) : null;
+  const isAutoStyle = String(stylePack || "").trim().toLowerCase() === "auto";
+  const pack = stylePack && !isAutoStyle ? getStylePack(stylePack) : null;
   const effPreset = preset || (pack ? pack.id : "bold-punch");
   const effColor = colorPreset || (pack ? pack.id : "clean-creator");
-  const effMixSfx = mixSfx ?? Boolean(pack);
+  const effMixSfx = mixSfx ?? Boolean(pack || isAutoStyle);
   const absVideo = path.resolve(videoPath);
   const absWork = path.resolve(workDir);
   const targetWidth = aspect === "16:9" ? 1920 : 1080;
@@ -117,9 +120,10 @@ export function buildPipelineManifest({
     aspect,
     targetWidth,
     targetHeight,
-    stylePack: pack ? pack.id : null,
+    stylePack: isAutoStyle ? "auto" : pack ? pack.id : null,
     preset: effPreset,
     captionEngine,
+    hookTitle,
     colorPreset: effColor,
     voicePolish,
     mixSfx: effMixSfx,
@@ -265,6 +269,23 @@ export function runVideoPipeline(options) {
   }
 
   const fixes = m.fixesPath && fs.existsSync(m.fixesPath) ? JSON.parse(fs.readFileSync(m.fixesPath, "utf8")) : {};
+
+  // 2b. Zero-Prompt Auto-Director resolution when --style auto is used
+  let autoDecision = null;
+  if (m.stylePack === "auto") {
+    autoDecision = autoDirectVideo({
+      wordInput: transcriptInput,
+      sourceWidth: src.width,
+      sourceHeight: src.height,
+      preferredAspect: m.aspect,
+      preferredCaptionEngine: options.captionEngine || null,
+    });
+    m.stylePack = autoDecision.decision.stylePack;
+    m.preset = autoDecision.decision.stylePack;
+    m.colorPreset = autoDecision.decision.stylePack;
+    m.captionEngine = options.captionEngine || autoDecision.decision.captionEngine;
+    m.hookTitle = m.hookTitle || autoDecision.decision.hookTitle;
+  }
 
   // 3. Build Cut Plan & OTIO
   const plan = buildEditPlan(transcriptInput, {
@@ -443,6 +464,7 @@ export function runVideoPipeline(options) {
     ];
     if (m.fixesPath) cssArgs.push("--fixes", m.fixesPath);
     if (m.keywords.length > 0) cssArgs.push("--keywords", m.keywords.join(","));
+    if (m.hookTitle) cssArgs.push("--hook-title", m.hookTitle);
     runChecked(process.execPath, cssArgs, "css transparent caption compositor");
   } else {
     const assEscaped = escapeFfmpegFilterPath(m.outputs.captionsAss);
@@ -535,6 +557,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
       stylePack: getArg("--style") || null,
       preset: getArg("--preset") || null,
       captionEngine: getArg("--caption-engine") || "ass",
+      hookTitle: getArg("--hook-title") || null,
       colorPreset: getArg("--color") || null,
       voicePolish: !args.includes("--no-voice-polish"),
       mixSfx: args.includes("--no-sfx") ? false : args.includes("--sfx") ? true : null,

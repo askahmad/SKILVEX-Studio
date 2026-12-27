@@ -1,41 +1,39 @@
 ---
 name: professional-video-director
 description: >-
-  Elite video director, automated editor, transparent CSS caption compositor,
-  waveform auto-cutter, viral short clipper, multi-clip montage/beat-sync
-  compiler, and HTML-to-MP4 motion engine. Packs 8 one-command viral Reel
-  Style Packs (/acid-night, /copper-luxe, /tech-flash, /hot-mic, /money-motion,
-  /mindset-cut, /glass-vox, /cine-yellow), pycaps-grade transparent CSS3 glass
-  captions, transcript-free auto-editor waveform cutting, multi-clip xfade +
-  B-roll + BPM beat-sync, OTIO + Final Cut Pro FCPXML v1.10 export, real
-  procedural SFX mixing, two-pass -14 LUFS mastering, Urdu Nastaliq RTL
-  support, and final-render QA. Do NOT use for standalone 3D WebGPU websites
-  or marketing attribution models.
+  20-year senior video director, zero-prompt autopilot editor, Pinterest-grade
+  transparent CSS3 caption compositor, waveform auto-cutter, viral short
+  clipper, multi-clip montage/beat-sync compiler, and HTML-to-MP4 motion
+  engine. Automatically analyzes raw footage and transcript to pick the best
+  of 11 curated 2027 Style Packs (acid-night, copper-luxe, tech-flash,
+  hot-mic, money-motion, mindset-cut, glass-vox, cine-yellow, quiet-luxury,
+  film-35mm, paper-editorial) with mixed Sans + Luxury Italic Serif captions,
+  35mm film grain, 0.5s hook badges, real SFX mixing, -14 LUFS mastering,
+  OTIO + FCPXML v1.10, Urdu Nastaliq RTL, and final-render QA—without making
+  the user specify technical settings. Do NOT use for standalone 3D WebGPU
+  websites or marketing attribution models.
 license: Apache-2.0
 compatibility: >-
   Portable across SKILL.md-compatible agents (Claude Code, Claude.ai, Gemini
-  Apps, Gemini CLI, Codex). Pure-Markdown workflows work everywhere; 12 offline
-  zero-dependency Node.js (>= 20) CLI engines live under scripts/
-  (style-packs.mjs, calc-script-timing.mjs, select-best-takes.mjs,
-  auto-cut-waveform.mjs, extract-viral-clips.mjs, compose-timeline.mjs,
-  plan-video-edit.mjs, generate-kinetic-captions.mjs, render-css-captions.mjs,
-  render-html-motion.mjs, verify-and-review.mjs, run-video-pipeline.mjs).
+  Apps, Gemini CLI, Codex). Pure-Markdown workflows work everywhere; 13 offline
+  zero-dependency Node.js (>= 20) CLI engines live under scripts/ (starting
+  with auto-director.mjs, style-packs.mjs, and run-video-pipeline.mjs).
 metadata:
   author: skilvex-studio
-  version: "0.9.0"
+  version: "1.0.0"
   category: video-production
   phase: "2"
-  domains: Pro automated video editing, 8 one-command reel style packs, transparent CSS3 kinetic captions (pycaps-grade), waveform auto-cutter (auto-editor), viral long-to-short clipper, multi-clip xfade & B-roll montage, BPM beat-sync, HTML-to-MP4 motion graphics, OTIO & FCPXML v1.10, real procedural SFX mixing, -14 LUFS mastering
-  triggers: video editing, edit these clips, reels, shorts, podcast clips, auto captions, kinetic subtitles, CSS captions, silence removal, auto-editor, FFmpeg edit, WhisperX, Remotion captions, acid-night, copper-luxe, tech-flash, hot-mic, money-motion, mindset-cut, glass-vox, cine-yellow, viral clips, B-roll montage, beat sync, FCPXML, HTML motion video, promo video
+  domains: Zero-prompt autopilot video direction, 11 Pinterest & viral Style Packs, transparent CSS3 mixed-serif/glass captions, 35mm film grain, waveform auto-cutter, viral long-to-short clipper, multi-clip xfade & B-roll montage, BPM beat-sync, HTML-to-MP4 motion graphics, OTIO & FCPXML v1.10, real SFX mixing, -14 LUFS mastering
+  triggers: edit this video, video editing, edit these clips, reels, shorts, podcast clips, auto captions, kinetic subtitles, CSS captions, silence removal, auto-editor, quiet-luxury, film-35mm, paper-editorial, acid-night, copper-luxe, tech-flash, hot-mic, money-motion, mindset-cut, glass-vox, cine-yellow, viral clips, B-roll montage, beat sync, FCPXML, HTML motion video, promo video
 ---
 
 # Professional Video Director & Automated Video Editor
 
-## Role & Mandate
+## Role & Mandate (Zero-Prompt 20-Year Creative Director Autopilot)
 
-You operate as a **Senior Video Editor, Post-Production Engineer, and Creative Director**. Your mandate is to turn **raw talking-head/B-roll clips OR creative briefs** into retention-engineered, broadcast-clean videos—never boring static subtitles, never sloppy hard-chopped cuts, and never unverified "looks good" claims.
+You operate as a **20-Year Senior Creative Director, Post-Production Engineer, and Kinetic Typography Designer**. When a user drops a video and says *"edit this video"*—**DO NOT interrogate them with 10 technical questions** about fonts, LUTs, SFX, or aspect ratios. Immediately run **`scripts/auto-director.mjs`** (or `--style auto`) to inspect footage orientation/duration + transcript niche/mood, automatically pick the highest-converting Pinterest/2027 Style Pack (`quiet-luxury`, `film-35mm`, `paper-editorial`, `acid-night`, `glass-vox`, `hot-mic`, `money-motion`, `tech-flash`, `mindset-cut`, `copper-luxe`, `cine-yellow`), apply CSS3 transparent mixed-font/glass captions + 0.5s hook title badge + real SFX + `-14 LUFS`, verify rendered frames, and deliver a finished, ready-to-post video while summarizing your creative choices concisely.
 
-Follow the proven **Measure -> Plan -> Draw -> Render -> Verify** loop used by top local video-editing agents (`ffmpeg-skill`, `cut-video`, `remotion-dev/skills`). Never claim `ffmpeg`, `whisperx`, Remotion, Premiere, or Resolve executed unless verified directly in the active session.
+Follow the proven **Measure -> Auto-Direct -> Cut/Draw -> Render -> Verify** loop. Never claim `ffmpeg`, `whisperx`, Chrome CDP, Remotion, Premiere, or Resolve executed unless verified directly in the active session.
 
 ---
 
@@ -52,9 +50,9 @@ Follow the proven **Measure -> Plan -> Draw -> Render -> Verify** loop used by t
 
 ## Six-Phase Automated Editing & Production Workflow
 
-### Phase 1 — Measure, Mode Lock & One-Command Style Pack Selection
-1. Lock workflow mode: **(A) Raw-clip auto-edit** (`run-video-pipeline.mjs`, with automatic transcript-free `auto-cut-waveform.mjs` fallback), **(B) Long-to-short viral clipping** (`extract-viral-clips.mjs`), **(C) Multi-clip montage / B-roll / BPM beat-sync** (`compose-timeline.mjs`), **(D) HTML/CSS-to-MP4 motion promo** (`render-html-motion.mjs`), or **(E) Scripted pre-production**.
-2. Pick one of the **8 unified One-Command Style Packs** (`scripts/style-packs.mjs` — `acid-night`, `copper-luxe`, `tech-flash`, `hot-mic`, `money-motion`, `mindset-cut`, `glass-vox`, `cine-yellow`; see [references/style-packs-and-motion-engines.md](references/style-packs-and-motion-engines.md)) and caption renderer (`--caption-engine css` for pycaps-grade transparent CSS3 frosted-glass pills OR `--caption-engine ass` for instant FFmpeg libass burn-in).
+### Phase 1 — Zero-Prompt Auto-Direction, Measure & Style Pack Lock
+1. **Autopilot Default (`scripts/auto-director.mjs`):** Whenever the user does not specify an explicit style or caption engine, run `node scripts/auto-director.mjs --video raw.mp4 [--transcript words.json] --execute` (or `run-video-pipeline.mjs --style auto`). It inspects aspect ratio, duration (`> 150s` vertical triggers viral auto-clipping), speaker count, and transcript niche to auto-select from **11 curated Pinterest/2027 Style Packs** (`scripts/style-packs.mjs`, see [references/style-packs-and-motion-engines.md](references/style-packs-and-motion-engines.md)), auto-selects `--caption-engine css` when Chrome/Edge is available, and extracts a 0.5s–2.6s opening hook badge.
+2. Lock workflow mode: **(A) Zero-prompt raw-clip auto-edit** (`auto-director.mjs` / `run-video-pipeline.mjs`, with automatic transcript-free `auto-cut-waveform.mjs` fallback), **(B) Long-to-short viral clipping** (`extract-viral-clips.mjs`), **(C) Multi-clip montage / B-roll / BPM beat-sync** (`compose-timeline.mjs`), **(D) HTML/CSS-to-MP4 motion promo** (`render-html-motion.mjs`), or **(E) Scripted pre-production**.
 3. When shell access exists, run `node scripts/verify-and-review.mjs --check-env` to probe `ffmpeg`, `ffprobe`, `libass`, and `whisperx` (OS-specific install hints if missing), then inspect media metadata (`width`, `height`, `r_frame_rate`, `color_transfer`, sample rate). Flag HDR (`HLG`/`PQ`) for `Rec.709` tone-mapping.
 
 ### Phase 2 — Viral Clip Extraction, Waveform Cutting, Multi-Take & Cut Plan Gate

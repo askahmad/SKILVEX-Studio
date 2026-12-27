@@ -30,6 +30,7 @@ export function buildCssCaptionOverlayHtml(wordInput, {
   aspect = "9:16",
   keywords = [],
   fixes = {},
+  hookTitle = null,
   showProgressBar = true,
   totalDurationSec = null,
 } = {}) {
@@ -50,16 +51,29 @@ export function buildCssCaptionOverlayHtml(wordInput, {
   const th = pack.htmlTheme;
   const isVertical = aspect === "9:16";
   const uppercase = isRtl ? false : pack.caption.uppercase;
-  const isLightPill = pack.id === "tech-flash";
+  const isLightPill = pack.id === "tech-flash" || Boolean(th.paperCutout);
   const isCentered = pack.caption.alignment === 5;
+  const useMixedSerif = !isRtl && Boolean(th.mixedSerifPivot);
+  const useHalation = Boolean(th.halation);
 
-  const pillBg = isLightPill ? "rgba(255, 255, 255, 0.94)" : th.surface;
-  const textCol = isLightPill ? "#0f172a" : th.text;
+  const pillBg = th.paperCutout
+    ? "rgba(250, 247, 242, 0.96)"
+    : isLightPill
+      ? "rgba(255, 255, 255, 0.94)"
+      : th.surface;
+  const textCol = isLightPill ? th.text : th.text;
+  const pillRadius = th.paperCutout ? "10px" : "22px";
+  const pillShadow = th.paperCutout
+    ? "6px 8px 0px rgba(24, 24, 27, 0.85), 0 18px 40px rgba(0,0,0,0.35)"
+    : useHalation
+      ? `0 18px 48px rgba(0, 0, 0, 0.45), 0 0 42px ${th.accent}38`
+      : `0 20px 55px rgba(0, 0, 0, 0.55), 0 0 28px ${th.accent}33`;
 
   const payload = JSON.stringify({
     dur,
     uppercase,
     isRtl,
+    hookTitle: hookTitle ? String(hookTitle).slice(0, 56) : null,
     phrases: phrases.map((p) => ({
       start: p.start,
       end: p.end,
@@ -117,43 +131,73 @@ export function buildCssCaptionOverlayHtml(wordInput, {
     display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center;
     gap: ${isRtl ? "18px" : "14px"};
     padding: ${isRtl ? "12px 34px 20px 34px" : "18px 32px"};
-    border-radius: 22px;
+    border-radius: ${pillRadius};
     background: ${pillBg};
     border: 2px solid ${th.border};
-    box-shadow: 0 20px 55px rgba(0, 0, 0, 0.55), 0 0 28px ${th.accent}33;
+    box-shadow: ${pillShadow};
     opacity: 0;
     transform: scale(0.92) translateY(10px);
+  }
+  .hook-badge {
+    position: absolute;
+    top: ${isVertical ? 248 : 48}px;
+    left: 50%; transform: translateX(-50%) translateY(-10px);
+    padding: ${isRtl ? "8px 28px 14px 28px" : "12px 26px"};
+    border-radius: ${th.paperCutout ? "8px" : "999px"};
+    background: ${pillBg};
+    border: 2px solid ${th.border};
+    color: ${th.accent};
+    font-size: ${isVertical ? 32 : 28}px; font-weight: 800; letter-spacing: ${isRtl ? "0" : "0.04em"};
+    box-shadow: ${pillShadow};
+    opacity: 0; white-space: nowrap;
   }
   .tok {
     display: inline-block;
     font-size: ${aspect === "16:9" ? pack.caption.fontSize169 : pack.caption.fontSize916}px;
-    font-weight: 800;
+    font-weight: ${pack.caption.bold ? 800 : 600};
     font-style: ${!isRtl && pack.caption.italic ? "italic" : "normal"};
     line-height: ${isRtl ? 1.65 : 1.15};
     color: ${textCol};
     opacity: 0.72;
     text-shadow: ${isLightPill ? "none" : "0 4px 18px rgba(0,0,0,0.65)"};
   }
-  .tok.pivot { color: ${th.secondary}; opacity: 0.94; }
+  .tok.pivot {
+    color: ${th.secondary}; opacity: 0.95;
+    ${useMixedSerif ? "font-family: Georgia, 'Playfair Display', serif; font-style: italic; font-weight: 700;" : ""}
+  }
   .tok.active {
     color: ${th.accent};
     opacity: 1;
-    transform: scale(${isRtl ? 1.04 : 1.12});
-    text-shadow: 0 0 26px ${th.accent}88, 0 4px 18px rgba(0,0,0,0.6);
+    ${useMixedSerif ? "font-family: Georgia, 'Playfair Display', serif; font-style: italic;" : ""}
+    transform: scale(${isRtl ? 1.04 : 1.10});
+    text-shadow: ${isLightPill ? "none" : `0 0 ${useHalation ? 36 : 26}px ${th.accent}88, 0 4px 18px rgba(0,0,0,0.6)`};
   }
 </style>
 </head>
 <body>
   <div class="prog-track"><div class="prog-fill" id="prog"></div></div>
+  <div class="hook-badge" id="hookBadge"></div>
   <div class="cap-wrap"><div class="cap-pill" id="pill"></div></div>
 <script>
 const DATA = ${payload};
 const pill = document.getElementById('pill');
 const prog = document.getElementById('prog');
+const hookBadge = document.getElementById('hookBadge');
 
 window.__setTime = function(t) {
   const pct = Math.min(100, Math.max(0, (t / DATA.dur) * 100));
   prog.style.width = pct.toFixed(2) + '%';
+
+  if (DATA.hookTitle && t >= 0.05 && t <= 2.65) {
+    const enter = Math.min(1, (t - 0.05) / 0.18);
+    const exit = t > 2.35 ? Math.max(0, 1 - (t - 2.35) / 0.3) : 1;
+    const op = Math.min(enter, exit);
+    hookBadge.textContent = DATA.hookTitle;
+    hookBadge.style.opacity = op.toFixed(3);
+    hookBadge.style.transform = 'translateX(-50%) translateY(' + ((1 - enter) * -12).toFixed(1) + 'px)';
+  } else {
+    hookBadge.style.opacity = '0';
+  }
 
   const ph = DATA.phrases.find((p) => t >= p.start - 0.03 && t <= p.end + 0.06);
   if (!ph) {
@@ -236,6 +280,7 @@ export async function burnCssCaptionsOverVideo({
   fps = 30,
   keywords = [],
   fixes = {},
+  hookTitle = null,
   chromePath = null,
   dryRun = false,
 } = {}) {
@@ -260,6 +305,7 @@ export async function burnCssCaptionsOverVideo({
     aspect,
     keywords,
     fixes,
+    hookTitle,
     totalDurationSec: durationSec,
   });
 
@@ -407,6 +453,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     fps: Number(getArg("--fps") || 30),
     keywords: (getArg("--keywords") || "").split(",").map((s) => s.trim()).filter(Boolean),
     fixes,
+    hookTitle: getArg("--hook-title") || null,
     dryRun: args.includes("--dry-run"),
   })
     .then((res) => {
