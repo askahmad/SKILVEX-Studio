@@ -19,7 +19,7 @@ import { buildMotionTemplateHtml, renderHtmlMotion } from "../skills/professiona
 import { buildFcpxml, buildWaveformCutPlan, parseSilenceDetectLog } from "../skills/professional-video-director/scripts/auto-cut-waveform.mjs";
 import { compileTimelineSpec, generateBeatGrid } from "../skills/professional-video-director/scripts/compose-timeline.mjs";
 import { buildCssCaptionOverlayHtml, burnCssCaptionsOverVideo } from "../skills/professional-video-director/scripts/render-css-captions.mjs";
-import { autoDirectVideo } from "../skills/professional-video-director/scripts/auto-director.mjs";
+import { autoDirectVideo, inferIntentFromPrompt } from "../skills/professional-video-director/scripts/auto-director.mjs";
 import { analyzeDiffRisk } from "../skills/code-reviewer/scripts/review-diff-risk.mjs";
 import { lintDockerfile } from "../skills/devops-cloud-architect/scripts/lint-dockerfile.mjs";
 import { auditSecurityConfig } from "../skills/security-auditor/scripts/audit-security-config.mjs";
@@ -570,6 +570,28 @@ test("professional-video-director zero-prompt auto-director selects ideal Style 
     durationSec: 25,
   });
   assert.equal(quietDir.decision.stylePack, "quiet-luxury");
+
+  // Multilingual beginner prompt intent inference (Roman Urdu + Urdu + English)
+  const urPod = inferIntentFromPrompt("mere podcast se top 5 viral shorts nikal do tiktok k liye");
+  assert.equal(urPod.workflowMode, "viral-clipper");
+  assert.equal(urPod.inferredAspect, "9:16");
+  assert.equal(urPod.inferredStyle, "hot-mic");
+  assert.equal(urPod.clipCount, 5);
+
+  const bizReel = autoDirectVideo({
+    userPrompt: "instagram reel bana do business paisay wali million views chahiye 30 sec",
+    sourceWidth: 1920,
+    sourceHeight: 1080,
+  });
+  assert.equal(bizReel.decision.aspect, "9:16");
+  assert.equal(bizReel.decision.stylePack, "money-motion");
+  assert.equal(bizReel.decision.targetDurationSec, 30);
+  assert.equal(bizReel.decision.backgroundNoiseRemoval, true);
+  assert.equal(bizReel.decision.enhanceVideoQuality, true);
+
+  const promoOnly = inferIntentFromPrompt("meri app ka promo bana do mere pass video ni ha");
+  assert.equal(promoOnly.workflowMode, "html-motion-promo");
+  assert.equal(promoOnly.inferredStyle, "tech-flash");
 });
 
 test("motion-graphics-expert easing validator rejects layout-thrashing CSS and slow exits", () => {

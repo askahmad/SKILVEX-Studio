@@ -97,6 +97,7 @@ export function buildPipelineManifest({
   workDir = "./edit_work",
   aspect = "9:16",
   stylePack = null,
+  userPrompt = "",
   preset = null,
   captionEngine = "ass",
   hookTitle = null,
@@ -129,6 +130,7 @@ export function buildPipelineManifest({
     targetWidth,
     targetHeight,
     stylePack: isAutoStyle ? "auto" : pack ? pack.id : null,
+    userPrompt,
     preset: effPreset,
     captionEngine,
     hookTitle,
@@ -284,15 +286,19 @@ export function runVideoPipeline(options) {
   let autoDecision = null;
   if (m.stylePack === "auto") {
     autoDecision = autoDirectVideo({
+      userPrompt: m.userPrompt,
       wordInput: transcriptInput,
       sourceWidth: src.width,
       sourceHeight: src.height,
-      preferredAspect: m.aspect,
+      preferredAspect: options.aspect || null,
       preferredCaptionEngine: options.captionEngine || null,
     });
     m.stylePack = autoDecision.decision.stylePack;
     m.preset = autoDecision.decision.stylePack;
     m.colorPreset = autoDecision.decision.stylePack;
+    m.aspect = autoDecision.decision.aspect;
+    m.targetWidth = m.aspect === "16:9" ? 1920 : 1080;
+    m.targetHeight = m.aspect === "16:9" ? 1080 : m.aspect === "4:5" ? 1350 : 1920;
     m.captionEngine = options.captionEngine || autoDecision.decision.captionEngine;
     m.hookTitle = m.hookTitle || autoDecision.decision.hookTitle;
   }
@@ -592,6 +598,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
       workDir: getArg("--work") || "./edit_work",
       aspect: getArg("--aspect") || "9:16",
       stylePack: getArg("--style") || null,
+      userPrompt: getArg("--prompt") || "",
       preset: getArg("--preset") || null,
       captionEngine: getArg("--caption-engine") || "ass",
       hookTitle: getArg("--hook-title") || null,

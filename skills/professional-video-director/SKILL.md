@@ -20,11 +20,11 @@ compatibility: >-
   with auto-director.mjs, style-packs.mjs, and run-video-pipeline.mjs).
 metadata:
   author: skilvex-studio
-  version: "1.1.0"
+  version: "1.2.0"
   category: video-production
   phase: "2"
-  domains: Zero-prompt 1M-view autopilot video editing, background noise/voice removal, video quality enhancement (hqdn3d/unsharp/Lanczos/vignette), motion cuts & xfade transitions, auto graphic stat cards, 11 Pinterest Style Packs, transparent CSS3 mixed-serif/glass captions, real SFX mixing, -14 LUFS mastering, OTIO & FCPXML
-  triggers: edit this video, video editing, remove background noise, improve video quality, edit these clips, reels, shorts, podcast clips, auto captions, kinetic subtitles, CSS captions, silence removal, auto-editor, quiet-luxury, film-35mm, paper-editorial, acid-night, copper-luxe, tech-flash, hot-mic, money-motion, mindset-cut, glass-vox, cine-yellow, viral clips, B-roll montage, beat sync, FCPXML, HTML motion video, promo video
+  domains: Plain-language EN/Roman-Urdu/Urdu intent inference, zero-prompt 1M-view autopilot editing, background noise/voice removal, video quality enhancement, motion cuts & xfade transitions, auto graphic stat cards, 11 Pinterest Style Packs, transparent CSS3 captions, real SFX mixing, -14 LUFS mastering, OTIO & FCPXML
+  triggers: edit this video, video edit kr do, video editing, remove background noise, improve video quality, edit these clips, reels, shorts, podcast clips, auto captions, kinetic subtitles, CSS captions, silence removal, auto-editor, quiet-luxury, film-35mm, paper-editorial, acid-night, copper-luxe, tech-flash, hot-mic, money-motion, mindset-cut, glass-vox, cine-yellow, viral clips, B-roll montage, beat sync, FCPXML, HTML motion video, promo video
 ---
 
 # Professional Video Director & Automated Video Editor
@@ -57,8 +57,8 @@ Follow the proven **Measure -> Auto-Direct -> Enhance/Cut -> Render -> Verify** 
 
 ## Six-Phase Automated Editing & Production Workflow
 
-### Phase 1 — Zero-Prompt Auto-Direction, Measure & Style Pack Lock
-1. **Autopilot Default (`scripts/auto-director.mjs`):** Whenever the user does not specify an explicit style or caption engine, run `node scripts/auto-director.mjs --video raw.mp4 [--transcript words.json] --execute` (or `run-video-pipeline.mjs --style auto`). It inspects aspect ratio, duration (`> 150s` vertical triggers viral auto-clipping), speaker count, and transcript niche to auto-select from **11 curated Pinterest/2027 Style Packs** (`scripts/style-packs.mjs`, see [references/style-packs-and-motion-engines.md](references/style-packs-and-motion-engines.md)), auto-selects `--caption-engine css` when Chrome/Edge is available, and extracts a 0.5s–2.6s opening hook badge.
+### Phase 1 — Plain-Language Intent Inference, Auto-Direction & Measure
+1. **Multilingual Beginner-Friendly Autopilot (`scripts/auto-director.mjs`):** Most users don't know editing jargon—pass their raw prompt (English, Roman Urdu, or Urdu, e.g., `--prompt "podcast se 5 viral shorts nikal do"` or `--prompt "instagram reel bana do viral wali"`) directly into `auto-director.mjs` (`inferIntentFromPrompt()`). It automatically infers **workflow mode** (`autopilot-edit`, `viral-clipper`, `html-motion-promo`, `multi-clip-montage`, `waveform-auto-cut`), **platform & aspect ratio** (`9:16` / `16:9` / `4:5`), **best of 11 Pinterest/2027 Style Packs** ([references/style-packs-and-motion-engines.md](references/style-packs-and-motion-engines.md)), **CSS3 vs ASS caption engine**, **clip count/duration**, and **0.5s opening hook badge**—then executes immediately without interrogating the user.
 2. Lock workflow mode: **(A) Zero-prompt raw-clip auto-edit** (`auto-director.mjs` / `run-video-pipeline.mjs`, with automatic transcript-free `auto-cut-waveform.mjs` fallback), **(B) Long-to-short viral clipping** (`extract-viral-clips.mjs`), **(C) Multi-clip montage / B-roll / BPM beat-sync** (`compose-timeline.mjs`), **(D) HTML/CSS-to-MP4 motion promo** (`render-html-motion.mjs`), or **(E) Scripted pre-production**.
 3. When shell access exists, run `node scripts/verify-and-review.mjs --check-env` to probe `ffmpeg`, `ffprobe`, `libass`, and `whisperx` (OS-specific install hints if missing), then inspect media metadata (`width`, `height`, `r_frame_rate`, `color_transfer`, sample rate). Flag HDR (`HLG`/`PQ`) for `Rec.709` tone-mapping.
 

@@ -66,6 +66,137 @@ const NICHE_RULES = [
   },
 ];
 
+const PROMPT_STYLE_SIGNALS = [
+  {
+    style: "money-motion",
+    label: "Business / Earning / Finance",
+    regex: /\b(?:money|business|finance|earning|profit|sales|million|crypto|trading|paisa|paisay|paise|kamai|business|karobar)\b|پیسے|کمائی|بزنس|کاروبار/i,
+  },
+  {
+    style: "mindset-cut",
+    label: "Motivation / Discipline / Gym",
+    regex: /\b(?:motivation|motivational|mindset|discipline|gym|fitness|grind|hustle|inspirational|jazba|mehnat|kamyabi)\b|موٹیویشن|کامیابی|محنت/i,
+  },
+  {
+    style: "hot-mic",
+    label: "Podcast / Interview",
+    regex: /\b(?:podcast|interview|guest|conversation|debate|talk show|baat cheet)\b|پوڈکاسٹ|انٹرویو/i,
+  },
+  {
+    style: "acid-night",
+    label: "AI / Tech / Coding / Viral Dark",
+    regex: /\b(?:ai|coding|developer|tech|software|github|cyber|neon|dark look|dark style|gaming)\b|کوڈنگ|ٹیک/i,
+  },
+  {
+    style: "tech-flash",
+    label: "App / Product Demo / SaaS",
+    regex: /\b(?:app|product|saas|website|demo|promo|launch|showcase|ad|commercial|ishtihar)\b|پرومو|ایپ|پروڈکٹ/i,
+  },
+  {
+    style: "paper-editorial",
+    label: "Tutorial / Educational / Explainer (Ali Abdaal / Vox)",
+    regex: /\b(?:tutorial|explain|explainer|educational|course|lesson|teach|guide|tips|review|essay|samjhana|sikhana|ali abdaal|vox)\b|ٹیوٹوریل|سیکھنا|سمجھانا/i,
+  },
+  {
+    style: "quiet-luxury",
+    label: "Quiet Luxury / Aesthetic / Clean Lifestyle",
+    regex: /\b(?:luxury|aesthetic|minimal|minimalist|clean|classy|elegant|lifestyle|fashion|brand|morning|vlog|sada|khubsurat)\b|ایستھیٹک|لگژری|خوبصورت/i,
+  },
+  {
+    style: "film-35mm",
+    label: "Cinematic / Travel / Film 35mm",
+    regex: /\b(?:cinematic|film|movie|travel|vintage|retro|35mm|story|emotional|safar|kahani|vlog)\b|سنیماٹک|سفر|کہانی|فلم/i,
+  },
+];
+
+export function inferIntentFromPrompt(userPrompt = "") {
+  const text = String(userPrompt || "").trim();
+  if (!text) {
+    return {
+      workflowMode: "autopilot-edit",
+      platform: null,
+      inferredAspect: null,
+      inferredStyle: null,
+      styleReason: null,
+      targetDurationSec: null,
+      clipCount: null,
+      wantsUrdu: false,
+      wantsNoiseRemoval: true,
+      wantsQualityBoost: true,
+      wantsTransitions: true,
+      wantsGraphicCards: true,
+      wantsSfx: true,
+      wantsTrendingCaptions: true,
+      plainSummary: "Full 7-feature autopilot edit (background noise removal, quality boost, motion cuts/transitions, graphic cards, SFX, trending CSS3 captions, -14 LUFS).",
+    };
+  }
+
+  // 1. Infer platform & aspect ratio (English + Roman Urdu + Urdu)
+  let platform = null;
+  let inferredAspect = null;
+  if (/\b(?:reel|reels|instagram|insta|tiktok|tik tok|short|shorts|yt shorts|vertical|9:16|9x16)\b|ریل|ٹک ٹاک|شارٹ/i.test(text)) {
+    platform = /tiktok|tik tok|ٹک ٹاک/i.test(text) ? "tiktok" : /short|شارٹ/i.test(text) ? "youtube-shorts" : "instagram-reels";
+    inferredAspect = "9:16";
+  } else if (/\b(?:youtube|yt|widescreen|landscape|horizontal|16:9|16x9|long video)\b|یوٹیوب/i.test(text)) {
+    platform = "youtube-long";
+    inferredAspect = "16:9";
+  } else if (/\b(?:linkedin|feed|4:5|4x5|portrait post)\b/i.test(text)) {
+    platform = "linkedin-feed";
+    inferredAspect = "4:5";
+  }
+
+  // 2. Infer workflow mode from plain-language goal
+  let workflowMode = "autopilot-edit";
+  if (/\b(?:viral clips|best clips|top \d+|podcast.*short|long.*short|nikal do|clips nikal|autoclip|highlights)\b|کلپس نکال|شارٹس نکال/i.test(text)) {
+    workflowMode = "viral-clipper";
+  } else if (/\b(?:no footage|without video|promo from scratch|motion graphic|html video|animated promo|video ni ha|footage nahi)\b|ویڈیو نہیں ہے/i.test(text)) {
+    workflowMode = "html-motion-promo";
+  } else if (/\b(?:merge|combine|montage|beat sync|beat par|jor do|multiple clips|b-roll clips|clips ko)\b|جوڑ دو|مونٹاج/i.test(text)) {
+    workflowMode = "multi-clip-montage";
+  } else if (/\b(?:only silence|sirf silence|sirf dead air|bina caption|without captions|no captions)\b/i.test(text)) {
+    workflowMode = "waveform-auto-cut";
+  }
+
+  // 3. Extract requested clip count or target duration
+  const clipCountMatch = text.match(/\b(?:top\s+)?(\d{1,2})\s*(?:viral\s+)?(?:clips?|shorts?|reels?)\b/i);
+  const clipCount = clipCountMatch ? Math.min(15, Math.max(1, Number(clipCountMatch[1]))) : null;
+  const durMatch = text.match(/\b(\d{2,3})\s*(?:sec|secs|seconds|second|s\b|سیکنڈ)/i);
+  const targetDurationSec = durMatch ? Number(durMatch[1]) : null;
+
+  // 4. Infer style from plain-language mood/goal
+  let inferredStyle = null;
+  let styleReason = null;
+  for (const sig of PROMPT_STYLE_SIGNALS) {
+    if (sig.regex.test(text)) {
+      inferredStyle = sig.style;
+      styleReason = `Prompt intent matched "${sig.label}" -> ${sig.style}`;
+      break;
+    }
+  }
+
+  // 5. Language & explicit feature hints
+  const wantsUrdu = /\b(?:urdu|nastaliq|pakistan)\b|[\u0600-\u06FF]/i.test(text);
+  const noCaptions = /\b(?:no captions|without captions|bina caption)\b/i.test(text);
+
+  return {
+    workflowMode,
+    platform,
+    inferredAspect,
+    inferredStyle,
+    styleReason,
+    targetDurationSec,
+    clipCount,
+    wantsUrdu,
+    wantsNoiseRemoval: true,
+    wantsQualityBoost: true,
+    wantsTransitions: true,
+    wantsGraphicCards: !noCaptions,
+    wantsSfx: true,
+    wantsTrendingCaptions: !noCaptions,
+    plainSummary: `Understood goal: ${workflowMode}${platform ? ` for ${platform}` : ""} (${inferredAspect || "auto-aspect"})${inferredStyle ? ` in ${inferredStyle} style` : " with transcript-matched style"} + noise removal, quality boost, transitions, graphic cards, SFX & trending captions.`,
+  };
+}
+
 export function extractHookTitle(words) {
   if (!Array.isArray(words) || words.length === 0) return null;
   const firstClause = [];
@@ -78,6 +209,7 @@ export function extractHookTitle(words) {
 }
 
 export function autoDirectVideo({
+  userPrompt = "",
   wordInput = null,
   sourceWidth = 1080,
   sourceHeight = 1920,
@@ -87,20 +219,25 @@ export function autoDirectVideo({
   preferredCaptionEngine = null,
   chromePath = null,
 } = {}) {
+  const intent = inferIntentFromPrompt(userPrompt);
   const words = wordInput ? normalizeWordTimings(wordInput) : [];
   const fullText = words.map((w) => w.word).join(" ");
   const uniqueSpeakers = [...new Set(words.map((w) => w.speaker).filter(Boolean))];
   const browserBin = detectBrowserBinary(chromePath);
 
-  // 1. Decide target aspect ratio automatically from source geometry unless overridden
+  // 1. Decide target aspect ratio automatically (explicit flag -> prompt intent -> source geometry)
   const aspect =
     preferredAspect ||
+    intent.inferredAspect ||
     (sourceHeight > sourceWidth ? "9:16" : sourceWidth === sourceHeight ? "4:5" : "16:9");
 
-  // 2. Decide workflow mode (long podcast/video > 150s targeting 9:16 -> viral auto-clipper)
-  const recommendViralClipping = durationSec >= 150 && aspect === "9:16" && words.length >= 80;
+  // 2. Decide workflow mode (prompt intent OR long podcast/video > 150s targeting 9:16 -> viral auto-clipper)
+  const recommendViralClipping =
+    intent.workflowMode === "viral-clipper" ||
+    (durationSec >= 150 && aspect === "9:16" && words.length >= 80);
+  const workflowMode = recommendViralClipping ? "viral-clipper" : intent.workflowMode;
 
-  // 3. Auto-select the best Pinterest/2027 Style Pack
+  // 3. Auto-select the best Pinterest/2027 Style Pack (explicit flag -> transcript niche -> prompt mood -> smart default)
   let chosenStyle = "paper-editorial";
   let rationale = "Defaulting to Paper Editorial (Ali Abdaal + Vox cutout style) for maximum 2027 readability and authority.";
   const scores = {};
@@ -112,32 +249,31 @@ export function autoDirectVideo({
   } else if (uniqueSpeakers.length >= 2) {
     chosenStyle = "hot-mic";
     rationale = `Detected ${uniqueSpeakers.length} speakers -> Hot Mic podcast punch-ins & speaker color-coded captions.`;
-  } else if (fullText.length > 0) {
+  } else {
     let bestScore = 0;
-    for (const rule of NICHE_RULES) {
-      const matches = fullText.match(rule.regex);
-      const count = matches ? matches.length : 0;
-      const sc = +(count * rule.weight).toFixed(2);
-      scores[rule.style] = sc;
-      if (sc > bestScore) {
-        bestScore = sc;
-        chosenStyle = rule.style;
-        rationale = `${rule.rationale} (${count} signal match${count === 1 ? "" : "es"}).`;
+    if (fullText.length > 0) {
+      for (const rule of NICHE_RULES) {
+        const matches = fullText.match(rule.regex);
+        const count = matches ? matches.length : 0;
+        const sc = +(count * rule.weight).toFixed(2);
+        scores[rule.style] = sc;
+        if (sc > bestScore) {
+          bestScore = sc;
+          chosenStyle = rule.style;
+          rationale = `${rule.rationale} (${count} signal match${count === 1 ? "" : "es"}).`;
+        }
       }
     }
-    if (bestScore === 0) {
+    if (intent.inferredStyle && bestScore < 5.0) {
+      chosenStyle = intent.inferredStyle;
+      rationale = intent.styleReason;
+    } else if (bestScore === 0) {
       chosenStyle = aspect === "9:16" ? "glass-vox" : "copper-luxe";
       rationale =
         aspect === "9:16"
           ? "General short-form talking-head detected -> Glass Vox frosted-glass pills & editorial sky glow."
           : "General widescreen video detected -> Copper Luxe warm editorial grade & serif highlights.";
     }
-  } else {
-    chosenStyle = aspect === "9:16" ? "quiet-luxury" : "cine-yellow";
-    rationale =
-      aspect === "9:16"
-        ? "No transcript provided (visual/B-roll reel) -> Quiet Luxury subtle 35mm film grain & waveform auto-cut."
-        : "No transcript provided (widescreen footage) -> Cine Yellow anamorphic teal-orange grade & waveform auto-cut.";
   }
 
   // 4. Auto-select best caption engine (CSS3 transparent compositor when Chrome/Edge is available!)
@@ -151,7 +287,10 @@ export function autoDirectVideo({
   return {
     ok: true,
     autopilot: true,
+    intent,
     decision: {
+      workflowMode,
+      platform: intent.platform,
       stylePack: pack.id,
       styleLabel: pack.label,
       styleSummary: pack.summary,
@@ -159,13 +298,16 @@ export function autoDirectVideo({
       aspect,
       captionEngine,
       browserDetected: Boolean(browserBin),
-      mixSfx: true,
+      mixSfx: intent.wantsSfx,
       voicePolish: true,
-      backgroundNoiseRemoval: true,
-      enhanceVideoQuality: true,
-      motionCutsAndTransitions: true,
-      autoGraphicCards: true,
+      backgroundNoiseRemoval: intent.wantsNoiseRemoval,
+      enhanceVideoQuality: intent.wantsQualityBoost,
+      motionCutsAndTransitions: intent.wantsTransitions,
+      autoGraphicCards: intent.wantsGraphicCards,
       hookTitle,
+      clipCount: intent.clipCount,
+      targetDurationSec: intent.targetDurationSec,
+      wantsUrdu: intent.wantsUrdu,
       recommendViralClipping,
       speakerCount: uniqueSpeakers.length,
       wordCount: words.length,
@@ -194,7 +336,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const args = process.argv.slice(2);
   if (args.length === 0 || args.includes("--help")) {
     console.log(
-      "Usage: node auto-director.mjs --video raw.mp4 [--transcript words.json|subs.srt] [--aspect 9:16|16:9|4:5] [--work ./auto_edit] [--execute]"
+      'Usage: node auto-director.mjs --video raw.mp4 [--prompt "instagram reel bana do viral wali"] [--transcript words.json|subs.srt] [--aspect 9:16|16:9|4:5] [--work ./auto_edit] [--execute]'
     );
     process.exit(0);
   }
@@ -217,6 +359,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
 
   const meta = fs.existsSync(absVideo) ? probeVideoQuick(absVideo) : { width: 1080, height: 1920, durationSec: 30 };
   const dir = autoDirectVideo({
+    userPrompt: getArg("--prompt") || "",
     wordInput,
     sourceWidth: meta.width,
     sourceHeight: meta.height,
