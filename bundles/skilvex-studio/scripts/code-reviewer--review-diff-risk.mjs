@@ -2,8 +2,11 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-const SENSITIVE_PATH_REGEX = /(auth|rbac|permission|migration|schema|payment|billing|crypto|secret|token)/i;
+const SENSITIVE_PATH_REGEX = /(auth|rbac|permission|migration|schema|payment|billing|crypto|secret|token|rls|policy)/i;
 const DEBUG_LEAK_REGEX = /^\+.*\b(console\.log|debugger|print\(|TODO:|FIXME:)\b/m;
+const SUPPRESSED_GUARD_REGEX = /^\+.*(\b(?:test|it|describe)\.skip\s*\(|@ts-ignore\b|@ts-nocheck\b|eslint-disable(?!-next-line))/m;
+const SILENT_CATCH_REGEX = /^\+.*\bcatch\s*(?:\([^)]*\))?\s*\{\s*\}/m;
+const UNSAFE_HTML_REGEX = /^\+.*\b(dangerouslySetInnerHTML|innerHTML\s*=|v-html)\b/m;
 
 export function analyzeDiffRisk({ changedFiles = [], diffText = "" } = {}) {
   const files = changedFiles.map((f) => f.replace(/\\/g, "/"));
@@ -46,6 +49,30 @@ export function analyzeDiffRisk({ changedFiles = [], diffText = "" } = {}) {
       severity: "error",
       rule: "debug-artifact-in-diff",
       message: "Added lines contain debug statements (console.log/debugger/TODO/FIXME).",
+    });
+  }
+
+  if (SUPPRESSED_GUARD_REGEX.test(diffText)) {
+    findings.push({
+      severity: "error",
+      rule: "suppressed-test-or-typecheck",
+      message: "Added lines skip tests or disable type/lint guards (.skip / @ts-ignore / eslint-disable).",
+    });
+  }
+
+  if (SILENT_CATCH_REGEX.test(diffText)) {
+    findings.push({
+      severity: "warning",
+      rule: "silent-empty-catch",
+      message: "Added lines contain an empty catch {} block that swallows errors silently.",
+    });
+  }
+
+  if (UNSAFE_HTML_REGEX.test(diffText)) {
+    findings.push({
+      severity: "warning",
+      rule: "unsafe-html-sink",
+      message: "Added lines write raw HTML (dangerouslySetInnerHTML / innerHTML); verify strict sanitization to prevent XSS.",
     });
   }
 

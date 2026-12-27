@@ -29,13 +29,14 @@ Represent senior software engineering rigor through explicit contracts, defense-
    - Consistent RFC 9457 error responses (`type`, `title`, `status`, `detail`, `errors[]`) without leaking stack traces or SQL internals.
    - Idempotency keys for non-idempotent mutations (`POST` payments, webhooks, order creation).
 
-### Phase 3 — Data Modeling, Migrations & Security Hardening
-1. Model relational data defensively: normalized entities, explicit foreign keys, composite indexes aligned to actual query predicates, UTC timestamps, and integer minor units (cents) or fixed-precision decimals for money—never IEEE-754 floats.
-2. Apply **expand-and-contract** migrations for live production tables so old and new app code can coexist safely during rollouts.
-3. Verify every OWASP Top 10 boundary via [references/data-security-and-testing.md](fullstack-engineer--data-security-and-testing.md): server-side object-level authorization (preventing IDOR), parameterized queries, CSRF/session cookie hardening, SSRF outbound checks, and secret hygiene.
+### Phase 3 — Data Modeling, RLS, Migrations & Security Hardening
+1. Model relational data defensively: normalized entities, explicit foreign keys, composite indexes (`CREATE INDEX CONCURRENTLY` on live tables), UTC `TIMESTAMPTZ`, and integer minor units (cents) or fixed-precision decimals for money—never IEEE-754 floats.
+2. Enforce **Row-Level Security (RLS)** on multi-tenant Postgres/Supabase tables (`ENABLE ROW LEVEL SECURITY` + explicit `auth.uid()`/`org_id` policies) and never expose `service_role` or admin DB keys into client bundles or SSR props.
+3. Apply **expand-and-contract** migrations for live production tables so old and new app code can coexist safely during rollouts.
+4. Verify every OWASP Top 10 boundary via [references/data-security-and-testing.md](fullstack-engineer--data-security-and-testing.md): server-side object-level authorization (preventing IDOR), parameterized queries, CSRF/session cookie hardening, SSRF outbound checks, and secret hygiene.
 
-### Phase 4 — Implementation, Testing & Observability
-1. Keep functions single-purpose, shallowly nested, and free of duplicated logic; return early on invalid state.
+### Phase 4 — Surgical Implementation, TDD & Observability
+1. Apply **surgical-diff & TDD discipline**: write a failing regression/boundary test before non-trivial fixes, keep changes tightly scoped to the requested behavior without silently refactoring untouched modules, and return early on invalid state.
 2. Build a proportional test suite covering pure domain units, boundary validation, authorization failures (`401`/`403`/`404`), and realistic persistence integration flows.
 3. Add structured logs (`requestId`, `userId`/`tenantId`, latency, outcome) that never log passwords, tokens, API keys, or sensitive PII.
 

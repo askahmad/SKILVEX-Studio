@@ -23,6 +23,10 @@ export function auditPromptTemplate(promptText, jsonSchema = null) {
     warnings.push("Prompt references external/user data without explicit XML or fenced delimiter tags.");
   }
 
+  if (/\b(?:world-class\s+genius|10x\s+rockstar|try\s+very\s+hard|never\s+make\s+any\s+mistakes)\b/i.test(promptText)) {
+    warnings.push("Prompt contains vague flattery/filler ('world-class genius' / 'try very hard'); replace with concrete behavioral rules and verification criteria.");
+  }
+
   if (jsonSchema && typeof jsonSchema === "object") {
     if (jsonSchema.type === "object" && jsonSchema.additionalProperties !== false) {
       errors.push("Root JSON Schema object should set additionalProperties: false to block unvalidated stray keys.");

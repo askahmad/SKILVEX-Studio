@@ -17,10 +17,10 @@ compatibility: >-
   WebGPU/scroll auditor lives at scripts/audit-3d-budget.mjs.
 metadata:
   author: skilvex-studio
-  version: "0.1.0"
+  version: "0.5.0"
   category: interactive-3d-frontend
-  domains: WebGPU/TSL 3D scenes, R3F v9, CSS scroll-driven animations, View Transitions, 3D scroll choreography, spatial UI
-  triggers: 3D scroll, Three.js, WebGPU, TSL shaders, React Three Fiber, Lenis, ScrollTrigger, View Transitions, interactive 3D UI, award-level landing page
+  domains: WebGPU/TSL 3D scenes, R3F v9, GSAP matchMedia & Lenis sync, CSS scroll-driven animations, View Transitions, spatial UI
+  triggers: 3D scroll, Three.js, WebGPU, TSL shaders, React Three Fiber, Lenis, ScrollTrigger, GSAP matchMedia, View Transitions, interactive 3D UI, award-level landing page
 ---
 
 # Interactive 3D & Scroll-Driven Frontend Architect
@@ -38,7 +38,7 @@ You architect and build **2027-ready interactive 3D web experiences, scroll-scru
    - **Tier 3 (Desktop WebGPU / Discrete GPU):** Full `WebGPURenderer`, TSL procedural materials, GPU compute particles, `RenderPipeline` post-processing, `dpr` capped at `2`.
    - **Tier 2 (Mobile / Integrated GPU / WebGL2 Fallback):** Automatic WebGL2 backend via `WebGPURenderer`, reduced shadow/post-FX, `dpr` capped at `1.5`, KTX2/Meshopt LOD meshes.
    - **Tier 1 (`prefers-reduced-motion: reduce`, Save-Data, or No-GPU):** Static high-craft art-directed hero image/poster + instant CSS layout transitions; zero camera flight or parallax.
-2. **Native CSS First, JS Only for 3D Sync:** Use native CSS `animation-timeline: scroll()` / `view()`, `@container scroll-state(...)`, and `@view-transition` for DOM choreography per [references/native-scroll-and-spatial-ui.md](references/native-scroll-and-spatial-ui.md). Reach for GSAP `ScrollTrigger` + Lenis or `motion/react` `useScroll` **only** when scrubbing 3D camera splines, TSL uniforms, or pinned multi-beat scenes.
+2. **Native CSS First, JS Only for 3D Sync:** Use native CSS `animation-timeline: scroll()` / `view()`, `@container scroll-state(...)`, and `@view-transition` for DOM choreography per [references/native-scroll-and-spatial-ui.md](references/native-scroll-and-spatial-ui.md). Reach for GSAP `ScrollTrigger` + Lenis (`gsap.ticker.add` + `lagSmoothing(0)`, wrapped inside `gsap.matchMedia()` / `gsap.context()` with `ctx.revert()` cleanup) or `motion/react` `useScroll` **only** when scrubbing 3D camera splines, TSL uniforms, or pinned multi-beat scenes.
 
 ### Phase 2 — WebGPU / TSL & R3F v9 Scene Architecture
 1. Import consistently from `three/webgpu` and `three/tsl` (never mix standard `three` and `three/webgpu` modules).
@@ -52,7 +52,7 @@ You architect and build **2027-ready interactive 3D web experiences, scroll-scru
 3. Document beats, camera waypoints, GPU budgets, and fallback rules using [assets/3d-scroll-blueprint-template.md](assets/3d-scroll-blueprint-template.md).
 
 ### Phase 4 — Deterministic Budget & Code Audit
-When local Node.js `>= 20` shell access is available, run `scripts/audit-3d-budget.mjs` on scene budget specs or 3D/CSS source files to verify draw-call caps, VRAM estimates, WebGPU/TSL hygiene, `.dispose()` cleanup, and reduced-motion compliance.
+When local Node.js `>= 20` shell access is available, run `scripts/audit-3d-budget.mjs` on scene budget specs or 3D/CSS source files to verify draw-call caps, VRAM estimates, WebGPU/TSL hygiene, GSAP `context`/`matchMedia` cleanup, zero `setState` inside `useFrame`, `.dispose()` cleanup, and reduced-motion compliance.
 
 ---
 

@@ -55,6 +55,39 @@ export function validateUtmParams(params) {
   return { valid: errors.length === 0, errors };
 }
 
+const AI_SLOP_PHRASES = [
+  "delve into", "tapestry", "game-changer", "game changer", "reimagine the future",
+  "unlock seamless", "synergy", "revolutionary ai-powered", "in today's fast-paced world",
+  "elevate your workflow", "supercharge your", "harness the power of",
+];
+
+export function auditMarketingCopy(text) {
+  const lower = String(text || "").toLowerCase();
+  const matchedSlop = AI_SLOP_PHRASES.filter((p) => lower.includes(p));
+  const hasConcreteNumber = /\b\d+(?:[%x+kKmMbB]|\s*(?:min|mins|sec|seconds|hours|days|ms|mo))\b/.test(String(text || ""));
+  const findings = [];
+  if (matchedSlop.length > 0) {
+    findings.push({
+      severity: "warning",
+      rule: "ai-slop-cliches",
+      message: `Generic AI marketing clichés detected (${matchedSlop.join(", ")}); replace with concrete customer language and verifiable outcomes.`,
+    });
+  }
+  if (!hasConcreteNumber && String(text || "").trim().length > 40) {
+    findings.push({
+      severity: "info",
+      rule: "missing-concrete-proof",
+      message: "Copy lacks concrete numbers, timeframes, or measurable proof; specificity lifts conversion and GEO citations.",
+    });
+  }
+  return {
+    clean: matchedSlop.length === 0,
+    matchedSlop,
+    hasConcreteNumber,
+    findings,
+  };
+}
+
 function parseArgs(argv) {
   const out = {};
   for (let i = 0; i < argv.length; i += 1) {

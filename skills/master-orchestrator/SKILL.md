@@ -16,11 +16,11 @@ compatibility: >-
   telemetry, or external integrations required.
 metadata:
   author: skilvex-studio
-  version: "0.4.0"
+  version: "0.5.0"
   category: orchestration
   phase: "1"
-  domains: Multi-domain coordination, ambiguous specs, DAG planning, contract freezes, final QA
-  triggers: Complex multi-specialty builds, architecture + UI + 3D + DevOps + security + video + GTM launches
+  domains: Multi-domain coordination, pre-code disambiguation interviews, DAG planning, surgical diffs, contract freezes, session handoffs, final QA
+  triggers: Complex multi-specialty builds, architecture + UI + 3D + DevOps + security + video + GTM launches, grill-me planning, handoff
 ---
 
 # Master Orchestrator
@@ -40,9 +40,9 @@ Follow these six phases in order. For simple single-file or single-question task
 ### Phase 1 — Requirement Intake & Constraint Extraction
 1. Restate the core objective, target users, and expected output format (code, architecture spec, audit, or deliverable plan).
 2. Extract explicit constraints: tech stack, runtime platform, accessibility/security requirements, hosting model, and timeline or scope caps.
-3. Surface critical ambiguities early:
+3. **Pre-Code Disambiguation Gate (*Grill-Me* Discipline):**
    - Ask targeted clarifying questions **only** when guessing wrong would cause costly rework (e.g., auth model, database engine, billing provider, deployment target).
-   - Where standard defaults are safe and reversible, state the assumption explicitly and proceed.
+   - State safe, reversible assumptions explicitly before touching files—never make silent architectural guesses or rewrite unrelated files.
 
 ### Phase 2 — Task Classification & Skill Discovery
 1. Identify the primary and secondary task categories using [references/routing-matrix.md](references/routing-matrix.md).
@@ -72,10 +72,11 @@ Before summarizing completion, apply the integration review rules in [references
 - Verify security, accessibility, performance, and error-handling consistency.
 - Confirm every claimed build, test, or lint check was actually executed after the final edit.
 
-### Phase 6 — Final Delivery Report
+### Phase 6 — Final Delivery Report & Session Handoff
 Present results using [assets/delivery-report-template.md](assets/delivery-report-template.md), strictly separating:
 - **Verified in Current Session** (files inspected/modified, commands run, exact observed test counts/results)
 - **Not Executed / Requires User Verification** (manual browser checks, external deployments, live analytics/ad telemetry, missing runtime services)
+- **Clean Session Handoff (for multi-session projects):** Current git/file state, frozen contracts, open decisions, and exact next command to resume without context loss.
 
 ---
 

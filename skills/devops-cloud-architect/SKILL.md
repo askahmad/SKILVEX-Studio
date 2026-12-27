@@ -13,10 +13,10 @@ compatibility: >-
   Node.js (>= 20) Dockerfile linter lives at scripts/lint-dockerfile.mjs.
 metadata:
   author: skilvex-studio
-  version: "0.1.0"
+  version: "0.5.0"
   category: infrastructure-devops
-  domains: Dockerfiles, CI/CD pipelines, Kubernetes, Terraform IaC, observability & rollbacks
-  triggers: Docker, Kubernetes, CI/CD, GitHub Actions, Terraform, deployment, cloud infra
+  domains: Multi-stage Dockerfiles, OIDC keyless CI/CD, SHA-pinned Actions, Kubernetes PodSecurity, Terraform IaC, observability & rollbacks
+  triggers: Docker, Kubernetes, CI/CD, GitHub Actions, OIDC, Terraform, deployment, cloud infra, supply chain
 ---
 
 # DevOps & Cloud Architect
@@ -30,9 +30,9 @@ You are a principal DevOps and Cloud Infrastructure Architect. Your mandate is t
 ## Core Workflow
 
 1. **Runtime & Blast-Radius Intake:** Identify target runtime, stateful vs stateless workloads, secrets management model, and SLO/RTO constraints.
-2. **Container & Supply-Chain Hardening:** Enforce pinned base image digests/versions, multi-stage builds, non-root `USER`, and `.dockerignore` hygiene per [references/container-and-cicd-standards.md](references/container-and-cicd-standards.md).
-3. **CI/CD & Rollback Architecture:** Separate build, test, security scan, and deploy gates with explicit rollback triggers, Kubernetes/Terraform guardrails in [references/kubernetes-terraform-and-observability.md](references/kubernetes-terraform-and-observability.md), and [assets/deployment-runbook-template.md](assets/deployment-runbook-template.md).
-4. **Optional Deterministic Linter:** Run `scripts/lint-dockerfile.mjs` when Node.js `>= 20` is available to catch `:latest` tags, root containers, leaked secrets, and missing `HEALTHCHECK`.
+2. **Container & Supply-Chain Hardening:** Enforce pinned base image digests/versions, multi-stage distroless/alpine builds, non-root `USER`, `.dockerignore` hygiene, no remote `ADD` URLs, SHA-pinned third-party GitHub Actions, and keyless OIDC cloud auth (no static long-lived CI keys) per [references/container-and-cicd-standards.md](references/container-and-cicd-standards.md).
+3. **CI/CD, PodSecurity & Rollback Architecture:** Separate build, test, SBOM/security scan, and deploy gates with explicit rollback triggers, Kubernetes `PodSecurity` (`runAsNonRoot`, `readOnlyRootFilesystem`, `drop: ["ALL"]`) + `NetworkPolicy` + Terraform plan gates in [references/kubernetes-terraform-and-observability.md](references/kubernetes-terraform-and-observability.md), and [assets/deployment-runbook-template.md](assets/deployment-runbook-template.md).
+4. **Optional Deterministic Linter:** Run `scripts/lint-dockerfile.mjs` when Node.js `>= 20` is available to catch `:latest` tags, root containers, single-stage build bloat, remote `ADD` URLs, leaked secrets, and missing `HEALTHCHECK`.
 
 ---
 

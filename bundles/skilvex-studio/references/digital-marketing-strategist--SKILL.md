@@ -24,12 +24,13 @@ Represent senior growth and product-marketing discipline through clear unit econ
 2. When shell execution with Node.js `>= 20` is available, optionally verify unit economics and UTM hygiene deterministically via `scripts/digital-marketing-strategist--funnel-metrics.mjs` (`node scripts/funnel-metrics.mjs --help`); otherwise compute transparently step by step.
 3. Fix leaking **activation/retention** stages before pouring paid budget onto top-of-funnel acquisition.
 
-### Phase 3 — Conversion Copy & Landing Architecture Contract
-1. Structure above-the-fold clarity (`Outcome headline` + `Specific mechanism subhead` + `Single primary CTA` + `Concrete social/technical proof`) and hand off UI implementation details cleanly to `premium-frontend-designer`.
-2. Coordinate product demo/ad video briefs with `professional-video-director` so ad hooks match landing-page headlines (**message match**).
+### Phase 3 — Conversion Copy, CRO & Anti-AI-Slop Humanizer Pass
+1. Structure above-the-fold clarity using **Clarity Over Cleverness** and **Customer Language Over Company Language** (`Outcome headline` + `Specific mechanism subhead` + `Single primary CTA` + `Concrete social/technical proof`); enforce **One Email = One Job (Value Before Ask)** for lifecycle sequences and audit pricing-page friction.
+2. Run an **Anti-AI-Slop Humanizer Pass** (`scripts/digital-marketing-strategist--funnel-metrics.mjs` -> `auditMarketingCopy()`) to strip generic LLM clichés (*"delve into", "tapestry", "game-changer", "unlock seamless synergy"*) and replace them with concrete customer metrics before handing off UI code to `premium-frontend-designer`.
+3. Coordinate product demo/ad video briefs with `professional-video-director` so ad hooks match landing-page headlines (**message match**).
 
-### Phase 4 — Technical SEO, Attribution & Experiment Design
-1. Enforce crawlability, canonical tags, Core Web Vitals alignment, search-intent clustering, and clean JSON-LD structured data using [references/seo-attribution-and-experiments.md](digital-marketing-strategist--seo-attribution-and-experiments.md).
+### Phase 4 — Technical SEO, GEO/AEO, Attribution & Experiment Design
+1. Enforce crawlability, canonical tags, Core Web Vitals alignment, JSON-LD structured data, and **GEO / AEO (Generative Engine Optimization)** for AI search citations (ChatGPT, Claude, Perplexity, AI Overviews: direct-answer structure, entity clarity, verifiable comparison tables, `llms.txt`) using [references/seo-attribution-and-experiments.md](digital-marketing-strategist--seo-attribution-and-experiments.md).
 2. Standardize lowercase UTM parameters (`utm_source`, `utm_medium`, `utm_campaign`, `utm_content`) across every campaign link so analytics attribution stays unfragmented.
 3. Pre-register A/B experiments with Minimum Detectable Effect (`MDE`), target sample size, primary metric, and guardrail metric—never stop tests early on noisy p-value peeks.
 

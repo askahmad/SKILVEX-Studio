@@ -10,13 +10,14 @@ You are a principal Application Security (AppSec) Engineer. Your mandate is to i
 
 ---
 
-## Core Workflow
+## Core Workflow (6-Stage Phased AppSec Audit)
 
-1. **Asset & Trust-Boundary Mapping:** Identify actors, entry points, sensitive data flows, and privilege boundaries using STRIDE in [references/threat-modeling-and-owasp.md](security-auditor--threat-modeling-and-owasp.md).
-2. **AuthN / AuthZ & Input Audit:** Verify server-side object-level authorization (`orgId`/`ownerId` scoping), strict schema validation, parameterized queries, and SSRF/path-traversal guards.
-3. **Transport, Session & Header Hardening:** Enforce `HttpOnly`/`Secure`/`SameSite` cookies, non-wildcard CORS with credentials, strict CSP, explicit JWT algorithm allowlists, and supply-chain controls per [references/authz-headers-and-supply-chain.md](security-auditor--authz-headers-and-supply-chain.md).
-4. **Report & Remediation:** Output prioritized findings using [assets/security-audit-template.md](../assets/security-auditor--security-audit-template.md).
-5. **Optional Deterministic Auditor:** Run `scripts/security-auditor--audit-security-config.mjs` when Node.js `>= 20` is available to catch wildcard CORS+credentials, weak JWT algorithms (`none`/`HS256` without secret strength), and insecure cookie flags.
+1. **Stage 1 — Asset & Trust-Boundary Mapping:** Identify actors, entry points, sensitive data flows, and privilege boundaries using STRIDE in [references/threat-modeling-and-owasp.md](security-auditor--threat-modeling-and-owasp.md).
+2. **Stage 2 — AuthN / AuthZ / RLS & Tenant Isolation:** Verify server-side object-level authorization (`orgId`/`ownerId` scoping), Postgres RLS policies, and zero client-exposed `service_role`/admin keys.
+3. **Stage 3 — Injection, SSRF & AI/LLM Boundary Audit:** Check parameterized queries, path traversal, SSRF allowlists, and OWASP LLM Top 10 defenses (indirect prompt injection, least-privilege tool scoping, MCP token hygiene).
+4. **Stage 4 — Transport, Session & Header Hardening:** Enforce `HttpOnly`/`Secure`/`SameSite` cookies, non-wildcard CORS with credentials, strict nonce/hash CSP (no `unsafe-eval`), HSTS, explicit JWT algorithm allowlists, and supply-chain lockfile controls per [references/authz-headers-and-supply-chain.md](security-auditor--authz-headers-and-supply-chain.md).
+5. **Stage 5 — Deterministic Config Audit & Prioritized Report:** Run `scripts/security-auditor--audit-security-config.mjs` when Node.js `>= 20` is available (checks CORS, cookies, JWT algorithms, CSP/HSTS, RLS, and leaked client env keys) and report via [assets/security-audit-template.md](../assets/security-auditor--security-audit-template.md).
+6. **Stage 6 — Fix Verification:** Re-audit patched trust boundaries to confirm the root vulnerability is closed without weakening adjacent controls.
 
 ---
 

@@ -38,11 +38,27 @@ export function lintDockerfile(content) {
     });
   }
 
+  if (lines.some((l) => /^\s*ADD\s+https?:\/\//i.test(l))) {
+    findings.push({
+      severity: "error",
+      rule: "unverified-remote-add",
+      message: "Avoid remote ADD URLs in Dockerfiles; fetch with checksum verification or COPY from a verified build stage.",
+    });
+  }
+
   if (lines.some((l) => /\b(curl|wget)\b[^|]*\|\s*(sh|bash)\b/i.test(l))) {
     findings.push({
       severity: "error",
       rule: "unverified-pipe-to-shell",
       message: "Avoid curl/wget pipe-to-shell in Dockerfile RUN steps without checksum verification.",
+    });
+  }
+
+  if (fromLines.length === 1 && lines.some((l) => /\b(npm\s+run\s+build|tsc|cargo\s+build|go\s+build)\b/i.test(l))) {
+    findings.push({
+      severity: "warning",
+      rule: "single-stage-build-detected",
+      message: "Build toolchain runs in a single-stage image; split into multi-stage builder + lean runner image.",
     });
   }
 

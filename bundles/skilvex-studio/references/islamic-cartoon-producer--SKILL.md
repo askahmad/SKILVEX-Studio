@@ -33,14 +33,14 @@ Build **Track A (`EN`)** and **Track B (`UR`)** from the same scene beat sheet a
    - **Code-Driven Series (`Remotion`):** Reuse [assets/remotion-bilingual-starter.md](../assets/islamic-cartoon-producer--remotion-bilingual-starter.md) (`dir="rtl" lang="ur"`) for deterministic dual renders.
    - **AI-Hybrid Pilot:** Separate background plates from talking characters to eliminate facial morph flicker.
 
-### Phase 4 — Separate Voiceovers, Lip-Sync & Halal Mixing
-1. Export separate `24-bit / 48 kHz` WAV dialogue tracks (`en_dialogue.wav`, `ur_dialogue.wav`).
+### Phase 4 — Separate Studio Voiceovers, Lip-Sync & Halal Mixing
+1. Export separate `24-bit / 48 kHz` WAV dialogue tracks (`en_dialogue.wav`, `ur_dialogue.wav`) using natural human voice actors or studio-grade multilingual neural TTS (`ur-PK`, e.g., Gemini Studio TTS `Charon`/`Kore`—avoid flat robotic legacy TTS voices).
 2. **Never paste Urdu voiceover onto locked English lip flaps.** Generate or retime separate mouth viseme tracks (padding cuts where Urdu runs `15%–25%` longer) and normalize vocal/ambient mixes (`-20 dB` ducked bed) to `-14 LUFS` / `-1.0 dBTP`.
 
-### Phase 5 — Urdu Nastaliq RTL Typography & Dual Mastering
+### Phase 5 — Urdu Nastaliq RTL Typography, BiDi Isolation & Dual Mastering
 1. Render **two independent video masters** (`episode_en.mp4` and `episode_ur.mp4`) with language-native titles, callouts, and subtitles ([assets/urdu-srt-and-prompts-pack.md](../assets/islamic-cartoon-producer--urdu-srt-and-prompts-pack.md)):
-   - Enable `South Asian & Middle Eastern` type engine in After Effects/Premiere or `dir="rtl" lang="ur"` in Remotion/Web; use `Noto Nastaliq Urdu` / `Jameel Noori` with `1.45–1.8` line-height so tall Nastaliq strokes never collide.
-   - Never split Urdu words into per-letter stagger layers (destroys cursive ligatures).
+   - Enable `South Asian & Middle Eastern` type engine in After Effects/Premiere or `dir="rtl" lang="ur"` in Remotion / `professional-video-director`'s transparent CSS3 caption compositor (`render-css-captions.mjs`); use `Noto Nastaliq Urdu` / `Jameel Noori` with `1.5–1.8` line-height so tall Nastaliq strokes never collide.
+   - Wrap mixed Latin/numeral tokens inside `<span dir="ltr" style="unicode-bidi: isolate">` so numbers and English terms never reverse inside RTL Urdu sentences, and never split Urdu words into per-letter stagger layers (destroys cursive ligatures).
 
 ### Phase 6 — Dual-Track QA & Optional Script Verification
 Deliver the complete production bible using [assets/bilingual-cartoon-bible-template.md](../assets/islamic-cartoon-producer--bilingual-cartoon-bible-template.md). When `Node.js >= 20` shell access exists, optionally run `scripts/islamic-cartoon-producer--check-bilingual-timing.mjs` to check EN/UR duration expansion, detect stray Roman Urdu, validate Nastaliq typography settings, and audit `.srt` subtitle files (`--srt ... --lang ur|en`).

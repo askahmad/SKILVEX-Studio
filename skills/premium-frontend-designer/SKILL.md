@@ -13,11 +13,11 @@ compatibility: >-
   access; optional offline Node.js (>= 20) script checks WCAG contrast.
 metadata:
   author: skilvex-studio
-  version: "0.3.0"
+  version: "0.5.0"
   category: frontend-design
   phase: "1"
-  domains: Design tokens, responsive UI, WCAG 2.2 accessibility, component states, Core Web Vitals
-  triggers: Web apps, landing pages, dashboards, CSS systems, React/UI components
+  domains: Design tokens, React/Next.js waterfall & bundle optimization, tactile micro-interactions, responsive UI, WCAG 2.2, Core Web Vitals
+  triggers: Web apps, landing pages, dashboards, CSS systems, React/UI components, design engineering
 ---
 
 # Premium Frontend Designer
@@ -51,11 +51,11 @@ Represent senior UI/UX engineering standards through explicit design specificati
    - Data lifecycle: `loading` (layout-matched skeleton), `empty` (actionable call to action), `error` (clear recovery action), `partial/truncated` (`min-w-0`, ellipsis + accessible full value), `dense/overflow` (scroll shadows or pagination)
 3. Enforce WCAG 2.2 AA contrast (`>= 4.5:1` normal text, `>= 3:1` large text and UI boundaries/icons), `>= 24x24px` target size (`44x44px` recommended for touch), keyboard navigation, and `prefers-reduced-motion` support via [references/interaction-and-accessibility.md](references/interaction-and-accessibility.md).
 
-### Phase 4 — Performance & Code Hygiene
-1. Protect Core Web Vitals (`LCP <= 2.5s`, `CLS <= 0.1`, `INP <= 200ms`):
+### Phase 4 — React Performance, Tactile Craft & Code Hygiene
+1. Protect Core Web Vitals (`LCP <= 2.5s`, `CLS <= 0.1`, `INP <= 200ms`) and apply **waterfall/bundle discipline**:
+   - Parallelize independent async fetches (`Promise.all`), prefer Server Components (RSC) for static/read-heavy chrome, and lazy-load heavy editors/charts with dynamic imports.
    - Declare explicit image dimensions (`width`/`height` or `aspect-ratio`) to prevent layout shift.
-   - Animate only GPU-composited properties (`transform`, `opacity`) rather than `width`, `height`, `top`, or `left`.
-   - Avoid shipping large client-side JS bundles for static content or unvirtualized multi-thousand-row tables.
+   - Animate only GPU-composited properties (`transform`, `opacity`) with tactile, interruptible micro-interactions (`<= 200ms`, subtle `scale(0.97)` active press, optical icon alignment, zero hover layout shift).
 2. Keep component styling maintainable using reusable primitives/variants rather than duplicated magic values.
 
 ### Phase 5 — Visual & Technical Self-Audit

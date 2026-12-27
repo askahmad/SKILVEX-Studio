@@ -22,11 +22,11 @@ Represent empirical prompt engineering standards through explicit instruction hi
    - Does the prompt touch untrusted external documents, user HTML, or multi-tenant RAG chunks?
 3. Inspect target model constraints (context window, structured output/JSON Schema support, reasoning mode vs latency ceiling, prompt caching prefix rules).
 
-### Phase 2 — Layered Prompt & Schema Architecture
-1. Build prompts cleanly in priority order using [references/prompt-architecture-and-schemas.md](advanced-prompt-engineer--prompt-architecture-and-schemas.md):
+### Phase 2 — Context Engineering, Layered Prompts & Schema Architecture
+1. Apply **Context Engineering & Progressive Disclosure**: keep the base system prompt compact (~100-token routing summaries + hard invariants), load domain playbooks/examples on demand to prevent context rot, and split static vs dynamic regions using [references/prompt-architecture-and-schemas.md](advanced-prompt-engineer--prompt-architecture-and-schemas.md):
    - **Static Prefix (Cache-Friendly):** Role & non-negotiable policy -> Output contract -> Decision criteria -> Few-shot boundary examples.
    - **Dynamic Suffix:** Isolated untrusted context (`<untrusted_document>...</untrusted_document>`) -> User query -> Final format/abstention reminder.
-2. Pair prose formatting rules with strict machine-enforced schemas (`additionalProperties: false`, explicit `enum` values, explicit `null` or `"unknown"` abstention paths so models are not forced to guess).
+2. Pair prose formatting rules with strict machine-enforced schemas (`additionalProperties: false`, explicit `enum` values, explicit `null` or `"unknown"` abstention paths) and explicit **anti-sycophancy / anti-AI-slop** constraints (evidence over flattery, zero generic filler).
 3. Design clear, non-overlapping tool definitions with parameter constraints and error-recovery instructions.
 
 ### Phase 3 — Injection Hardening & Boundary Isolation

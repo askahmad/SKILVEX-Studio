@@ -148,6 +148,22 @@ export function audit3dSourceCode(sourceText = "") {
     });
   }
 
+  if (/\bScrollTrigger\b/.test(sourceText) && !/\bgsap\.(?:context|matchMedia)\s*\(/.test(sourceText)) {
+    findings.push({
+      severity: "warning",
+      rule: "gsap-missing-context-cleanup",
+      message: "GSAP ScrollTrigger detected without gsap.context() or gsap.matchMedia() cleanup/reduced-motion guard.",
+    });
+  }
+
+  if (/useFrame\s*\([^)]*\)\s*=>\s*\{[\s\S]*?\bset[A-Z]\w*\s*\(/.test(sourceText)) {
+    findings.push({
+      severity: "error",
+      rule: "react-setstate-inside-useframe",
+      message: "Do not call React setState inside useFrame (60fps re-render storm); mutate refs/uniforms directly.",
+    });
+  }
+
   return {
     ok: !findings.some((f) => f.severity === "error"),
     findings,

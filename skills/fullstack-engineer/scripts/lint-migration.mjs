@@ -32,11 +32,18 @@ const MIGRATION_RULES = [
     regex: /\bTIMESTAMP\b(?!\s+WITH\s+TIME\s+ZONE|\s+TZ)/i,
     message: "Prefer TIMESTAMPTZ (TIMESTAMP WITH TIME ZONE) over timezone-naive TIMESTAMP.",
   },
+  {
+    id: "blocking-create-index",
+    severity: "warning",
+    regex: /\bCREATE\s+(?:UNIQUE\s+)?INDEX\s+(?!CONCURRENTLY\b)/i,
+    message: "Prefer CREATE INDEX CONCURRENTLY on live Postgres tables to avoid blocking writes.",
+  },
 ];
 
 export function lintMigrationSql(sqlText) {
   const findings = [];
-  const lines = String(sqlText).replace(/\r\n/g, "\n").split("\n");
+  const raw = String(sqlText);
+  const lines = raw.replace(/\r\n/g, "\n").split("\n");
   lines.forEach((line, idx) => {
     const trimmed = line.trim();
     if (!trimmed || trimmed.startsWith("--")) return;
@@ -51,6 +58,19 @@ export function lintMigrationSql(sqlText) {
       }
     }
   });
+  // Supabase / multi-tenant RLS hygiene check
+  if (
+    /\bCREATE\s+TABLE\b/i.test(raw) &&
+    /\b(?:org_id|tenant_id|user_id|workspace_id)\b/i.test(raw) &&
+    !/\bENABLE\s+ROW\s+LEVEL\s+SECURITY\b/i.test(raw)
+  ) {
+    findings.push({
+      line: 1,
+      rule: "missing-rls-on-tenant-table",
+      severity: "warning",
+      message: "Multi-tenant table created without ENABLE ROW LEVEL SECURITY; enforce RLS policies or explicit server-side tenant scoping.",
+    });
+  }
   return {
     safe: !findings.some((f) => f.severity === "error"),
     findings,

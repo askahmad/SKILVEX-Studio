@@ -64,6 +64,39 @@ export function auditSecurityConfig(config = {}) {
     }
   }
 
+  if (config.headers) {
+    if (!config.headers.csp || /unsafe-eval/i.test(String(config.headers.csp))) {
+      findings.push({
+        severity: "warning",
+        rule: "weak-or-missing-csp",
+        message: "Content-Security-Policy is missing or allows 'unsafe-eval'; enforce a strict nonce/hash CSP.",
+      });
+    }
+    if (!config.headers.hsts) {
+      findings.push({
+        severity: "warning",
+        rule: "missing-hsts",
+        message: "Strict-Transport-Security (HSTS) header is missing for production HTTPS defense.",
+      });
+    }
+  }
+
+  if (config.database && config.database.rlsEnabled === false) {
+    findings.push({
+      severity: "error",
+      rule: "database-rls-disabled",
+      message: "Row Level Security (RLS) is disabled on multi-tenant database config.",
+    });
+  }
+
+  if (config.clientEnv && Object.keys(config.clientEnv).some((k) => /(SERVICE_ROLE|SECRET|PRIVATE_KEY)/i.test(k))) {
+    findings.push({
+      severity: "error",
+      rule: "secret-exposed-in-client-env",
+      message: "Sensitive server key (SERVICE_ROLE / SECRET / PRIVATE_KEY) detected in public client environment config.",
+    });
+  }
+
   return {
     ok: !findings.some((f) => f.severity === "error"),
     findings,

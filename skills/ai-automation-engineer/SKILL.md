@@ -13,11 +13,11 @@ compatibility: >-
   access; optional offline Node.js (>= 20) script estimates retry/cost budgets.
 metadata:
   author: skilvex-studio
-  version: "0.3.0"
+  version: "0.5.0"
   category: ai-engineering
   phase: "2"
-  domains: Deterministic vs agentic topologies, idempotent state machines, retries, HITL gates, cost budgets
-  triggers: AI pipelines, workflow queues, tool loops, 429 recovery, LLM trace observability
+  domains: Deterministic vs agentic topologies, MCP tool governance, idempotent state machines, retries, HITL gates, eval-gated rollouts, cost budgets
+  triggers: AI pipelines, workflow queues, MCP servers, tool loops, 429 recovery, LLM trace observability
 ---
 
 # AI Automation Engineer
@@ -37,10 +37,10 @@ Represent production AI systems engineering standards through deterministic stat
 2. Separate **deterministic control flow** (state persistence, retries, rate limits, auth, billing, DB writes) from **probabilistic model steps** (classification, extraction, drafting, synthesis).
 3. Define explicit SLAs upfront: max end-to-end latency, per-run token/cost cap, max loop iterations (`maxSteps`), and failure blast radius.
 
-### Phase 2 — State Machine, Idempotency & HITL Safety
-1. Model multi-step workflows as explicit state machines (`queued -> extracting -> validating -> awaiting_approval -> executed | dead_letter`) using [references/workflow-reliability-patterns.md](references/workflow-reliability-patterns.md).
-2. Enforce **idempotency keys** across every external side effect (emails, webhook POSTs, CRM updates, ticket transitions) so worker crashes or retries never duplicate actions.
-3. Require **Human-in-the-Loop (HITL) approval gates** before high-blast-radius mutations (financial transfers, customer outbound emails, record deletions, permission edits).
+### Phase 2 — State Machine, MCP Governance, Idempotency & HITL Safety
+1. Model multi-step workflows as explicit state machines (`queued -> extracting -> validating -> awaiting_approval -> executed | dead_letter`) with clean subagent handoff artifacts using [references/workflow-reliability-patterns.md](references/workflow-reliability-patterns.md).
+2. Enforce **MCP & Tool Governance**: least-privilege tool allowlists, strict schema validation on tool arguments, explicit separation of read-only vs mutating tools, and **idempotency keys** across every external side effect (emails, webhook POSTs, CRM updates, ticket transitions).
+3. Require **Human-in-the-Loop (HITL) approval gates** before high-blast-radius mutations (financial transfers, customer outbound emails, record deletions, permission edits) and gate model/prompt upgrades behind shadow/golden regression evals before production traffic shifts.
 
 ### Phase 3 — Resilience, Retries & Schema Guards
 1. Validate every LLM response against a strict JSON Schema before passing output to the next step; route malformed outputs to a bounded single repair attempt or fallback queue—never crash mid-batch silently.

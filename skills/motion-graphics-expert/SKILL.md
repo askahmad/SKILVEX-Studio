@@ -13,11 +13,11 @@ compatibility: >-
   access; optional offline Node.js (>= 20) script validates easing and frame math.
 metadata:
   author: skilvex-studio
-  version: "0.3.0"
+  version: "0.5.0"
   category: motion-graphics
   phase: "2"
-  domains: Easing/spring physics, kinetic typography, 60fps CSS/WAAPI, Remotion, Lottie/After Effects
-  triggers: Animations, kinetic titles, motion systems, frame timing, rendering jank
+  domains: Interruptible UI micro-interactions, easing/spring physics, kinetic typography, GSAP matchMedia, 60fps CSS/WAAPI, Hyperframes/Remotion video parity, Lottie
+  triggers: Animations, micro-interactions, kinetic titles, motion systems, GSAP, frame timing, rendering jank
 ---
 
 # Motion Graphics Expert
@@ -35,8 +35,8 @@ Represent professional motion design and graphics engineering standards through 
 ### Phase 1 — Intent, Target Medium & Motion Budget
 1. Define the **purpose of each motion** before choosing curves: spatial orientation, state feedback, attention direction, or editorial storytelling—never decorative noise.
 2. Lock the target runtime and its hard constraints early:
-   - **Web / Interactive UI:** `60–120 fps`, `16.67ms` frame budget, GPU-composited properties only, mandatory `prefers-reduced-motion` fallback.
-   - **Programmatic Video (Remotion):** Strictly deterministic `useCurrentFrame()` / `interpolate()` / `spring()` math (zero CSS `transition` or `Math.random()`).
+   - **Web / Interactive UI:** `60–120 fps`, `16.67ms` frame budget, interruptible `< 200ms` micro-interactions (`scale(0.97)` active press, zero bouncy overshoot on utility controls), GSAP `matchMedia()`/`context()` cleanup, GPU-composited properties only, mandatory `prefers-reduced-motion` fallback.
+   - **Programmatic Video (Remotion / HTML-to-MP4):** Strictly deterministic `useCurrentFrame()` / `window.__setTime(t)` / `interpolate()` / `spring()` math (zero CSS `transition` or `Math.random()`), directly compatible with `professional-video-director`'s `render-html-motion.mjs` and Remotion.
    - **Lottie / Mobile Vectors:** Supported vector primitives only (avoid unsupported blurs, layer styles, and heavy expressions).
    - **Broadcast / Social Overlay:** Match `fps`, `Rec.709` color space, safe zones, and straight/unmatted alpha rules frozen by `professional-video-director`.
 

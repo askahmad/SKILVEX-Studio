@@ -17,8 +17,8 @@ Represent professional motion design and graphics engineering standards through 
 ### Phase 1 — Intent, Target Medium & Motion Budget
 1. Define the **purpose of each motion** before choosing curves: spatial orientation, state feedback, attention direction, or editorial storytelling—never decorative noise.
 2. Lock the target runtime and its hard constraints early:
-   - **Web / Interactive UI:** `60–120 fps`, `16.67ms` frame budget, GPU-composited properties only, mandatory `prefers-reduced-motion` fallback.
-   - **Programmatic Video (Remotion):** Strictly deterministic `useCurrentFrame()` / `interpolate()` / `spring()` math (zero CSS `transition` or `Math.random()`).
+   - **Web / Interactive UI:** `60–120 fps`, `16.67ms` frame budget, interruptible `< 200ms` micro-interactions (`scale(0.97)` active press, zero bouncy overshoot on utility controls), GSAP `matchMedia()`/`context()` cleanup, GPU-composited properties only, mandatory `prefers-reduced-motion` fallback.
+   - **Programmatic Video (Remotion / HTML-to-MP4):** Strictly deterministic `useCurrentFrame()` / `window.__setTime(t)` / `interpolate()` / `spring()` math (zero CSS `transition` or `Math.random()`), directly compatible with `professional-video-director`'s `render-html-motion.mjs` and Remotion.
    - **Lottie / Mobile Vectors:** Supported vector primitives only (avoid unsupported blurs, layer styles, and heavy expressions).
    - **Broadcast / Social Overlay:** Match `fps`, `Rec.709` color space, safe zones, and straight/unmatted alpha rules frozen by `professional-video-director`.
 
