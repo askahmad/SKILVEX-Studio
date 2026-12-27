@@ -251,7 +251,9 @@ test("professional-video-director supports speaker diarization, voice polish, co
   assert.equal(plan.stats.colorPreset, "warm-editorial");
   assert.equal(plan.stats.voicePolish, true);
   assert.ok(plan.ffmpegCommand.includes("colorbalance="));
-  assert.ok(plan.ffmpegCommand.includes("highpass=f=80"));
+  assert.ok(plan.ffmpegCommand.includes("highpass=f=85"));
+  assert.ok(plan.ffmpegCommand.includes("afftdn="));
+  assert.ok(plan.ffmpegCommand.includes("hqdn3d="));
   assert.ok(plan.musicDuckCommand.includes("sidechaincompress="));
   assert.ok(plan.proceduralSfxCommands["subtle-whoosh"].includes("lavfi"));
 });
@@ -502,14 +504,26 @@ test("professional-video-director transparent CSS3 caption compositor builds Sty
   assert.equal(dry.mode, "dry-run");
   assert.equal(dry.stylePack, "acid-night");
 
-  const paper = buildCssCaptionOverlayHtml(words, {
-    stylePack: "paper-editorial",
-    aspect: "9:16",
-    hookTitle: "Why 90% Fail",
-  });
+  const paper = buildCssCaptionOverlayHtml(
+    [
+      { word: "Watch", start: 0.1, end: 0.5 },
+      { word: "this", start: 0.52, end: 0.9 },
+      { word: "we", start: 2.9, end: 3.2 },
+      { word: "made", start: 3.22, end: 3.5 },
+      { word: "$30,000", start: 3.55, end: 4.1 },
+      { word: "fast!", start: 4.15, end: 4.6 },
+    ],
+    {
+      stylePack: "money-motion",
+      aspect: "9:16",
+      hookTitle: "How We Scaled",
+    }
+  );
   assert.equal(paper.ok, true);
-  assert.ok(paper.html.includes("Playfair Display"));
-  assert.ok(paper.html.includes("Why 90% Fail"));
+  assert.ok(paper.graphicCardCount >= 1);
+  assert.ok(paper.html.includes("stat-card"));
+  assert.ok(paper.html.includes("How We Scaled"));
+  assert.ok(paper.html.includes("$30,000"));
 });
 
 test("professional-video-director zero-prompt auto-director selects ideal Style Pack automatically from content", () => {

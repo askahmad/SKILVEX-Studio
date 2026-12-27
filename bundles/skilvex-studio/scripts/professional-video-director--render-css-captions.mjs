@@ -25,12 +25,37 @@ import { getStylePack, STYLE_PACK_NAMES } from "./professional-video-director--s
 
 const ARABIC_SCRIPT_RE = /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]/;
 
+export function extractAutoGraphicCards(phrases, { minStartSec = 2.8, maxCards = 6 } = {}) {
+  const cards = [];
+  let lastCardEnd = minStartSec;
+  for (const ph of phrases) {
+    if (cards.length >= maxCards) break;
+    if (ph.start < lastCardEnd) continue;
+    const statWord = ph.words.find((w) => /\d|\$|%|€|£/.test(w.word));
+    const pivotWord = statWord || ph.words.find((w) => w.isPivot);
+    if (!pivotWord) continue;
+    const cardStart = Math.max(minStartSec, ph.start);
+    const cardEnd = cardStart + 2.1;
+    cards.push({
+      start: +cardStart.toFixed(3),
+      end: +cardEnd.toFixed(3),
+      metric: pivotWord.word.replace(/[,.;:!?؟۔]+$/, ""),
+      label: ph.text.slice(0, 34),
+      isStat: Boolean(statWord),
+    });
+    lastCardEnd = cardEnd + 1.4;
+  }
+  return cards;
+}
+
 export function buildCssCaptionOverlayHtml(wordInput, {
   stylePack = "acid-night",
   aspect = "9:16",
   keywords = [],
   fixes = {},
   hookTitle = null,
+  graphicCards = null,
+  autoGraphicCards = true,
   showProgressBar = true,
   totalDurationSec = null,
 } = {}) {
@@ -69,11 +94,19 @@ export function buildCssCaptionOverlayHtml(wordInput, {
       ? `0 18px 48px rgba(0, 0, 0, 0.45), 0 0 42px ${th.accent}38`
       : `0 20px 55px rgba(0, 0, 0, 0.55), 0 0 28px ${th.accent}33`;
 
+  const isMetallicGold = pack.id === "money-motion";
+  const resolvedCards = Array.isArray(graphicCards)
+    ? graphicCards
+    : autoGraphicCards
+      ? extractAutoGraphicCards(phrases, { minStartSec: hookTitle ? 2.8 : 0.4 })
+      : [];
+
   const payload = JSON.stringify({
     dur,
     uppercase,
     isRtl,
     hookTitle: hookTitle ? String(hookTitle).slice(0, 56) : null,
+    cards: resolvedCards,
     phrases: phrases.map((p) => ({
       start: p.start,
       end: p.end,
@@ -95,6 +128,7 @@ export function buildCssCaptionOverlayHtml(wordInput, {
     height: layout.height,
     wordCount: words.length,
     phraseCount: phrases.length,
+    graphicCardCount: resolvedCards.length,
     durationSec: dur,
     html: `<!DOCTYPE html>
 <html lang="${isRtl ? "ur" : "en"}" dir="${isRtl ? "rtl" : "ltr"}">
@@ -151,6 +185,27 @@ export function buildCssCaptionOverlayHtml(wordInput, {
     box-shadow: ${pillShadow};
     opacity: 0; white-space: nowrap;
   }
+  .stat-card {
+    position: absolute;
+    top: ${isVertical ? 256 : 56}px;
+    left: 50%; transform: translateX(-50%) scale(0.92);
+    padding: ${isRtl ? "14px 32px 20px 32px" : "18px 34px"};
+    border-radius: ${th.paperCutout ? "10px" : "20px"};
+    background: ${pillBg};
+    border: 2px solid ${th.border};
+    box-shadow: ${pillShadow};
+    text-align: center; opacity: 0; min-width: 280px; max-width: ${isVertical ? 820 : 720}px;
+  }
+  .stat-metric {
+    font-size: ${isVertical ? 64 : 54}px; font-weight: 900; line-height: 1.05;
+    ${isMetallicGold
+      ? "background: linear-gradient(180deg, #fef08a 0%, #facc15 48%, #ca8a04 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent;"
+      : `color: ${th.accent};`}
+  }
+  .stat-label {
+    margin-top: 6px; font-size: ${isVertical ? 24 : 22}px; font-weight: 700;
+    color: ${textCol}; opacity: 0.82;
+  }
   .tok {
     display: inline-block;
     font-size: ${aspect === "16:9" ? pack.caption.fontSize169 : pack.caption.fontSize916}px;
@@ -177,12 +232,19 @@ export function buildCssCaptionOverlayHtml(wordInput, {
 <body>
   <div class="prog-track"><div class="prog-fill" id="prog"></div></div>
   <div class="hook-badge" id="hookBadge"></div>
+  <div class="stat-card" id="statCard">
+    <div class="stat-metric" id="statMetric"></div>
+    <div class="stat-label" id="statLabel"></div>
+  </div>
   <div class="cap-wrap"><div class="cap-pill" id="pill"></div></div>
 <script>
 const DATA = ${payload};
 const pill = document.getElementById('pill');
 const prog = document.getElementById('prog');
 const hookBadge = document.getElementById('hookBadge');
+const statCard = document.getElementById('statCard');
+const statMetric = document.getElementById('statMetric');
+const statLabel = document.getElementById('statLabel');
 
 window.__setTime = function(t) {
   const pct = Math.min(100, Math.max(0, (t / DATA.dur) * 100));
@@ -197,6 +259,19 @@ window.__setTime = function(t) {
     hookBadge.style.transform = 'translateX(-50%) translateY(' + ((1 - enter) * -12).toFixed(1) + 'px)';
   } else {
     hookBadge.style.opacity = '0';
+  }
+
+  const card = (DATA.cards || []).find((c) => t >= c.start && t <= c.end);
+  if (card) {
+    const cEnter = Math.min(1, (t - card.start) / 0.22);
+    const cEase = 1 - Math.pow(1 - cEnter, 3);
+    const cExit = t > card.end - 0.22 ? Math.max(0, (card.end - t) / 0.22) : 1;
+    statMetric.textContent = card.metric;
+    statLabel.textContent = card.label;
+    statCard.style.opacity = Math.min(cEase, cExit).toFixed(3);
+    statCard.style.transform = 'translateX(-50%) scale(' + (0.90 + 0.10 * cEase).toFixed(3) + ') translateY(' + ((1 - cEase) * -14).toFixed(1) + 'px)';
+  } else {
+    statCard.style.opacity = '0';
   }
 
   const ph = DATA.phrases.find((p) => t >= p.start - 0.03 && t <= p.end + 0.06);

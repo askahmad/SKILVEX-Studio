@@ -21,7 +21,13 @@ import { fileURLToPath } from "node:url";
 import { buildWaveformCutPlan, detectSilencesWithFfmpeg } from "./auto-cut-waveform.mjs";
 import { autoDirectVideo } from "./auto-director.mjs";
 import { buildKineticCaptions, escapeFfmpegFilterPath, normalizeWordTimings } from "./generate-kinetic-captions.mjs";
-import { buildEditPlan, COLOR_PRESETS, VOICE_POLISH_CHAIN } from "./plan-video-edit.mjs";
+import {
+  buildEditPlan,
+  COLOR_PRESETS,
+  VIDEO_QUALITY_ENHANCE_CHAIN,
+  VIGNETTE_STYLE_PACKS,
+  VOICE_POLISH_CHAIN,
+} from "./plan-video-edit.mjs";
 import { getStylePack, STYLE_PACK_NAMES } from "./style-packs.mjs";
 import {
   buildLoudnormPass2Filter,
@@ -96,6 +102,8 @@ export function buildPipelineManifest({
   hookTitle = null,
   colorPreset = null,
   voicePolish = true,
+  enhanceQuality = true,
+  enableTransitions = true,
   mixSfx = null,
   fontsDir = null,
   musicPath = null,
@@ -126,6 +134,8 @@ export function buildPipelineManifest({
     hookTitle,
     colorPreset: effColor,
     voicePolish,
+    enhanceQuality,
+    enableTransitions,
     mixSfx: effMixSfx,
     fontsDir: fontsDir ? path.resolve(fontsDir) : null,
     musicPath: musicPath ? path.resolve(musicPath) : null,
@@ -309,12 +319,14 @@ export function runVideoPipeline(options) {
   fs.writeFileSync(m.outputs.timelineOtio, `${JSON.stringify(plan.otio, null, 2)}\n`, "utf8");
   if (plan.fcpxml) fs.writeFileSync(m.outputs.timelineFcpxml, plan.fcpxml, "utf8");
 
-  // 4. Build FFmpeg filter_complex with array args (no shell string injection)
+  // 4. Build FFmpeg filter_complex with studio quality enhance, vignette, motion cuts & optional xfade transitions
   const tonemapChain = src.isHdr
     ? "zscale=t=linear:npl=100,format=gbrpf32le,zscale=p=bt709,tonemap=tonemap=hable:desat=0,zscale=t=bt709:m=bt709:r=tv,format=yuv420p"
     : "";
+  const qualityChain = m.enhanceQuality ? VIDEO_QUALITY_ENHANCE_CHAIN : "";
   const colorChain = COLOR_PRESETS[m.colorPreset] || "";
-  const extras = [tonemapChain, colorChain].filter(Boolean).join(",");
+  const vignetteChain = VIGNETTE_STYLE_PACKS.has(m.colorPreset) ? "vignette=PI/5" : "";
+  const extras = [tonemapChain, qualityChain, colorChain, vignetteChain].filter(Boolean).join(",");
 
   const filterParts = [];
   const concatInputs = [];
@@ -324,10 +336,10 @@ export function runVideoPipeline(options) {
     const scaledH = Math.round((m.targetHeight * s.zoomScale) / 2) * 2;
     const cropExpr =
       s.zoomScale > 1
-        ? `,scale=${scaledW}:${scaledH}:force_original_aspect_ratio=increase,crop=${m.targetWidth}:${m.targetHeight}:${s.cropX}:(ih-oh)*0.32`
-        : `,scale=${m.targetWidth}:${m.targetHeight}:force_original_aspect_ratio=increase,crop=${m.targetWidth}:${m.targetHeight}`;
+        ? `,scale=${scaledW}:${scaledH}:flags=lanczos:force_original_aspect_ratio=increase,crop=${m.targetWidth}:${m.targetHeight}:${s.cropX}:(ih-oh)*0.32`
+        : `,scale=${m.targetWidth}:${m.targetHeight}:flags=lanczos:force_original_aspect_ratio=increase,crop=${m.targetWidth}:${m.targetHeight}`;
     filterParts.push(
-      `[0:v]trim=start=${s.sourceStart}:end=${s.sourceEnd},setpts=PTS-STARTPTS${extras ? "," + extras : ""}${cropExpr},fps=${src.fps}[v${i}]`
+      `[0:v]trim=start=${s.sourceStart}:end=${s.sourceEnd},setpts=PTS-STARTPTS${extras ? "," + extras : ""}${cropExpr},fps=${src.fps},format=yuv420p[v${i}]`
     );
     const fadeOutStart = Math.max(0, +(s.durationSec - 0.015).toFixed(3));
     filterParts.push(
@@ -335,7 +347,32 @@ export function runVideoPipeline(options) {
     );
     concatInputs.push(`[v${i}][a${i}]`);
   }
-  filterParts.push(`${concatInputs.join("")}concat=n=${plan.keepSegments.length}:v=1:a=1[outv][cat_a]`);
+
+  const canXfade =
+    m.enableTransitions &&
+    plan.keepSegments.length >= 2 &&
+    plan.keepSegments.length <= 12 &&
+    plan.keepSegments.every((s) => s.durationSec >= 1.2);
+
+  if (canXfade) {
+    const transDur = 0.14;
+    let curV = "[v0]";
+    let curA = "[a0]";
+    let runningDur = plan.keepSegments[0].durationSec;
+    for (let i = 1; i < plan.keepSegments.length; i++) {
+      const offset = Math.max(0.1, +(runningDur - transDur).toFixed(3));
+      const nextV = i === plan.keepSegments.length - 1 ? "[outv]" : `[xv${i}]`;
+      const nextA = i === plan.keepSegments.length - 1 ? "[cat_a]" : `[xa${i}]`;
+      const tr = i % 2 === 1 ? "dissolve" : "smoothleft";
+      filterParts.push(`${curV}[v${i}]xfade=transition=${tr}:duration=${transDur}:offset=${offset}${nextV}`);
+      filterParts.push(`${curA}[a${i}]acrossfade=d=${transDur}:c1=tri:c2=tri${nextA}`);
+      curV = nextV;
+      curA = nextA;
+      runningDur = +(runningDur + plan.keepSegments[i].durationSec - transDur).toFixed(3);
+    }
+  } else {
+    filterParts.push(`${concatInputs.join("")}concat=n=${plan.keepSegments.length}:v=1:a=1[outv][cat_a]`);
+  }
   filterParts.push(m.voicePolish ? `[cat_a]${VOICE_POLISH_CHAIN}[outa]` : `[cat_a]anull[outa]`);
 
   runChecked(
@@ -560,6 +597,8 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
       hookTitle: getArg("--hook-title") || null,
       colorPreset: getArg("--color") || null,
       voicePolish: !args.includes("--no-voice-polish"),
+      enhanceQuality: !args.includes("--no-enhance"),
+      enableTransitions: !args.includes("--no-transitions"),
       mixSfx: args.includes("--no-sfx") ? false : args.includes("--sfx") ? true : null,
       fontsDir: getArg("--fonts-dir") || null,
       musicPath: getArg("--music") || null,

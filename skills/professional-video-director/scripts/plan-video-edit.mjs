@@ -29,7 +29,14 @@ export const COLOR_PRESETS = {
 };
 
 export const VOICE_POLISH_CHAIN =
-  "highpass=f=80,afftdn=nf=-25,deesser=i=0.35,acompressor=threshold=-18dB:ratio=3:attack=5:release=80:makeup=2,alimiter=limit=-1.0dB";
+  "highpass=f=85,lowpass=f=15000,afftdn=nr=18:nf=-30:tn=1,agate=threshold=-36dB:ratio=2.5:attack=10:release=180,deesser=i=0.4,equalizer=f=220:t=q:w=1.2:g=-2,equalizer=f=3200:t=q:w=1.5:g=2.5,acompressor=threshold=-18dB:ratio=3:attack=5:release=80:makeup=2.5,alimiter=limit=-1.0dB";
+
+export const VIDEO_QUALITY_ENHANCE_CHAIN =
+  "hqdn3d=1.4:1.4:4:4,unsharp=5:5:0.55:3:3:0.0";
+
+export const VIGNETTE_STYLE_PACKS = new Set([
+  "acid-night", "hot-mic", "money-motion", "mindset-cut", "copper-luxe", "cine-yellow", "film-35mm",
+]);
 
 export const PROCEDURAL_SFX_COMMANDS = {
   "subtle-whoosh":
@@ -60,6 +67,7 @@ export function buildEditPlan(wordInput, {
   isHdr = false,
   colorPreset,
   voicePolish,
+  enhanceQuality = true,
   silenceThresholdSec,
   breathPadSec,
   removeFillers = true,
@@ -154,7 +162,14 @@ export function buildEditPlan(wordInput, {
   let zoomed = false;
   const keepSegments = [];
   const brollCues = [];
-  const sfxCues = [];
+  const sfxCues = [
+    {
+      timeSec: 0.08,
+      type: sfxProfile.accent || "hook-hit",
+      gainDb: sfxProfile.gainDb,
+      reason: "Opening 0.5s visual hook accent",
+    },
+  ];
   const qaProbeTimes = [];
 
   const uniqueSpeakers = [...new Set(rawSegments.map((s) => s.speaker).filter(Boolean))];
@@ -188,12 +203,21 @@ export function buildEditPlan(wordInput, {
     if (pivots.length > 0) {
       const firstPivot = pivots[0];
       const offsetInSeg = Math.max(0, firstPivot.start - seg.start);
+      const cueTime = round3(timelineCursor + offsetInSeg);
       brollCues.push({
-        timeSec: round3(timelineCursor + offsetInSeg),
+        timeSec: cueTime,
         durationSec: 2.2,
         triggerWord: firstPivot.word,
         suggestion: /\d/.test(firstPivot.word) ? "Stat / UI metric overlay card" : "Contextual B-roll or graphic callout",
       });
+      if (cueTime >= 2.6 && (!sfxCues.length || cueTime - sfxCues[sfxCues.length - 1].timeSec >= 1.8)) {
+        sfxCues.push({
+          timeSec: cueTime,
+          type: /\d/.test(firstPivot.word) ? (sfxProfile.primary || "cash-hit") : (sfxProfile.primary || "soft-pop"),
+          gainDb: sfxProfile.gainDb,
+          reason: `Graphic stat/callout pop on "${firstPivot.word}"`,
+        });
+      }
     }
 
     keepSegments.push({
@@ -225,6 +249,8 @@ export function buildEditPlan(wordInput, {
     ? "zscale=t=linear:npl=100,format=gbrpf32le,zscale=p=bt709,tonemap=tonemap=hable:desat=0,zscale=t=bt709:m=bt709:r=tv,format=yuv420p"
     : "";
   const colorChain = COLOR_PRESETS[effColor] || "";
+  const qualityChain = enhanceQuality ? VIDEO_QUALITY_ENHANCE_CHAIN : "";
+  const vignetteChain = VIGNETTE_STYLE_PACKS.has(effColor) ? "vignette=PI/5" : "";
 
   const filterParts = [];
   const concatInputs = [];
@@ -234,10 +260,10 @@ export function buildEditPlan(wordInput, {
     const scaledW = Math.round((targetWidth * s.zoomScale) / 2) * 2;
     const scaledH = Math.round((targetHeight * s.zoomScale) / 2) * 2;
     const cropExpr = s.zoomScale > 1
-      ? `,scale=${scaledW}:${scaledH}:force_original_aspect_ratio=increase,crop=${targetWidth}:${targetHeight}:${s.cropX}:(ih-oh)*0.32`
-      : `,scale=${targetWidth}:${targetHeight}:force_original_aspect_ratio=increase,crop=${targetWidth}:${targetHeight}`;
+      ? `,scale=${scaledW}:${scaledH}:flags=lanczos:force_original_aspect_ratio=increase,crop=${targetWidth}:${targetHeight}:${s.cropX}:(ih-oh)*0.32`
+      : `,scale=${targetWidth}:${targetHeight}:flags=lanczos:force_original_aspect_ratio=increase,crop=${targetWidth}:${targetHeight}`;
 
-    const extras = [tonemapChain, colorChain].filter(Boolean).join(",");
+    const extras = [tonemapChain, qualityChain, colorChain, vignetteChain].filter(Boolean).join(",");
     filterParts.push(
       `[0:v]trim=start=${s.sourceStart}:end=${s.sourceEnd},setpts=PTS-STARTPTS${extras ? "," + extras : ""}${cropExpr},fps=${fps}[v${i}]`
     );
@@ -331,6 +357,7 @@ export function buildEditPlan(wordInput, {
       stylePack: pack ? pack.id : null,
       colorPreset: effColor,
       voicePolish: effVoicePolish,
+      enhanceQuality: Boolean(enhanceQuality),
       effectivePunchInScale: effectivePunchIn,
       maxCrispScaleFromSource: +maxCrispScale.toFixed(2),
     },
