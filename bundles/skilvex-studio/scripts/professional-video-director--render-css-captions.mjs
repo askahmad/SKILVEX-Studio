@@ -1,0 +1,420 @@
+#!/usr/bin/env node
+/**
+ * Transparent CSS Kinetic Caption & Callout Compositor (pycaps / Remotion-grade)
+ * for professional-video-director. Zero npm dependencies, zero outbound network.
+ *
+ * Renders genuine CSS3 captions — frosted glass pills, rounded corners, glowing
+ * neon word highlights, progress bar, spring pop, and optional stat callouts —
+ * on a 100% transparent RGBA background via local Chrome CDP (omitBackground: true)
+ * and composites them directly over ANY raw video via FFmpeg overlay!
+ */
+import { spawn, spawnSync } from "node:child_process";
+import fs from "node:fs";
+import http from "node:http";
+import os from "node:os";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import {
+  applyTranscriptFixes,
+  ASPECT_LAYOUTS,
+  chunkWordsIntoPhrases,
+  normalizeWordTimings,
+} from "./professional-video-director--generate-kinetic-captions.mjs";
+import { detectBrowserBinary } from "./professional-video-director--render-html-motion.mjs";
+import { getStylePack, STYLE_PACK_NAMES } from "./professional-video-director--style-packs.mjs";
+
+const ARABIC_SCRIPT_RE = /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]/;
+
+export function buildCssCaptionOverlayHtml(wordInput, {
+  stylePack = "acid-night",
+  aspect = "9:16",
+  keywords = [],
+  fixes = {},
+  showProgressBar = true,
+  totalDurationSec = null,
+} = {}) {
+  const pack = getStylePack(stylePack);
+  const layout = ASPECT_LAYOUTS[aspect];
+  if (!layout) throw new Error(`Unknown aspect "${aspect}". Valid: ${Object.keys(ASPECT_LAYOUTS).join(", ")}`);
+
+  const rawWords = normalizeWordTimings(wordInput);
+  const { words } = applyTranscriptFixes(rawWords, fixes);
+  const isRtl = words.some((w) => ARABIC_SCRIPT_RE.test(w.word));
+  const phrases = chunkWordsIntoPhrases(words, {
+    maxWords: pack.caption.maxWords,
+    maxChars: layout.maxChars,
+    keywords,
+  });
+
+  const dur = totalDurationSec || (words.length ? words[words.length - 1].end + 0.4 : 5.0);
+  const th = pack.htmlTheme;
+  const isVertical = aspect === "9:16";
+  const uppercase = isRtl ? false : pack.caption.uppercase;
+  const isLightPill = pack.id === "tech-flash";
+  const isCentered = pack.caption.alignment === 5;
+
+  const pillBg = isLightPill ? "rgba(255, 255, 255, 0.94)" : th.surface;
+  const textCol = isLightPill ? "#0f172a" : th.text;
+
+  const payload = JSON.stringify({
+    dur,
+    uppercase,
+    isRtl,
+    phrases: phrases.map((p) => ({
+      start: p.start,
+      end: p.end,
+      words: p.words.map((w) => ({
+        word: uppercase ? w.word.toUpperCase() : w.word,
+        start: w.start,
+        end: w.end,
+        isPivot: w.isPivot,
+      })),
+    })),
+  });
+
+  return {
+    ok: words.length > 0,
+    stylePack: pack.id,
+    aspect,
+    rtl: isRtl,
+    width: layout.width,
+    height: layout.height,
+    wordCount: words.length,
+    phraseCount: phrases.length,
+    durationSec: dur,
+    html: `<!DOCTYPE html>
+<html lang="${isRtl ? "ur" : "en"}" dir="${isRtl ? "rtl" : "ltr"}">
+<head>
+<meta charset="utf-8" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: ${layout.width}px; height: ${layout.height}px; overflow: hidden;
+    background: transparent !important;
+    font-family: ${isRtl ? "'Noto Nastaliq Urdu', " : ""}${th.fontHeading};
+  }
+  .prog-track {
+    display: ${showProgressBar ? "block" : "none"};
+    position: absolute;
+    top: ${isVertical ? 204 : 0}px;
+    left: ${isVertical ? 60 : 0}px;
+    right: ${isVertical ? 60 : 0}px;
+    height: 6px; border-radius: 999px;
+    background: rgba(255, 255, 255, 0.18); overflow: hidden;
+  }
+  .prog-fill {
+    height: 100%; width: 0%;
+    background: linear-gradient(90deg, ${th.accent}, ${th.secondary});
+  }
+  .cap-wrap {
+    position: absolute;
+    left: ${layout.marginL}px;
+    right: ${layout.marginR}px;
+    ${isCentered ? "top: 50%; transform: translateY(-50%);" : `bottom: ${layout.marginV}px;`}
+    display: flex; justify-content: center; align-items: center;
+  }
+  .cap-pill {
+    display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center;
+    gap: ${isRtl ? "18px" : "14px"};
+    padding: ${isRtl ? "12px 34px 20px 34px" : "18px 32px"};
+    border-radius: 22px;
+    background: ${pillBg};
+    border: 2px solid ${th.border};
+    box-shadow: 0 20px 55px rgba(0, 0, 0, 0.55), 0 0 28px ${th.accent}33;
+    opacity: 0;
+    transform: scale(0.92) translateY(10px);
+  }
+  .tok {
+    display: inline-block;
+    font-size: ${aspect === "16:9" ? pack.caption.fontSize169 : pack.caption.fontSize916}px;
+    font-weight: 800;
+    font-style: ${!isRtl && pack.caption.italic ? "italic" : "normal"};
+    line-height: ${isRtl ? 1.65 : 1.15};
+    color: ${textCol};
+    opacity: 0.72;
+    text-shadow: ${isLightPill ? "none" : "0 4px 18px rgba(0,0,0,0.65)"};
+  }
+  .tok.pivot { color: ${th.secondary}; opacity: 0.94; }
+  .tok.active {
+    color: ${th.accent};
+    opacity: 1;
+    transform: scale(${isRtl ? 1.04 : 1.12});
+    text-shadow: 0 0 26px ${th.accent}88, 0 4px 18px rgba(0,0,0,0.6);
+  }
+</style>
+</head>
+<body>
+  <div class="prog-track"><div class="prog-fill" id="prog"></div></div>
+  <div class="cap-wrap"><div class="cap-pill" id="pill"></div></div>
+<script>
+const DATA = ${payload};
+const pill = document.getElementById('pill');
+const prog = document.getElementById('prog');
+
+window.__setTime = function(t) {
+  const pct = Math.min(100, Math.max(0, (t / DATA.dur) * 100));
+  prog.style.width = pct.toFixed(2) + '%';
+
+  const ph = DATA.phrases.find((p) => t >= p.start - 0.03 && t <= p.end + 0.06);
+  if (!ph) {
+    pill.style.opacity = '0';
+    pill.innerHTML = '';
+    return;
+  }
+
+  const localT = Math.max(0, t - ph.start);
+  const pop = Math.min(1, localT / 0.11);
+  const ease = 1 - Math.pow(1 - pop, 3);
+  const sc = 0.90 + 0.10 * ease;
+  const ty = (1 - ease) * 12;
+  pill.style.opacity = ease.toFixed(3);
+  pill.style.transform = 'scale(' + sc.toFixed(3) + ') translateY(' + ty.toFixed(1) + 'px)';
+
+  let activeIdx = ph.words.findIndex((w) => t >= w.start && t <= w.end);
+  if (activeIdx === -1) {
+    activeIdx = ph.words.reduce((best, w, i) => (t >= w.start ? i : best), 0);
+  }
+
+  pill.innerHTML = ph.words
+    .map((w, i) => {
+      const cls = ['tok'];
+      if (w.isPivot) cls.push('pivot');
+      if (i === activeIdx) cls.push('active');
+      return '<span class="' + cls.join(' ') + '">' + w.word + '</span>';
+    })
+    .join(' ');
+};
+</script>
+</body>
+</html>`,
+  };
+}
+
+function launchBrowser(chromeBin, width, height) {
+  return new Promise((resolve, reject) => {
+    const userDir = fs.mkdtempSync(path.join(os.tmpdir(), "skilvex-csscap-"));
+    const proc = spawn(
+      chromeBin,
+      [
+        "--headless=new",
+        "--disable-gpu",
+        "--no-sandbox",
+        "--hide-scrollbars",
+        `--window-size=${width},${height}`,
+        "--remote-debugging-port=0",
+        `--user-data-dir=${userDir}`,
+        "about:blank",
+      ],
+      { stdio: ["ignore", "pipe", "pipe"] }
+    );
+    let stderrBuf = "";
+    const timer = setTimeout(() => {
+      proc.kill();
+      reject(new Error("Timed out waiting for Chrome DevTools WebSocket."));
+    }, 15000);
+    proc.stderr.on("data", (chunk) => {
+      stderrBuf += chunk.toString("utf8");
+      const m = stderrBuf.match(/DevTools listening on (ws:\/\/127\.0\.0\.1:\d+\/devtools\/browser\/[^\s]+)/);
+      if (m) {
+        clearTimeout(timer);
+        resolve({ proc, wsUrl: m[1], userDir });
+      }
+    });
+    proc.on("error", (err) => {
+      clearTimeout(timer);
+      reject(err);
+    });
+  });
+}
+
+export async function burnCssCaptionsOverVideo({
+  videoPath,
+  wordInput,
+  outPath,
+  stylePack = "acid-night",
+  aspect = "9:16",
+  fps = 30,
+  keywords = [],
+  fixes = {},
+  chromePath = null,
+  dryRun = false,
+} = {}) {
+  const browserBin = detectBrowserBinary(chromePath);
+  const absVideo = path.resolve(videoPath);
+  const absOut = path.resolve(outPath || "css_captioned.mp4");
+
+  let durationSec = 5.0;
+  if (!dryRun && fs.existsSync(absVideo)) {
+    const pr = spawnSync(
+      "ffprobe",
+      ["-v", "error", "-show_entries", "format=duration", "-of", "default=noprint_wrappers=1:nokey=1", absVideo],
+      { encoding: "utf8" }
+    );
+    if (pr.status === 0 && Number(pr.stdout.trim()) > 0) {
+      durationSec = Number(pr.stdout.trim());
+    }
+  }
+
+  const compiled = buildCssCaptionOverlayHtml(wordInput, {
+    stylePack,
+    aspect,
+    keywords,
+    fixes,
+    totalDurationSec: durationSec,
+  });
+
+  if (dryRun) {
+    return {
+      ok: compiled.ok,
+      mode: "dry-run",
+      browserDetected: browserBin,
+      stylePack: compiled.stylePack,
+      aspect: compiled.aspect,
+      wordCount: compiled.wordCount,
+      phraseCount: compiled.phraseCount,
+      outPath: absOut,
+    };
+  }
+
+  if (!fs.existsSync(absVideo)) throw new Error(`Video not found: ${absVideo}`);
+  if (!browserBin) throw new Error("No Chrome/Edge/Chromium binary found for CSS caption compositing.");
+
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "skilvex-caphtml-"));
+  fs.writeFileSync(path.join(tmpDir, "overlay.html"), compiled.html, "utf8");
+
+  const server = await new Promise((resolve) => {
+    const s = http.createServer((req, res) => {
+      res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
+      fs.createReadStream(path.join(tmpDir, "overlay.html")).pipe(res);
+    });
+    s.listen(0, "127.0.0.1", () => resolve(s));
+  });
+  const port = server.address().port;
+  const { proc: chrome, wsUrl, userDir } = await launchBrowser(browserBin, compiled.width, compiled.height);
+
+  try {
+    const ws = new WebSocket(wsUrl);
+    await new Promise((res, rej) => { ws.onopen = res; ws.onerror = rej; });
+    let msgId = 0;
+    const pending = new Map();
+    ws.onmessage = (ev) => {
+      const m = JSON.parse(ev.data);
+      if (m.id && pending.has(m.id)) {
+        const { resolve, reject } = pending.get(m.id);
+        pending.delete(m.id);
+        if (m.error) reject(new Error(m.error.message));
+        else resolve(m.result);
+      }
+    };
+    const send = (method, params = {}, sessionId = undefined) =>
+      new Promise((resolve, reject) => {
+        const id = ++msgId;
+        pending.set(id, { resolve, reject });
+        ws.send(JSON.stringify(sessionId ? { id, method, params, sessionId } : { id, method, params }));
+      });
+
+    const { targetId } = await send("Target.createTarget", { url: `http://127.0.0.1:${port}/overlay.html` });
+    const { sessionId } = await send("Target.attachToTarget", { targetId, flatten: true });
+    await send("Emulation.setDeviceMetricsOverride", {
+      width: compiled.width,
+      height: compiled.height,
+      deviceScaleFactor: 1,
+      mobile: false,
+    }, sessionId);
+    await send("Emulation.setDefaultBackgroundColorOverride", { color: { r: 0, g: 0, b: 0, a: 0 } }, sessionId);
+    await send("Page.enable", {}, sessionId);
+    await new Promise((r) => setTimeout(r, 700));
+    await send("Runtime.evaluate", { expression: "document.fonts.ready", awaitPromise: true }, sessionId);
+
+    const totalFrames = Math.max(1, Math.ceil(durationSec * fps));
+    fs.mkdirSync(path.dirname(absOut), { recursive: true });
+    const ff = spawn(
+      "ffmpeg",
+      [
+        "-y",
+        "-i", absVideo,
+        "-f", "image2pipe", "-vcodec", "png", "-r", String(fps), "-i", "-",
+        "-filter_complex", "[0:v][1:v]overlay=0:0:shortest=1[vout]",
+        "-map", "[vout]", "-map", "0:a?",
+        "-c:v", "libx264", "-profile:v", "high", "-level", "4.2", "-pix_fmt", "yuv420p", "-crf", "18", "-movflags", "+faststart",
+        "-c:a", "copy",
+        absOut,
+      ],
+      { stdio: ["pipe", "ignore", "pipe"] }
+    );
+    let ffErr = "";
+    ff.stderr.on("data", (d) => { ffErr += d.toString("utf8"); });
+
+    for (let f = 0; f < totalFrames; f++) {
+      const t = f / fps;
+      await send("Runtime.evaluate", { expression: `window.__setTime(${t.toFixed(4)})` }, sessionId);
+      const shot = await send("Page.captureScreenshot", { format: "png", omitBackground: true }, sessionId);
+      const buf = Buffer.from(shot.data, "base64");
+      if (!ff.stdin.write(buf)) {
+        await new Promise((r) => ff.stdin.once("drain", r));
+      }
+    }
+    ff.stdin.end();
+    const exitCode = await new Promise((r) => ff.on("close", r));
+    ws.close();
+    if (exitCode !== 0) throw new Error(`ffmpeg overlay exited ${exitCode}: ${ffErr.split(/\r?\n/).slice(-10).join("\n")}`);
+
+    return {
+      ok: true,
+      mode: "composited",
+      stylePack: compiled.stylePack,
+      outPath: absOut,
+      totalFrames,
+      sizeBytes: fs.statSync(absOut).size,
+    };
+  } finally {
+    chrome.kill();
+    server.close();
+    try { fs.rmSync(userDir, { recursive: true, force: true }); } catch {}
+    try { fs.rmSync(tmpDir, { recursive: true, force: true }); } catch {}
+  }
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const args = process.argv.slice(2);
+  if (args.length === 0 || args.includes("--help")) {
+    console.log(
+      `Usage: node render-css-captions.mjs --video input.mp4 --transcript words.json|subs.srt --out captioned.mp4 [--style ${STYLE_PACK_NAMES.join("|")}] [--aspect 9:16|16:9|4:5] [--fps 30] [--fixes fixes.json] [--keywords a,b] [--dry-run]`
+    );
+    process.exit(0);
+  }
+  const getArg = (flag) => {
+    const i = args.indexOf(flag);
+    return i !== -1 ? args[i + 1] : undefined;
+  };
+  const videoPath = getArg("--video");
+  const transcriptPath = getArg("--transcript");
+  if (!videoPath || !transcriptPath) {
+    console.error("Missing required --video and --transcript");
+    process.exit(2);
+  }
+  const raw = fs.readFileSync(path.resolve(transcriptPath), "utf8");
+  const parsed = transcriptPath.toLowerCase().endsWith(".json") ? JSON.parse(raw) : raw;
+  const fixesFile = getArg("--fixes");
+  const fixes = fixesFile ? JSON.parse(fs.readFileSync(path.resolve(fixesFile), "utf8")) : {};
+
+  burnCssCaptionsOverVideo({
+    videoPath,
+    wordInput: parsed,
+    outPath: getArg("--out") || "css_captioned.mp4",
+    stylePack: getArg("--style") || "acid-night",
+    aspect: getArg("--aspect") || "9:16",
+    fps: Number(getArg("--fps") || 30),
+    keywords: (getArg("--keywords") || "").split(",").map((s) => s.trim()).filter(Boolean),
+    fixes,
+    dryRun: args.includes("--dry-run"),
+  })
+    .then((res) => {
+      console.log(JSON.stringify(res, null, 2));
+      if (!res.ok) process.exit(1);
+    })
+    .catch((err) => {
+      console.error(JSON.stringify({ ok: false, error: err.message }, null, 2));
+      process.exit(1);
+    });
+}

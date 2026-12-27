@@ -71,3 +71,49 @@ node scripts/render-html-motion.mjs \
 ```
 
 **Voiceover Tip:** For broadcast-grade narration in English or Urdu (`ur-PK`), avoid robotic system TTS—prefer studio neural TTS (e.g., Gemini TTS `Charon` / `Kore` or recorded mic audio), align captions tightly to actual speech islands, and master to `-14.0 LUFS / -1.0 dBTP`.
+
+---
+
+## 4. Transparent CSS3 Kinetic Caption Compositor (`scripts/render-css-captions.mjs`)
+
+Inspired by `pycaps` and Remotion — renders **genuine CSS3 frosted-glass rounded pills, neon active-word glow, spring scale-pop, top progress bar, and RTL Urdu Nastaliq support** on a 100% transparent RGBA background via Chrome CDP (`omitBackground: true`) and composites directly onto real video via FFmpeg `overlay=0:0:shortest=1`:
+
+```sh
+# Standalone CSS3 caption burn-in over any raw video (zero npm deps)
+node scripts/render-css-captions.mjs \
+  --video rough.mp4 --transcript words.json \
+  --style acid-night --aspect 9:16 --out final_css_captioned.mp4
+
+# Or directly inside the one-command pipeline:
+node scripts/run-video-pipeline.mjs \
+  --video raw.mp4 --transcript subs.srt --style glass-vox --caption-engine css --work ./edit_work
+```
+
+---
+
+## 5. Transcript-Free Waveform Auto-Editor & FCPXML v1.10 (`scripts/auto-cut-waveform.mjs`)
+
+Inspired by `WyattBlue/auto-editor` — works **even without Whisper or any transcript file** by detecting dead air directly via FFmpeg `silencedetect`, cutting with `80ms` breath pads + `15ms` audio fades + motivated punch-ins + Style Pack color grade, and exporting native **Final Cut Pro `.fcpxml` v1.10** (compatible with Final Cut Pro and DaVinci Resolve Free):
+
+```sh
+node scripts/auto-cut-waveform.mjs \
+  --video raw.mp4 --style hot-mic --noise -32 --min-silence 0.35 \
+  --write-fcpxml edit.fcpxml --out cut.mp4 --execute
+```
+
+---
+
+## 6. Multi-Clip Montage, B-Roll Cutaways, Speed Ramps & BPM Beat-Sync (`scripts/compose-timeline.mjs`)
+
+Inspired by `OpenMontage`, `video-shotcraft`, and `video-editing-skill` — compiles declarative multi-clip edits with FFmpeg `xfade` + `acrossfade` transitions, full-screen or Picture-in-Picture B-roll cutaways (preserving A-roll audio underneath for true L/J-cuts), chained `atempo` speed ramps (`0.25x–4.0x`), and exact **BPM Beat-Sync** cut grids:
+
+```sh
+# Quick beat-synced montage with smooth transitions
+node scripts/compose-timeline.mjs \
+  --clips clip1.mp4,clip2.mp4,clip3.mp4 \
+  --transition smoothleft --bpm 124 --style tech-flash --aspect 9:16 --out montage.mp4 --execute
+
+# Or from a declarative timeline.json with B-roll PiP/cutaways & speed ramps
+node scripts/compose-timeline.mjs --spec timeline.json --execute
+```
+

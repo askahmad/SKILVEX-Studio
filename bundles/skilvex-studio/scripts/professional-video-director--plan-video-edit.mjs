@@ -14,6 +14,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { buildFcpxml } from "./professional-video-director--auto-cut-waveform.mjs";
 import { isPivotWord, normalizeWordTimings } from "./professional-video-director--generate-kinetic-captions.mjs";
 import { getStylePack, STYLE_PACKS } from "./professional-video-director--style-packs.mjs";
 
@@ -306,6 +307,16 @@ export function buildEditPlan(wordInput, {
     (t, idx) => `ffmpeg -y -ss ${t} -i "${outputFile}" -vframes 1 "qa_frame_${String(idx + 1).padStart(2, "0")}.png"`
   );
 
+  const fcpxml = buildFcpxml({
+    projectName: path.basename(outputFile, path.extname(outputFile)),
+    inputFile,
+    keepSegments,
+    width: targetWidth,
+    height: targetHeight,
+    fps,
+    sourceDurationSec: originalDurationSec,
+  });
+
   return {
     ok: true,
     stats: {
@@ -334,6 +345,7 @@ export function buildEditPlan(wordInput, {
     verifyCommands,
     loudnormPass1Command: `ffmpeg -i "${outputFile}" -vn -af "loudnorm=I=-14:LRA=11:tp=-1.0:print_format=json" -f null -`,
     otio,
+    fcpxml,
   };
 }
 
@@ -380,6 +392,9 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const otioPath = getArg("--write-otio");
   if (otioPath && plan.otio) fs.writeFileSync(path.resolve(otioPath), `${JSON.stringify(plan.otio, null, 2)}\n`, "utf8");
 
+  const fcpxmlPath = getArg("--write-fcpxml");
+  if (fcpxmlPath && plan.fcpxml) fs.writeFileSync(path.resolve(fcpxmlPath), plan.fcpxml, "utf8");
+
   console.log(
     JSON.stringify(
       {
@@ -390,6 +405,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
         qaProbeTimes: plan.qaProbeTimes || [],
         writtenPlan: planPath || null,
         writtenOtio: otioPath || null,
+        writtenFcpxml: fcpxmlPath || null,
       },
       null,
       2

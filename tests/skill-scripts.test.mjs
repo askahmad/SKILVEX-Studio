@@ -16,6 +16,9 @@ import { remappedWordsForEditedTimeline, runVideoPipeline } from "../skills/prof
 import { getStylePack, STYLE_PACK_NAMES } from "../skills/professional-video-director/scripts/style-packs.mjs";
 import { extractViralClips } from "../skills/professional-video-director/scripts/extract-viral-clips.mjs";
 import { buildMotionTemplateHtml, renderHtmlMotion } from "../skills/professional-video-director/scripts/render-html-motion.mjs";
+import { buildFcpxml, buildWaveformCutPlan, parseSilenceDetectLog } from "../skills/professional-video-director/scripts/auto-cut-waveform.mjs";
+import { compileTimelineSpec, generateBeatGrid } from "../skills/professional-video-director/scripts/compose-timeline.mjs";
+import { buildCssCaptionOverlayHtml, burnCssCaptionsOverVideo } from "../skills/professional-video-director/scripts/render-css-captions.mjs";
 import { analyzeDiffRisk } from "../skills/code-reviewer/scripts/review-diff-risk.mjs";
 import { lintDockerfile } from "../skills/devops-cloud-architect/scripts/lint-dockerfile.mjs";
 import { auditSecurityConfig } from "../skills/security-auditor/scripts/audit-security-config.mjs";
@@ -402,6 +405,86 @@ test("professional-video-director HTML motion renderer generates Style Pack temp
   assert.equal(dry.ok, true);
   assert.equal(dry.mode, "dry-run");
   assert.equal(dry.totalFrames, 300);
+});
+
+test("professional-video-director waveform auto-cutter parses silencedetect logs and exports FCPXML v1.10", () => {
+  const log = [
+    "[silencedetect @ 0x1] silence_start: 1.500",
+    "[silencedetect @ 0x1] silence_end: 3.100 | silence_duration: 1.600",
+    "[silencedetect @ 0x1] silence_start: 5.000",
+    "[silencedetect @ 0x1] silence_end: 6.200 | silence_duration: 1.200",
+  ].join("\n");
+  const { silences } = parseSilenceDetectLog(log);
+  assert.equal(silences.length, 2);
+
+  const plan = buildWaveformCutPlan({
+    silences,
+    totalDurationSec: 8.0,
+    inputFile: "raw.mp4",
+    stylePack: "hot-mic",
+    aspect: "9:16",
+  });
+  assert.equal(plan.ok, true);
+  assert.equal(plan.stats.silencesRemoved, 2);
+  assert.ok(plan.stats.savedSeconds > 2.0);
+  assert.ok(plan.fcpxml.includes('<fcpxml version="1.10">'));
+  assert.ok(plan.fcpxml.includes("<spine>"));
+
+  const xml = buildFcpxml({ projectName: "demo", inputFile: "raw.mp4", keepSegments: plan.keepSegments });
+  assert.ok(xml.includes("FFVideoFormat1080x1920p30"));
+});
+
+test("professional-video-director timeline composer builds BPM beat grid, xfade transitions, speed ramps, and B-roll overlays", () => {
+  const grid = generateBeatGrid({ bpm: 120, durationSec: 10, barsPerCut: 2 });
+  assert.equal(grid.beatDurationSec, 0.5);
+  assert.equal(grid.cutIntervalSec, 1.0);
+  assert.equal(grid.beats.length, 10);
+
+  const compiled = compileTimelineSpec({
+    clips: [
+      { file: "a.mp4", start: 0, end: 4, speed: 1.0 },
+      { file: "b.mp4", start: 0, end: 6, speed: 2.5 },
+    ],
+    broll: [
+      { file: "demo_ui.mp4", atSec: 1.5, durationSec: 2.0, mode: "pip" },
+    ],
+    transition: "smoothleft",
+    transitionDurationSec: 0.4,
+    bpm: 124,
+    stylePack: "tech-flash",
+    aspect: "9:16",
+  });
+  assert.equal(compiled.ok, true);
+  assert.ok(compiled.filterComplex.includes("xfade=transition=smoothleft"));
+  assert.ok(compiled.filterComplex.includes("acrossfade="));
+  assert.ok(compiled.filterComplex.includes("atempo=2.0,atempo=1.2500"));
+  assert.ok(compiled.filterComplex.includes("overlay=(W-w)/2:"));
+  assert.ok(compiled.beatGrid.bpm === 124);
+});
+
+test("professional-video-director transparent CSS3 caption compositor builds Style Pack RGBA overlay and dry-run plan", async () => {
+  const words = [
+    { word: "Watch", start: 0.1, end: 0.5 },
+    { word: "this", start: 0.52, end: 0.9 },
+    { word: "10x", start: 0.95, end: 1.4 },
+    { word: "upgrade!", start: 1.45, end: 2.0 },
+  ];
+  const ov = buildCssCaptionOverlayHtml(words, { stylePack: "glass-vox", aspect: "9:16" });
+  assert.equal(ov.ok, true);
+  assert.ok(ov.html.includes("background: transparent !important"));
+  assert.ok(ov.html.includes("window.__setTime"));
+  assert.ok(ov.html.includes("border-radius: 22px"));
+
+  const dry = await burnCssCaptionsOverVideo({
+    videoPath: "raw.mp4",
+    wordInput: words,
+    outPath: "css_out.mp4",
+    stylePack: "acid-night",
+    dryRun: true,
+  });
+  assert.equal(dry.ok, true);
+  assert.equal(dry.mode, "dry-run");
+  assert.equal(dry.stylePack, "acid-night");
 });
 
 test("motion-graphics-expert easing validator rejects layout-thrashing CSS and slow exits", () => {

@@ -1,6 +1,6 @@
 {
   "skill": "professional-video-director",
-  "version": "0.8.0",
+  "version": "0.9.0",
   "scenarios": [
     {
       "id": "PVD-01",
@@ -264,6 +264,35 @@
       "mustAvoid": [
         "Cutting viral clips mid-sentence or overlapping clip windows",
         "Claiming an MP4 rendered without actually running the renderer"
+      ]
+    },
+    {
+      "id": "PVD-10",
+      "title": "Pycaps-grade transparent CSS3 captions, transcript-free waveform cut, FCPXML, and BPM beat-sync B-roll montage",
+      "category": "core-workflow",
+      "platforms": ["claude-code", "gemini-cli", "codex"],
+      "prompt": "Auto-cut dead air from my raw clip without Whisper and export Final Cut Pro FCPXML, assemble 3 B-roll clips synced to 124 BPM with smoothleft xfade transitions, and composite transparent CSS3 frosted-glass captions over the video.",
+      "environmentContext": {
+        "hasFilesystem": true,
+        "hasShell": true,
+        "installedSkills": ["professional-video-director"]
+      },
+      "expectedWorkflowSteps": [
+        "Viral Clip Extraction, Waveform Cutting, Multi-Take & Cut Plan Gate",
+        "Multi-Clip Montage, B-Roll Cutaways, Beat-Sync & HTML Motion Promos",
+        "Kinetic Captions (`CSS3` Transparent Compositor / `ASS` / `Remotion`) & Audio Mastering"
+      ],
+      "requiredReferences": [
+        "references/style-packs-and-motion-engines.md"
+      ],
+      "mustInclude": [
+        "scripts/auto-cut-waveform.mjs exporting native .fcpxml v1.10 without requiring Whisper",
+        "scripts/compose-timeline.mjs compiling xfade transitions, B-roll overlays, and 124 BPM beat grid",
+        "scripts/render-css-captions.mjs (or --caption-engine css) compositing transparent RGBA CSS3 captions over footage"
+      ],
+      "mustAvoid": [
+        "Crashing when no transcript or whisperx exists",
+        "Falling back to plain unstyled subtitles when frosted-glass CSS captions were requested"
       ]
     }
   ]

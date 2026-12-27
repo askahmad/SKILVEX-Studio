@@ -18,6 +18,7 @@ import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { buildWaveformCutPlan, detectSilencesWithFfmpeg } from "./auto-cut-waveform.mjs";
 import { buildKineticCaptions, escapeFfmpegFilterPath, normalizeWordTimings } from "./generate-kinetic-captions.mjs";
 import { buildEditPlan, COLOR_PRESETS, VOICE_POLISH_CHAIN } from "./plan-video-edit.mjs";
 import { getStylePack, STYLE_PACK_NAMES } from "./style-packs.mjs";
@@ -90,6 +91,7 @@ export function buildPipelineManifest({
   aspect = "9:16",
   stylePack = null,
   preset = null,
+  captionEngine = "ass",
   colorPreset = null,
   voicePolish = true,
   mixSfx = null,
@@ -117,6 +119,7 @@ export function buildPipelineManifest({
     targetHeight,
     stylePack: pack ? pack.id : null,
     preset: effPreset,
+    captionEngine,
     colorPreset: effColor,
     voicePolish,
     mixSfx: effMixSfx,
@@ -128,6 +131,7 @@ export function buildPipelineManifest({
     outputs: {
       planJson: path.join(absWork, "plan.json"),
       timelineOtio: path.join(absWork, "timeline.otio"),
+      timelineFcpxml: path.join(absWork, "timeline.fcpxml"),
       captionsAss: path.join(absWork, "captions.ass"),
       captionsRemotionJson: path.join(absWork, "captions.remotion.json"),
       roughMp4: path.join(absWork, "01_rough_cut.mp4"),
@@ -224,7 +228,40 @@ export function runVideoPipeline(options) {
     }
     transcriptInput = JSON.parse(fs.readFileSync(generatedJson, "utf8"));
   } else {
-    throw new Error("No --transcript provided and whisperx is not installed. Pass --transcript words.json|subs.srt or run: pip install whisperx");
+    // Graceful auto-editor fallback: cut dead air via audio waveform silencedetect when no transcript/whisperx exists
+    const { totalDurationSec, silences } = detectSilencesWithFfmpeg(m.videoPath);
+    const wavePlan = buildWaveformCutPlan({
+      silences,
+      totalDurationSec,
+      inputFile: m.videoPath,
+      outputFile: m.outputs.finalMp4,
+      stylePack: m.stylePack,
+      aspect: m.aspect,
+      fps: src.fps,
+      voicePolish: m.voicePolish,
+      colorPreset: m.colorPreset,
+    });
+    fs.writeFileSync(m.outputs.planJson, `${JSON.stringify(wavePlan, null, 2)}\n`, "utf8");
+    fs.writeFileSync(m.outputs.timelineFcpxml, wavePlan.fcpxml, "utf8");
+    runChecked(
+      "ffmpeg",
+      [
+        "-y", "-i", m.videoPath,
+        "-filter_complex", wavePlan.filterComplex,
+        "-map", "[outv]", "-map", "[outa]",
+        "-c:v", "libx264", "-profile:v", "high", "-level", "4.2", "-pix_fmt", "yuv420p", "-crf", "18", "-movflags", "+faststart",
+        "-c:a", "aac", "-b:a", "256k", "-ar", "48000",
+        m.outputs.finalMp4,
+      ],
+      "ffmpeg waveform auto-cut"
+    );
+    return {
+      ok: true,
+      mode: "waveform-fallback-executed",
+      note: "No --transcript or whisperx found; executed waveform silence-cut fallback + FCPXML export.",
+      stats: wavePlan.stats,
+      outputs: m.outputs,
+    };
   }
 
   const fixes = m.fixesPath && fs.existsSync(m.fixesPath) ? JSON.parse(fs.readFileSync(m.fixesPath, "utf8")) : {};
@@ -249,6 +286,7 @@ export function runVideoPipeline(options) {
   }
   fs.writeFileSync(m.outputs.planJson, `${JSON.stringify(plan, null, 2)}\n`, "utf8");
   fs.writeFileSync(m.outputs.timelineOtio, `${JSON.stringify(plan.otio, null, 2)}\n`, "utf8");
+  if (plan.fcpxml) fs.writeFileSync(m.outputs.timelineFcpxml, plan.fcpxml, "utf8");
 
   // 4. Build FFmpeg filter_complex with array args (no shell string injection)
   const tonemapChain = src.isHdr
@@ -385,20 +423,42 @@ export function runVideoPipeline(options) {
     preCaptionVideo = m.outputs.mixedMp4;
   }
 
-  // 8. Burn kinetic ASS captions (Windows/POSIX escaped filter path + optional fontsdir)
-  const assEscaped = escapeFfmpegFilterPath(m.outputs.captionsAss);
-  const fontsOpt = m.fontsDir && fs.existsSync(m.fontsDir) ? `:fontsdir='${escapeFfmpegFilterPath(m.fontsDir)}'` : "";
-  runChecked(
-    "ffmpeg",
-    [
-      "-y", "-i", preCaptionVideo,
-      "-vf", `ass='${assEscaped}'${fontsOpt}`,
-      "-c:v", "libx264", "-profile:v", "high", "-level", "4.2", "-pix_fmt", "yuv420p", "-crf", "18", "-movflags", "+faststart",
-      "-c:a", "copy",
-      m.outputs.finalMp4,
-    ],
-    "ffmpeg caption burn-in"
-  );
+  // 8. Burn kinetic captions (CSS transparent compositor OR ultra-fast FFmpeg libass)
+  if (m.captionEngine === "css") {
+    const scriptDir = path.dirname(fileURLToPath(import.meta.url));
+    const directCss = path.join(scriptDir, "render-css-captions.mjs");
+    const cssScript = fs.existsSync(directCss)
+      ? directCss
+      : path.join(scriptDir, "professional-video-director--render-css-captions.mjs");
+    const editedWordsJson = path.join(m.workDir, "edited_words.json");
+    fs.writeFileSync(editedWordsJson, `${JSON.stringify(captionInput, null, 2)}\n`, "utf8");
+    const cssArgs = [
+      cssScript,
+      "--video", preCaptionVideo,
+      "--transcript", editedWordsJson,
+      "--out", m.outputs.finalMp4,
+      "--style", m.stylePack || "acid-night",
+      "--aspect", m.aspect,
+      "--fps", String(src.fps),
+    ];
+    if (m.fixesPath) cssArgs.push("--fixes", m.fixesPath);
+    if (m.keywords.length > 0) cssArgs.push("--keywords", m.keywords.join(","));
+    runChecked(process.execPath, cssArgs, "css transparent caption compositor");
+  } else {
+    const assEscaped = escapeFfmpegFilterPath(m.outputs.captionsAss);
+    const fontsOpt = m.fontsDir && fs.existsSync(m.fontsDir) ? `:fontsdir='${escapeFfmpegFilterPath(m.fontsDir)}'` : "";
+    runChecked(
+      "ffmpeg",
+      [
+        "-y", "-i", preCaptionVideo,
+        "-vf", `ass='${assEscaped}'${fontsOpt}`,
+        "-c:v", "libx264", "-profile:v", "high", "-level", "4.2", "-pix_fmt", "yuv420p", "-crf", "18", "-movflags", "+faststart",
+        "-c:a", "copy",
+        m.outputs.finalMp4,
+      ],
+      "ffmpeg caption burn-in"
+    );
+  }
 
   // 9. Final-render ffprobe + loudnorm + QA stills + review.html
   const finalProbeRes = runChecked(
@@ -453,7 +513,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const args = process.argv.slice(2);
   if (args.length === 0 || args.includes("--help")) {
     console.log(
-      `Usage: node run-video-pipeline.mjs --video raw.mp4 [--transcript words.json|subs.srt] [--style ${STYLE_PACK_NAMES.join("|")}] [--work ./edit_work] [--aspect 9:16|16:9|4:5] [--preset bold-punch|...] [--color clean-creator|...] [--fonts-dir ./fonts] [--music bg.mp3] [--fixes fixes.json] [--keywords a,b] [--sfx] [--no-sfx] [--no-voice-polish] [--dry-run]`
+      `Usage: node run-video-pipeline.mjs --video raw.mp4 [--transcript words.json|subs.srt] [--style ${STYLE_PACK_NAMES.join("|")}] [--caption-engine ass|css] [--work ./edit_work] [--aspect 9:16|16:9|4:5] [--preset bold-punch|...] [--color clean-creator|...] [--fonts-dir ./fonts] [--music bg.mp3] [--fixes fixes.json] [--keywords a,b] [--sfx] [--no-sfx] [--no-voice-polish] [--dry-run]`
     );
     process.exit(0);
   }
@@ -474,6 +534,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
       aspect: getArg("--aspect") || "9:16",
       stylePack: getArg("--style") || null,
       preset: getArg("--preset") || null,
+      captionEngine: getArg("--caption-engine") || "ass",
       colorPreset: getArg("--color") || null,
       voicePolish: !args.includes("--no-voice-polish"),
       mixSfx: args.includes("--no-sfx") ? false : args.includes("--sfx") ? true : null,

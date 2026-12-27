@@ -295,7 +295,11 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
         console.error(`Cannot --execute: source video not found at ${absVideo}`);
         process.exit(1);
       }
-      const pipelineScript = path.join(path.dirname(fileURLToPath(import.meta.url)), "run-video-pipeline.mjs");
+      const scriptDir = path.dirname(fileURLToPath(import.meta.url));
+      const directPipe = path.join(scriptDir, "run-video-pipeline.mjs");
+      const pipelineScript = fs.existsSync(directPipe)
+        ? directPipe
+        : path.join(scriptDir, "professional-video-director--run-video-pipeline.mjs");
       for (const clip of result.clips) {
         const rawClipPath = path.join(absOut, `${clip.id}_raw.mp4`);
         const wordsPath = path.join(absOut, `${clip.id}_words.json`);
