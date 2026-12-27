@@ -9,6 +9,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { STYLE_PACKS } from "./style-packs.mjs";
 
 const TRAILING_ORPHANS = new Set([
   "a", "an", "the", "to", "of", "in", "on", "at", "for", "and", "or", "but", "by", "with", "from", "is", "are",
@@ -117,6 +118,7 @@ export const CAPTION_PRESETS = {
     activeWordScale: 103,
     karaoke: false,
   },
+  ...Object.fromEntries(Object.entries(STYLE_PACKS).map(([id, pack]) => [id, pack.caption])),
 };
 
 export const ASPECT_LAYOUTS = {
@@ -336,15 +338,18 @@ function escapeAss(text) {
 
 export function buildKineticCaptions(wordInput, {
   preset = "editorial-kinetic",
+  stylePack = null,
   aspect = "9:16",
   keywords = [],
   fixes = {},
   maxWords,
   assPath = "captions.ass",
+  fontsDir = null,
 } = {}) {
-  const style = CAPTION_PRESETS[preset];
+  const effectivePreset = stylePack ? String(stylePack).trim().toLowerCase().replace(/^\//, "") : preset;
+  const style = CAPTION_PRESETS[effectivePreset];
   if (!style) {
-    throw new Error(`Unknown caption preset "${preset}". Valid: ${Object.keys(CAPTION_PRESETS).join(", ")}`);
+    throw new Error(`Unknown caption preset "${effectivePreset}". Valid: ${Object.keys(CAPTION_PRESETS).join(", ")}`);
   }
   const layout = ASPECT_LAYOUTS[aspect];
   if (!layout) {
@@ -384,6 +389,8 @@ export function buildKineticCaptions(wordInput, {
 
   const fontSize = aspect === "16:9" ? style.fontSize169 : style.fontSize916;
   const alignment = style.alignment || 2;
+  const borderStyle = style.borderStyle || 1;
+  const italicFlag = containsRtlScript ? 0 : (style.italic || 0);
 
   const header = [
     "[Script Info]",
@@ -396,7 +403,7 @@ export function buildKineticCaptions(wordInput, {
     "",
     "[V4+ Styles]",
     "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding",
-    `Style: Default,${effectiveFontName},${fontSize},${style.karaoke ? style.activeAssColor : style.baseAssColor},${style.karaoke ? style.baseAssColor : style.activeAssColor},${style.outlineColor},${style.backColor},${style.bold},0,0,0,100,100,0,0,1,${style.outline},${style.shadow},${alignment},${layout.marginL},${layout.marginR},${layout.marginV},1`,
+    `Style: Default,${effectiveFontName},${fontSize},${style.karaoke ? style.activeAssColor : style.baseAssColor},${style.karaoke ? style.baseAssColor : style.activeAssColor},${style.outlineColor},${style.backColor},${style.bold},${italicFlag},0,0,100,100,0,0,${borderStyle},${style.outline},${style.shadow},${alignment},${layout.marginL},${layout.marginR},${layout.marginV},1`,
     "",
     "[Events]",
     "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text",
@@ -476,9 +483,10 @@ export function buildKineticCaptions(wordInput, {
   const speakerColors = Object.fromEntries([...speakerColorMap.entries()].map(([k, v]) => [k, v.hex]));
 
   const remotion = {
-    preset,
+    preset: effectivePreset,
     aspect,
     rtl: containsRtlScript,
+    borderStyle,
     fontFamily: effectiveFontName,
     speakerColors,
     canvas: { width: layout.width, height: layout.height },
@@ -508,14 +516,16 @@ export function buildKineticCaptions(wordInput, {
   };
 
   const escapedAss = escapeFfmpegFilterPath(assPath);
+  const fontsOpt = fontsDir ? `:fontsdir='${escapeFfmpegFilterPath(fontsDir)}'` : "";
   const ffmpegCommand =
-    `ffmpeg -y -i input.mp4 -vf "ass='${escapedAss}'" -af "loudnorm=I=-14:TP=-1.0:LRA=11" ` +
+    `ffmpeg -y -i input.mp4 -vf "ass='${escapedAss}'${fontsOpt}" -af "loudnorm=I=-14:TP=-1.0:LRA=11" ` +
     `-c:v libx264 -profile:v high -level 4.2 -pix_fmt yuv420p -crf 18 -movflags +faststart ` +
     `-c:a aac -b:a 256k -ar 48000 output_captioned.mp4`;
 
   return {
     ok: words.length > 0,
-    preset,
+    preset: effectivePreset,
+    borderStyle,
     aspect,
     rtl: containsRtlScript,
     fontName: effectiveFontName,
@@ -537,7 +547,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const args = process.argv.slice(2);
   if (args.length === 0 || args.includes("--help")) {
     console.log(
-      "Usage: node generate-kinetic-captions.mjs --input words.json|subs.srt [--preset editorial-kinetic|bold-punch|karaoke-glow|depth-behind-subject|minimal-luxury] [--aspect 9:16|16:9|4:5] [--keywords a,b] [--fixes fixes.json] [--out captions.ass] [--remotion captions.remotion.json]"
+      `Usage: node generate-kinetic-captions.mjs --input words.json|subs.srt [--preset ${Object.keys(CAPTION_PRESETS).join("|")}] [--style acid-night|copper-luxe|tech-flash|hot-mic|money-motion|mindset-cut|glass-vox|cine-yellow] [--aspect 9:16|16:9|4:5] [--fonts-dir ./fonts] [--keywords a,b] [--fixes fixes.json] [--out captions.ass] [--remotion captions.remotion.json]`
     );
     process.exit(0);
   }
@@ -561,10 +571,12 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
 
   const result = buildKineticCaptions(parsedInput, {
     preset: getArg("--preset") || "editorial-kinetic",
+    stylePack: getArg("--style") || null,
     aspect: getArg("--aspect") || "9:16",
     keywords,
     fixes,
     assPath: outAss || "captions.ass",
+    fontsDir: getArg("--fonts-dir") || null,
   });
 
   if (outAss) fs.writeFileSync(path.resolve(outAss), result.ass, "utf8");

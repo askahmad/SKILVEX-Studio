@@ -10,6 +10,15 @@ export const PACKAGE_ROOT = path.resolve(__dirname, "..");
 const TARGET_SUBDIRS = {
   agents: path.join(".agents", "skills"),
   codex: path.join(".agents", "skills"),
+  antigravity: path.join(".agents", "skills"),
+  gemini: path.join(".gemini", "skills"),
+  claude: path.join(".claude", "skills"),
+};
+
+const GLOBAL_TARGET_SUBDIRS = {
+  agents: path.join(".agents", "skills"),
+  codex: path.join(".agents", "skills"),
+  antigravity: path.join(".gemini", "config", "skills"),
   gemini: path.join(".gemini", "skills"),
   claude: path.join(".claude", "skills"),
 };
@@ -32,7 +41,8 @@ export function listAvailableSkills(pkgRoot = PACKAGE_ROOT) {
 }
 
 export function resolveTargetDir({ target = "agents", scope = "project", cwd = process.cwd() }) {
-  const sub = TARGET_SUBDIRS[target];
+  const map = scope === "global" ? GLOBAL_TARGET_SUBDIRS : TARGET_SUBDIRS;
+  const sub = map[target];
   if (!sub) {
     throw new Error(`Unknown target "${target}". Valid targets: ${Object.keys(TARGET_SUBDIRS).join(", ")}`);
   }
@@ -109,13 +119,21 @@ export function installSkills({
   return { destRoot, installed };
 }
 
-export function runDoctor({ pkgRoot = PACKAGE_ROOT, cwd = process.cwd() } = {}) {
+export function runDoctor({ pkgRoot = PACKAGE_ROOT, cwd = process.cwd(), scope = "project" } = {}) {
   const { specialists } = listAvailableSkills(pkgRoot);
-  const dirsToCheck = [
-    path.join(path.resolve(cwd), ".agents", "skills"),
-    path.join(path.resolve(cwd), ".gemini", "skills"),
-    path.join(path.resolve(cwd), ".claude", "skills"),
-  ];
+  const dirsToCheck =
+    scope === "global"
+      ? [
+          path.join(os.homedir(), ".agents", "skills"),
+          path.join(os.homedir(), ".gemini", "skills"),
+          path.join(os.homedir(), ".gemini", "config", "skills"),
+          path.join(os.homedir(), ".claude", "skills"),
+        ]
+      : [
+          path.join(path.resolve(cwd), ".agents", "skills"),
+          path.join(path.resolve(cwd), ".gemini", "skills"),
+          path.join(path.resolve(cwd), ".claude", "skills"),
+        ];
 
   const findings = [];
   for (const dir of dirsToCheck) {
@@ -363,14 +381,15 @@ function printHelp() {
 
 Usage:
   skilvex-studio list [--json]
-  skilvex-studio install [--target agents|claude|gemini|codex] [--scope project|global] [--skill unified|all|<name>] [--force] [--json]
+  skilvex-studio install [--target agents|claude|gemini|codex|antigravity] [--scope project|global] [--skill unified|all|<name>] [--force] [--json]
   skilvex-studio create <skill-name> [--category <cat>] [--cwd <path>] [--json]
-  skilvex-studio doctor [--cwd <path>] [--json]
+  skilvex-studio doctor [--scope project|global] [--cwd <path>] [--json]
 
 Examples:
-  npx skilvex-studio install --target gemini
-  npx skilvex-studio install --target claude --skill fullstack-engineer
-  npx skilvex-studio doctor`);
+  node bin/skilvex-studio.mjs install --target antigravity --scope global
+  node bin/skilvex-studio.mjs install --target claude
+  node bin/skilvex-studio.mjs install --target gemini --skill fullstack-engineer
+  node bin/skilvex-studio.mjs doctor`);
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
@@ -436,7 +455,10 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     }
 
     if (cmd === "doctor") {
-      const res = runDoctor({ cwd: flags.cwd || process.cwd() });
+      const res = runDoctor({
+        cwd: flags.cwd || process.cwd(),
+        scope: flags.scope || "project",
+      });
       if (flags.json) {
         console.log(JSON.stringify(res, null, 2));
       } else if (res.ok) {

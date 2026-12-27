@@ -16,18 +16,29 @@ Gemini CLI discovers skills adhering to the Agent Skills open standard from work
 
 ### Option A: Single-Skill Smart Router Install (Recommended)
 
-Copy **`bundles/skilvex-studio`** once so Gemini CLI discovers one compact entry point and dynamically loads only the specialist playbook needed per prompt:
+Clone the repo and install **`bundles/skilvex-studio`** once so Gemini CLI discovers one compact entry point and dynamically loads only the specialist playbook needed per prompt:
 
-**macOS / Linux (Bash):**
+**Automated CLI (macOS / Linux / Windows):**
 ```bash
-mkdir -p .gemini/skills
-cp -R path/to/SKILVEX-Studio/bundles/skilvex-studio .gemini/skills/
+git clone https://github.com/askahmad/SKILVEX-Studio.git
+cd SKILVEX-Studio
+node bin/skilvex-studio.mjs install --target gemini --cwd /path/to/your-project
+# Or install globally (~/.gemini/skills/):
+node bin/skilvex-studio.mjs install --target gemini --scope global
 ```
 
-**Windows (PowerShell):**
+**Manual Copy — macOS / Linux (Bash):**
+```bash
+git clone https://github.com/askahmad/SKILVEX-Studio.git
+mkdir -p .gemini/skills
+cp -R ./SKILVEX-Studio/bundles/skilvex-studio .gemini/skills/
+```
+
+**Manual Copy — Windows (PowerShell):**
 ```powershell
+git clone https://github.com/askahmad/SKILVEX-Studio.git
 New-Item -ItemType Directory -Force -Path ".gemini\skills" | Out-Null
-Copy-Item -Recurse -Force "path\to\SKILVEX-Studio\bundles\skilvex-studio" ".gemini\skills\"
+Copy-Item -Recurse -Force ".\SKILVEX-Studio\bundles\skilvex-studio" ".gemini\skills\"
 ```
 
 *(Using `.agents/skills/` instead of `.gemini/skills/` shares the exact same folder cleanly with OpenAI Codex.)*

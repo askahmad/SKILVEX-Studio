@@ -1,6 +1,6 @@
 {
   "skill": "professional-video-director",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "scenarios": [
     {
       "id": "PVD-01",
@@ -207,6 +207,63 @@
       "mustAvoid": [
         "Single-pass loudnorm guessing dynamics",
         "Skipping visual safe-zone verification"
+      ]
+    },
+    {
+      "id": "PVD-08",
+      "title": "One-command viral Reel Style Pack edit with real SFX mixing",
+      "category": "core-workflow",
+      "platforms": ["claude-code", "gemini-cli", "codex"],
+      "prompt": "Edit my raw 9:16 tech talking-head clip in /acid-night style with neon-lime boxed captions, tight cuts, punch-ins, subtle procedural SFX, and -14 LUFS mastering in one command.",
+      "environmentContext": {
+        "hasFilesystem": true,
+        "hasShell": true,
+        "installedSkills": ["professional-video-director"]
+      },
+      "expectedWorkflowSteps": [
+        "Measure, Mode Lock & One-Command Style Pack Selection",
+        "One-Command Render & Cross-Platform Delivery",
+        "Final-Render Proof & Visual Safe-Zone Review Sheet"
+      ],
+      "requiredReferences": [
+        "references/style-packs-and-motion-engines.md",
+        "references/kinetic-captions-and-typography.md"
+      ],
+      "mustInclude": [
+        "scripts/run-video-pipeline.mjs --style acid-night locking color grade, BorderStyle=3 pill captions, pacing, and procedural SFX",
+        "Word timestamp remapping onto edited timeline before caption burn-in",
+        "2-pass -14 LUFS mastering and final-render QA frame inspection"
+      ],
+      "mustAvoid": [
+        "Using un-remapped source SRT timestamps after dead-air cuts",
+        "Dumping flat Arial captions without a curated Style Pack"
+      ]
+    },
+    {
+      "id": "PVD-09",
+      "title": "Podcast long-to-short viral auto-clipper and HTML-to-MP4 motion promo",
+      "category": "integration",
+      "platforms": ["claude-code", "gemini-cli", "codex"],
+      "prompt": "Find the top 5 viral 30-second Shorts from my 45-minute podcast transcript in /hot-mic style, plus scaffold a 9:16 HTML-to-MP4 product promo reel in /glass-vox style without npm dependencies.",
+      "environmentContext": {
+        "hasFilesystem": true,
+        "hasShell": true,
+        "installedSkills": ["professional-video-director"]
+      },
+      "expectedWorkflowSteps": [
+        "Viral Clip Extraction, Multi-Take Selection & Cut Plan Gate",
+        "Visual Depth, HTML Motion Promos & B-Roll Choreography"
+      ],
+      "requiredReferences": [
+        "references/style-packs-and-motion-engines.md"
+      ],
+      "mustInclude": [
+        "scripts/extract-viral-clips.mjs scoring hooks, pivot density, cadence, and NMS overlap suppression",
+        "scripts/render-html-motion.mjs --scaffold --style glass-vox with --sample PNG preview before full MP4 render"
+      ],
+      "mustAvoid": [
+        "Cutting viral clips mid-sentence or overlapping clip windows",
+        "Claiming an MP4 rendered without actually running the renderer"
       ]
     }
   ]

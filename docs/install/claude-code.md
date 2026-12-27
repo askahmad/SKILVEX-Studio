@@ -8,18 +8,29 @@ Claude Code natively discovers Agent Skills stored in project-scoped (`.claude/s
 
 ### Option A: Single-Skill Smart Router Install (Recommended)
 
-Install **`bundles/skilvex-studio`** once so Claude Code loads one smart router that picks the right specialist automatically for any request:
+Clone the repo and install **`bundles/skilvex-studio`** once so Claude Code loads one smart router that picks the right specialist automatically for any request:
 
-**macOS / Linux (Bash):**
+**Automated CLI (macOS / Linux / Windows):**
 ```bash
-mkdir -p .claude/skills
-cp -R path/to/SKILVEX-Studio/bundles/skilvex-studio .claude/skills/
+git clone https://github.com/askahmad/SKILVEX-Studio.git
+cd SKILVEX-Studio
+node bin/skilvex-studio.mjs install --target claude --cwd /path/to/your-project
+# Or install globally (~/.claude/skills/):
+node bin/skilvex-studio.mjs install --target claude --scope global
 ```
 
-**Windows (PowerShell):**
+**Manual Copy — macOS / Linux (Bash):**
+```bash
+git clone https://github.com/askahmad/SKILVEX-Studio.git
+mkdir -p .claude/skills
+cp -R ./SKILVEX-Studio/bundles/skilvex-studio .claude/skills/
+```
+
+**Manual Copy — Windows (PowerShell):**
 ```powershell
+git clone https://github.com/askahmad/SKILVEX-Studio.git
 New-Item -ItemType Directory -Force -Path ".claude\skills" | Out-Null
-Copy-Item -Recurse -Force "path\to\SKILVEX-Studio\bundles\skilvex-studio" ".claude\skills\"
+Copy-Item -Recurse -Force ".\SKILVEX-Studio\bundles\skilvex-studio" ".claude\skills\"
 ```
 
 ### Option B: Modular Specialist Install (Optional)

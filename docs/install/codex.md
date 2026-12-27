@@ -19,18 +19,29 @@ Codex scans skills from the most specific directory upward:
 
 ### Option A: Single-Skill Smart Router Install (Recommended)
 
-Copy **`bundles/skilvex-studio`** so Codex loads one unified skill that selects only the needed specialist playbook on demand:
+Clone the repo and install **`bundles/skilvex-studio`** so Codex loads one unified skill that selects only the needed specialist playbook on demand:
 
-**macOS / Linux (Bash):**
+**Automated CLI (macOS / Linux / Windows):**
 ```bash
-mkdir -p .agents/skills
-cp -R path/to/SKILVEX-Studio/bundles/skilvex-studio .agents/skills/
+git clone https://github.com/askahmad/SKILVEX-Studio.git
+cd SKILVEX-Studio
+node bin/skilvex-studio.mjs install --target codex --cwd /path/to/your-project
+# Or install globally (~/.agents/skills/):
+node bin/skilvex-studio.mjs install --target codex --scope global
 ```
 
-**Windows (PowerShell):**
+**Manual Copy — macOS / Linux (Bash):**
+```bash
+git clone https://github.com/askahmad/SKILVEX-Studio.git
+mkdir -p .agents/skills
+cp -R ./SKILVEX-Studio/bundles/skilvex-studio .agents/skills/
+```
+
+**Manual Copy — Windows (PowerShell):**
 ```powershell
+git clone https://github.com/askahmad/SKILVEX-Studio.git
 New-Item -ItemType Directory -Force -Path ".agents\skills" | Out-Null
-Copy-Item -Recurse -Force "path\to\SKILVEX-Studio\bundles\skilvex-studio" ".agents\skills\"
+Copy-Item -Recurse -Force ".\SKILVEX-Studio\bundles\skilvex-studio" ".agents\skills\"
 ```
 
 ### Option B: Modular Specialist Install (Optional)

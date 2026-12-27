@@ -1,32 +1,32 @@
 ---
 name: professional-video-director
 description: >-
-  Elite video director, automated editor, and kinetic caption engineer built on
-  proven open-source editing pipelines (FFmpeg, WhisperX/MFA forced alignment,
-  Remotion @remotion/captions, OpenTimelineIO). Turns raw clips or creative
-  briefs into retention-cut edits: multi-take best-line selection, filler and
-  silence trimming with breath pads, motivated 4K punch-ins, 3-layer
-  text-behind-subject matting, 5 curated 2027 kinetic caption presets (ASS +
-  Remotion JSON + karaoke \kf), subtle SFX design, two-pass -14 LUFS audio
-  mastering, and final-render safe-zone QA. Use when planning, editing raw
-  clips, auto-generating kinetic captions, fixing boring subtitles, or
-  debugging video exports. Do NOT use for standalone 3D WebGPU websites or
-  marketing attribution models.
+  Elite video director, automated editor, viral short clipper, HTML-to-MP4
+  motion engine, and kinetic caption engineer. Packs 8 one-command viral Reel
+  Style Packs (/acid-night, /copper-luxe, /tech-flash, /hot-mic, /money-motion,
+  /mindset-cut, /glass-vox, /cine-yellow) plus 5 classic caption presets,
+  long-to-short viral highlight clipping, zero-dep Chrome+FFmpeg HTML motion
+  rendering, multi-take selection, real procedural SFX mixing, two-pass -14
+  LUFS mastering, Urdu Nastaliq RTL support, and final-render safe-zone QA. Use
+  when editing clips, applying one-command reel styles, clipping podcasts into
+  Shorts, building HTML motion promos, or generating non-boring kinetic
+  captions. Do NOT use for standalone 3D WebGPU websites or marketing
+  attribution models.
 license: Apache-2.0
 compatibility: >-
   Portable across SKILL.md-compatible agents (Claude Code, Claude.ai, Gemini
-  Apps, Gemini CLI, Codex). Pure-Markdown workflows work everywhere; optional
-  offline Node.js (>= 20) CLI engines live under scripts/
-  (calc-script-timing.mjs, select-best-takes.mjs, plan-video-edit.mjs,
-  generate-kinetic-captions.mjs, verify-and-review.mjs,
-  run-video-pipeline.mjs).
+  Apps, Gemini CLI, Codex). Pure-Markdown workflows work everywhere; 9 offline
+  zero-dependency Node.js (>= 20) CLI engines live under scripts/
+  (style-packs.mjs, calc-script-timing.mjs, select-best-takes.mjs,
+  extract-viral-clips.mjs, plan-video-edit.mjs, generate-kinetic-captions.mjs,
+  render-html-motion.mjs, verify-and-review.mjs, run-video-pipeline.mjs).
 metadata:
   author: skilvex-studio
-  version: "0.7.0"
+  version: "0.8.0"
   category: video-production
   phase: "2"
-  domains: Pro automated video editing, one-command pipeline runner, multi-take scoring, speaker diarization, kinetic captions (ASS/Remotion/karaoke), voice polish & ducking, color looks, OTIO, safe-zone HTML QA
-  triggers: video editing, edit these clips, reels, shorts, podcast clips, auto captions, kinetic subtitles, silence removal, FFmpeg edit, WhisperX, Remotion captions, shot list, video pacing
+  domains: Pro automated video editing, 8 one-command reel style packs, viral long-to-short auto-clipper, HTML-to-MP4 motion graphics renderer, multi-take scoring, speaker diarization, kinetic captions (ASS pill/karaoke + Remotion), real procedural SFX mixing, -14 LUFS mastering, OTIO, safe-zone HTML QA
+  triggers: video editing, edit these clips, reels, shorts, podcast clips, auto captions, kinetic subtitles, silence removal, FFmpeg edit, WhisperX, Remotion captions, acid-night, copper-luxe, tech-flash, hot-mic, money-motion, mindset-cut, glass-vox, cine-yellow, viral clips, HTML motion video, promo video
 ---
 
 # Professional Video Director & Automated Video Editor
@@ -52,27 +52,30 @@ Follow the proven **Measure -> Plan -> Draw -> Render -> Verify** loop used by t
 
 ## Six-Phase Automated Editing & Production Workflow
 
-### Phase 1 — Measure & Environment Probe
-1. Lock mode (**raw-clip editing** vs **scripted pre-production**), aspect ratio (`9:16`, `16:9`, `4:5`), target runtime, and caption look (`editorial-kinetic`, `bold-punch`, `karaoke-glow`, `depth-behind-subject`, or `minimal-luxury`).
-2. When shell access exists, run `node scripts/verify-and-review.mjs --check-env` to probe `ffmpeg`, `ffprobe`, `libass`, and `whisperx` / `faster-whisper` (gives OS-specific `winget`/`brew`/`apt` hints if missing), then inspect media metadata (`width`, `height`, `r_frame_rate`, `color_transfer`, sample rate). Flag HDR (`HLG`/`PQ`) for `Rec.709` tone-mapping.
+### Phase 1 — Measure, Mode Lock & One-Command Style Pack Selection
+1. Lock workflow mode: **(A) Raw-clip auto-edit**, **(B) Long-to-short viral clipping** (`scripts/extract-viral-clips.mjs`), **(C) HTML/CSS-to-MP4 motion promo** (`scripts/render-html-motion.mjs`), or **(D) Scripted pre-production**.
+2. Pick one of the **8 unified One-Command Style Packs** (`scripts/style-packs.mjs` — `acid-night`, `copper-luxe`, `tech-flash`, `hot-mic`, `money-motion`, `mindset-cut`, `glass-vox`, `cine-yellow`; see [references/style-packs-and-motion-engines.md](references/style-packs-and-motion-engines.md)) to lock color grade + pill/outline caption typography + cut pacing + punch-in cadence + procedural SFX together, or pick one of the 5 standalone caption presets (`editorial-kinetic`, `bold-punch`, `karaoke-glow`, `depth-behind-subject`, `minimal-luxury`).
+3. When shell access exists, run `node scripts/verify-and-review.mjs --check-env` to probe `ffmpeg`, `ffprobe`, `libass`, and `whisperx` (OS-specific install hints if missing), then inspect media metadata (`width`, `height`, `r_frame_rate`, `color_transfer`, sample rate). Flag HDR (`HLG`/`PQ`) for `Rec.709` tone-mapping.
 
-### Phase 2 — Transcript, Multi-Take Selection & Cut Plan Gate
-1. **Automated Multi-Take Best-Line Selection (`scripts/select-best-takes.mjs`):** When multiple raw clips cover the same script, transcribe all clips and run `select-best-takes.mjs` to cluster retakes, penalize fillers/stutters/false starts, score cadence + confidence, and emit the winning EDL plus stitched `words.json`.
-2. **Word-Level Forced Alignment & Fixes:** Use **WhisperX** or **MFA** (`~10–20ms` precision) with optional `speaker` diarization labels, then apply `--fixes fixes.json` for misheard nouns.
-3. **Deterministic Cut Plan (`scripts/plan-video-edit.mjs`):** Generate the **Cut Plan JSON** before rendering—trimming dead air `> 250ms` and fillers with `70–100ms` breath pads + `15ms` audio fades, scheduling 4K-safe punch-ins (`1.0x <-> 1.2x`), multi-speaker camera framing switches, optional `--voice-polish`, `--color` look (`clean-creator`, `warm-editorial`, `moody-contrast`), `--music` sidechain ducking, offline `lavfi` procedural SFX commands, B-roll cues, and **OpenTimelineIO (`.otio`)** export. See [references/automated-editing-and-otio-pipeline.md](references/automated-editing-and-otio-pipeline.md) and [assets/edit-plan-and-qa-checklist.md](assets/edit-plan-and-qa-checklist.md).
-4. For scripted pre-production without footage yet, design the `0:00–0:03` hook, `130–170 WPM` cadence, shot sizes, and 30°/180° continuity per [references/scripting-and-storyboarding.md](references/scripting-and-storyboarding.md) and verify duration via `scripts/calc-script-timing.mjs`.
+### Phase 2 — Viral Clip Extraction, Multi-Take Selection & Cut Plan Gate
+1. **Long-to-Short Viral Auto-Clipper (`scripts/extract-viral-clips.mjs`):** For podcasts, interviews, or long YouTube videos, run `node scripts/extract-viral-clips.mjs --input transcript.json --video long.mp4 --top 5 --style hot-mic --write-dir ./viral_clips` (add `--execute` to auto-trim and render all top clips) to score 20–55s windows on 5 retention signals with NMS overlap suppression and clean sentence boundaries.
+2. **Automated Multi-Take Best-Line Selection (`scripts/select-best-takes.mjs`):** When multiple raw clips cover the same script, transcribe all clips and run `select-best-takes.mjs` to cluster retakes, penalize fillers/stutters/false starts, score cadence + confidence, and emit the winning EDL plus stitched `words.json`.
+3. **Word-Level Forced Alignment & Fixes:** Use **WhisperX** or **MFA** (`~10–20ms` precision) with optional `speaker` diarization labels, then apply `--fixes fixes.json` for misheard nouns.
+4. **Deterministic Cut Plan (`scripts/plan-video-edit.mjs`):** Generate the **Cut Plan JSON** before rendering—accepts `--style <pack>`, trims dead air and fillers with `70–100ms` breath pads + `15ms` audio fades, schedules 4K-safe punch-ins (`1.0x <-> 1.24x`), multi-speaker framing switches, voice polish, color grade, music sidechain ducking, procedural `lavfi` SFX cues, B-roll cues, and **OpenTimelineIO (`.otio`)** export. See [references/automated-editing-and-otio-pipeline.md](references/automated-editing-and-otio-pipeline.md) and [assets/edit-plan-and-qa-checklist.md](assets/edit-plan-and-qa-checklist.md).
+5. For scripted pre-production without footage yet, design the `0:00–0:03` hook, `130–170 WPM` cadence, shot sizes, and 30°/180° continuity per [references/scripting-and-storyboarding.md](references/scripting-and-storyboarding.md) and verify duration via `scripts/calc-script-timing.mjs`.
 
-### Phase 3 — Visual Depth, Punch-Ins & B-Roll Choreography
+### Phase 3 — Visual Depth, HTML Motion Promos & B-Roll Choreography
 1. Alternate framing (`1.0x <-> 1.2x` centered on speaker eyes) or insert motivated B-roll/UI cards every `3–6s` in short-form (`10–20s` in long-form) to prevent flat retention drop-off.
-2. For hero hooks, compose the 3-layer **Text-Behind-Subject** stack (Base Video -> Kinetic Display Type -> Foreground Subject Matte) with `>= 70%` letter visibility.
+2. For product launches, repo brag reels, or pure motion-graphics videos without talking-head footage, scaffold and render frame-accurate HTML/CSS/JS scenes via `scripts/render-html-motion.mjs --scaffold ./promo --style acid-night --aspect 9:16` (preview PNGs with `--sample`, then render 30fps H.264 MP4 with `--html` + `--audio`, zero npm deps, zero outbound network).
+3. For hero talking-head hooks, compose the 3-layer **Text-Behind-Subject** stack (Base Video -> Kinetic Display Type -> Foreground Subject Matte) with `>= 70%` letter visibility.
 
-### Phase 4 — Kinetic Captions (`ASS` / `Remotion`) & Audio Mastering
-1. Compile styled captions via `scripts/generate-kinetic-captions.mjs` (5 presets incl. `karaoke-glow` `\kf`, **multi-speaker diarization accent colors**, `--fixes` dictionary, RTL Nastaliq detection, em-dash stripping, Windows/POSIX `ffmpeg` path escaping, and official `@remotion/captions` `Caption[]` JSON) per [references/kinetic-captions-and-typography.md](references/kinetic-captions-and-typography.md).
+### Phase 4 — Kinetic Captions (`ASS` Pill/Glow / `Remotion`) & Audio Mastering
+1. Compile styled captions via `scripts/generate-kinetic-captions.mjs` (**13 presets**: all 8 Style Packs incl. `BorderStyle=3` frosted/white/obsidian pill boxes + 5 classic presets incl. `karaoke-glow` `\kf`, **multi-speaker diarization accent colors**, `--fonts-dir` custom TTF support, `--fixes` dictionary, RTL Nastaliq auto-detection, em-dash stripping, Windows/POSIX `ffmpeg` path escaping, and official `@remotion/captions` `Caption[]` JSON) per [references/kinetic-captions-and-typography.md](references/kinetic-captions-and-typography.md).
 2. For bespoke React/UI inserts or spring-physics captions, drop in [assets/remotion-reel-starter.md](assets/remotion-reel-starter.md) alongside [references/remotion-and-ffmpeg-recipes.md](references/remotion-and-ffmpeg-recipes.md) (`useCurrentFrame()`, `spring()`, `white-space: pre`, `<TransitionSeries>`, `<Audio>` ducking).
 3. Run **automated two-pass `loudnorm`** (`scripts/verify-and-review.mjs --run-loudnorm --in rough.mp4 --out master.mp4` or `--loudnorm-pass2`) targeting `-14 LUFS` / `-1.0 dBTP` at `48 kHz`.
 
-### Phase 5 — Render & Cross-Platform Delivery
-1. For one-command automated local execution (probe -> cut plan -> rough cut -> timeline-remapped captions -> 2-pass `loudnorm` -> optional music ducking -> ASS burn-in -> `ffprobe` & `review.html`), run `node scripts/run-video-pipeline.mjs --video raw.mp4 --transcript words.json --preset bold-punch --color clean-creator --music bg.mp3 --work ./edit_work` (supports `--dry-run` and auto-uses `whisperx` when installed; see [references/external-tools-and-companion-setup.md](references/external-tools-and-companion-setup.md)).
+### Phase 5 — One-Command Render & Cross-Platform Delivery
+1. For one-command automated local execution (probe -> Style Pack cut plan -> rough cut -> timeline-remapped captions for SRT & JSON -> real procedural `lavfi` SFX mixing -> 2-pass `loudnorm` -> optional music ducking -> ASS burn-in with `--fonts-dir` -> `ffprobe` & `review.html`), run `node scripts/run-video-pipeline.mjs --video raw.mp4 --transcript words.json --style acid-night --aspect 9:16 --work ./edit_work` (supports `--dry-run`, `--sfx`/`--no-sfx`, and auto-uses `whisperx` when installed; see [references/external-tools-and-companion-setup.md](references/external-tools-and-companion-setup.md)).
 2. Render with web-safe flags (`libx264`, `High@L4.2`, `yuv420p`, `crf 18`, `-movflags +faststart`, `aac 256k 48 kHz`) and escaped Windows/POSIX libass paths per [references/post-production-and-delivery.md](references/post-production-and-delivery.md).
 3. Hand off `.otio` timeline files for Resolve/Premiere finishing, or coordinate complex animated UI sequences with `motion-graphics-expert`.
 4. When local tools run, deliver a fast phone-review copy alongside the master and iterate rapidly on timestamped feedback.
@@ -86,8 +89,9 @@ Extract verification frames at every major cut and caption peak (`qaProbeTimes` 
 
 | Decision Area | Choose Option A | Choose Option B |
 | :--- | :--- | :--- |
-| **Rendering Path** | `scripts/plan-video-edit.mjs` + `generate-kinetic-captions.mjs` -> FFmpeg `.ass` for ultra-fast local CLI cuts | Remotion (`@remotion/captions` + `<TransitionSeries>`) for rich UI cards, React layouts & spring physics |
-| **Caption Style** | `editorial-kinetic` or `minimal-luxury` for founders, tutorials, documentaries | `bold-punch`, `karaoke-glow`, or `depth-behind-subject` for high-retention Reels/Shorts/TikTok hooks |
+| **Rendering Path** | `scripts/run-video-pipeline.mjs --style <pack>` (FFmpeg + ASS pill/kinetic + real SFX) for raw footage | `scripts/render-html-motion.mjs` (zero-dep Chrome CDP -> FFmpeg) or Remotion for 3D glass motion promos |
+| **Long-Form Source** | `scripts/extract-viral-clips.mjs --top 5 --style hot-mic` for podcasts/YouTube -> viral Shorts | Direct `scripts/plan-video-edit.mjs` when editing a single short talking-head clip |
+| **Style Selection** | 8 One-Command Style Packs (`acid-night`, `copper-luxe`, `tech-flash`, `hot-mic`, `money-motion`, `mindset-cut`, `glass-vox`, `cine-yellow`) | Standalone caption presets (`karaoke-glow`, `depth-behind-subject`, `minimal-luxury`) for custom mixes |
 | **Alignment Engine** | WhisperX / MFA forced alignment (`10–20ms`) for crisp word sync on raw footage | Coarse `.srt` input fallback when word timestamps are unavailable (label precision caveat) |
 | **Finishing Handoff** | Export `.otio` timeline JSON for human grading/finishing in Resolve or Premiere | Direct H.264 `Rec.709` `-14 LUFS` MP4 when publishing straight to social |
 

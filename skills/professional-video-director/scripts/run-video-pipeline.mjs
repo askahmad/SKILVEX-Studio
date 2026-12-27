@@ -18,8 +18,9 @@ import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { buildKineticCaptions, escapeFfmpegFilterPath } from "./generate-kinetic-captions.mjs";
+import { buildKineticCaptions, escapeFfmpegFilterPath, normalizeWordTimings } from "./generate-kinetic-captions.mjs";
 import { buildEditPlan, COLOR_PRESETS, VOICE_POLISH_CHAIN } from "./plan-video-edit.mjs";
+import { getStylePack, STYLE_PACK_NAMES } from "./style-packs.mjs";
 import {
   buildLoudnormPass2Filter,
   buildReviewHtml,
@@ -27,6 +28,29 @@ import {
   evaluateProbeReport,
   parseLoudnormJson,
 } from "./verify-and-review.mjs";
+
+const SFX_LAVFI_RECIPES = {
+  "subtle-whoosh": {
+    src: "anoisesrc=color=pink:duration=0.28:sample_rate=48000",
+    af: "bandpass=f=650:width_type=h:w=900,afade=t=in:st=0:d=0.14,afade=t=out:st=0.14:d=0.14,volume=-18dB",
+  },
+  "soft-pop": {
+    src: "sine=frequency=420:duration=0.09:sample_rate=48000",
+    af: "afade=t=in:st=0:d=0.008,afade=t=out:st=0.025:d=0.065,volume=-20dB",
+  },
+  "hook-hit": {
+    src: "sine=frequency=95:duration=0.45:sample_rate=48000",
+    af: "afade=t=in:st=0:d=0.01,afade=t=out:st=0.06:d=0.39,lowpass=f=220,volume=-16dB",
+  },
+  "ui-click": {
+    src: "sine=frequency=1180:duration=0.045:sample_rate=48000",
+    af: "afade=t=in:st=0:d=0.004,afade=t=out:st=0.012:d=0.033,volume=-21dB",
+  },
+  "cash-hit": {
+    src: "sine=frequency=880:duration=0.16:sample_rate=48000",
+    af: "afade=t=in:st=0:d=0.006,afade=t=out:st=0.03:d=0.13,volume=-18dB",
+  },
+};
 
 function parseProbeMetrics(probeJson) {
   const streams = Array.isArray(probeJson?.streams) ? probeJson.streams : [];
@@ -64,14 +88,21 @@ export function buildPipelineManifest({
   transcriptPath = null,
   workDir = "./edit_work",
   aspect = "9:16",
-  preset = "bold-punch",
-  colorPreset = "clean-creator",
+  stylePack = null,
+  preset = null,
+  colorPreset = null,
   voicePolish = true,
+  mixSfx = null,
+  fontsDir = null,
   musicPath = null,
   fixesPath = null,
   keywords = [],
   dryRun = false,
 } = {}) {
+  const pack = stylePack ? getStylePack(stylePack) : null;
+  const effPreset = preset || (pack ? pack.id : "bold-punch");
+  const effColor = colorPreset || (pack ? pack.id : "clean-creator");
+  const effMixSfx = mixSfx ?? Boolean(pack);
   const absVideo = path.resolve(videoPath);
   const absWork = path.resolve(workDir);
   const targetWidth = aspect === "16:9" ? 1920 : 1080;
@@ -84,9 +115,12 @@ export function buildPipelineManifest({
     aspect,
     targetWidth,
     targetHeight,
-    preset,
-    colorPreset,
+    stylePack: pack ? pack.id : null,
+    preset: effPreset,
+    colorPreset: effColor,
     voicePolish,
+    mixSfx: effMixSfx,
+    fontsDir: fontsDir ? path.resolve(fontsDir) : null,
     musicPath: musicPath ? path.resolve(musicPath) : null,
     fixesPath: fixesPath ? path.resolve(fixesPath) : null,
     keywords,
@@ -97,6 +131,7 @@ export function buildPipelineManifest({
       captionsAss: path.join(absWork, "captions.ass"),
       captionsRemotionJson: path.join(absWork, "captions.remotion.json"),
       roughMp4: path.join(absWork, "01_rough_cut.mp4"),
+      sfxMixedMp4: path.join(absWork, "01b_sfx_mixed.mp4"),
       masteredMp4: path.join(absWork, "02_master_audio.mp4"),
       mixedMp4: path.join(absWork, "03_music_mixed.mp4"),
       finalMp4: path.join(absWork, "final_captioned.mp4"),
@@ -199,6 +234,7 @@ export function runVideoPipeline(options) {
     inputFile: m.videoPath,
     outputFile: m.outputs.roughMp4,
     musicFile: m.musicPath,
+    stylePack: m.stylePack,
     aspect: m.aspect,
     sourceWidth: src.width,
     sourceHeight: src.height,
@@ -256,17 +292,13 @@ export function runVideoPipeline(options) {
     "ffmpeg rough cut"
   );
 
-  // 5. Remap word timings onto the edited timeline (excluding removed fillers) & compile kinetic captions
+  // 5. Remap word timings onto the edited timeline (supports SRT, WhisperX JSON & word arrays!)
   const removedKeys = new Set((plan.removedFillers || []).map((f) => `${f.word}@${f.start}`));
-  const rawWordsNormalized = (
-    Array.isArray(transcriptInput)
-      ? transcriptInput
-      : transcriptInput.segments
-        ? transcriptInput.segments.flatMap((seg) => seg.words || [])
-        : []
-  ).filter((w) => !removedKeys.has(`${w.word}@${w.start}`));
+  const rawWordsNormalized = normalizeWordTimings(transcriptInput).filter(
+    (w) => !removedKeys.has(`${w.word}@${w.start}`)
+  );
   const editedWords = remappedWordsForEditedTimeline(plan.keepSegments, rawWordsNormalized);
-  const captionInput = editedWords.length > 0 ? editedWords : transcriptInput;
+  const captionInput = editedWords.length > 0 ? editedWords : rawWordsNormalized;
 
   const caps = buildKineticCaptions(captionInput, {
     preset: m.preset,
@@ -274,14 +306,55 @@ export function runVideoPipeline(options) {
     keywords: m.keywords,
     fixes,
     assPath: m.outputs.captionsAss,
+    fontsDir: m.fontsDir,
   });
   fs.writeFileSync(m.outputs.captionsAss, caps.ass, "utf8");
   fs.writeFileSync(m.outputs.captionsRemotionJson, `${JSON.stringify(caps.remotion, null, 2)}\n`, "utf8");
 
+  // 5b. Optional real procedural SFX mixing at scheduled cut/punch-in timestamps
+  let preMasterMp4 = m.outputs.roughMp4;
+  if (m.mixSfx && Array.isArray(plan.sfxCues) && plan.sfxCues.length > 0) {
+    const sfxDir = path.join(m.workDir, "sfx");
+    fs.mkdirSync(sfxDir, { recursive: true });
+    const generatedSfx = new Map();
+    const activeCues = plan.sfxCues.slice(0, 18); // cap filter complexity cleanly
+    for (const cue of activeCues) {
+      const recipe = SFX_LAVFI_RECIPES[cue.type] || SFX_LAVFI_RECIPES["soft-pop"];
+      if (!generatedSfx.has(cue.type)) {
+        const sfxPath = path.join(sfxDir, `${cue.type}.wav`);
+        runChecked(
+          "ffmpeg",
+          ["-y", "-f", "lavfi", "-i", recipe.src, "-af", recipe.af, "-ar", "48000", "-ac", "2", sfxPath],
+          `generate sfx ${cue.type}`
+        );
+        generatedSfx.set(cue.type, sfxPath);
+      }
+    }
+    const sfxArgs = ["-y", "-i", m.outputs.roughMp4];
+    const sfxFilters = [];
+    const mixLabels = ["[0:a]"];
+    activeCues.forEach((cue, idx) => {
+      sfxArgs.push("-i", generatedSfx.get(cue.type));
+      const delayMs = Math.max(0, Math.round(cue.timeSec * 1000));
+      const lbl = `[sfx${idx}]`;
+      sfxFilters.push(`[${idx + 1}:a]adelay=${delayMs}|${delayMs}${lbl}`);
+      mixLabels.push(lbl);
+    });
+    sfxFilters.push(`${mixLabels.join("")}amix=inputs=${mixLabels.length}:duration=first:normalize=0,alimiter=limit=-1.0dB[aout]`);
+    sfxArgs.push(
+      "-filter_complex", sfxFilters.join(";"),
+      "-map", "0:v", "-map", "[aout]",
+      "-c:v", "copy", "-c:a", "aac", "-b:a", "256k", "-ar", "48000",
+      m.outputs.sfxMixedMp4
+    );
+    runChecked("ffmpeg", sfxArgs, "ffmpeg procedural sfx mix");
+    preMasterMp4 = m.outputs.sfxMixedMp4;
+  }
+
   // 6. Two-pass linear loudnorm (-14 LUFS, -1.0 dBTP)
   const lnPass1 = spawnSync(
     "ffmpeg",
-    ["-hide_banner", "-i", m.outputs.roughMp4, "-vn", "-af", "loudnorm=I=-14:LRA=11:tp=-1.0:print_format=json", "-f", "null", "-"],
+    ["-hide_banner", "-i", preMasterMp4, "-vn", "-af", "loudnorm=I=-14:LRA=11:tp=-1.0:print_format=json", "-f", "null", "-"],
     { encoding: "utf8", maxBuffer: 15 * 1024 * 1024 }
   );
   const lnParsed = parseLoudnormJson(`${lnPass1.stdout || ""}\n${lnPass1.stderr || ""}`);
@@ -289,11 +362,11 @@ export function runVideoPipeline(options) {
     const pass2Filter = buildLoudnormPass2Filter(lnParsed.measured);
     runChecked(
       "ffmpeg",
-      ["-y", "-i", m.outputs.roughMp4, "-c:v", "copy", "-af", pass2Filter, "-ar", "48000", "-c:a", "aac", "-b:a", "256k", "-movflags", "+faststart", m.outputs.masteredMp4],
+      ["-y", "-i", preMasterMp4, "-c:v", "copy", "-af", pass2Filter, "-ar", "48000", "-c:a", "aac", "-b:a", "256k", "-movflags", "+faststart", m.outputs.masteredMp4],
       "ffmpeg loudnorm pass2"
     );
   } else {
-    fs.copyFileSync(m.outputs.roughMp4, m.outputs.masteredMp4);
+    fs.copyFileSync(preMasterMp4, m.outputs.masteredMp4);
   }
 
   // 7. Optional sidechain music ducking
@@ -312,13 +385,14 @@ export function runVideoPipeline(options) {
     preCaptionVideo = m.outputs.mixedMp4;
   }
 
-  // 8. Burn kinetic ASS captions (Windows/POSIX escaped filter path)
+  // 8. Burn kinetic ASS captions (Windows/POSIX escaped filter path + optional fontsdir)
   const assEscaped = escapeFfmpegFilterPath(m.outputs.captionsAss);
+  const fontsOpt = m.fontsDir && fs.existsSync(m.fontsDir) ? `:fontsdir='${escapeFfmpegFilterPath(m.fontsDir)}'` : "";
   runChecked(
     "ffmpeg",
     [
       "-y", "-i", preCaptionVideo,
-      "-vf", `ass='${assEscaped}'`,
+      "-vf", `ass='${assEscaped}'${fontsOpt}`,
       "-c:v", "libx264", "-profile:v", "high", "-level", "4.2", "-pix_fmt", "yuv420p", "-crf", "18", "-movflags", "+faststart",
       "-c:a", "copy",
       m.outputs.finalMp4,
@@ -379,7 +453,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const args = process.argv.slice(2);
   if (args.length === 0 || args.includes("--help")) {
     console.log(
-      "Usage: node run-video-pipeline.mjs --video raw.mp4 [--transcript words.json|subs.srt] [--work ./edit_work] [--aspect 9:16|16:9|4:5] [--preset bold-punch|editorial-kinetic|karaoke-glow|depth-behind-subject|minimal-luxury] [--color clean-creator|warm-editorial|moody-contrast|none] [--music bg.mp3] [--fixes fixes.json] [--keywords a,b] [--no-voice-polish] [--dry-run]"
+      `Usage: node run-video-pipeline.mjs --video raw.mp4 [--transcript words.json|subs.srt] [--style ${STYLE_PACK_NAMES.join("|")}] [--work ./edit_work] [--aspect 9:16|16:9|4:5] [--preset bold-punch|...] [--color clean-creator|...] [--fonts-dir ./fonts] [--music bg.mp3] [--fixes fixes.json] [--keywords a,b] [--sfx] [--no-sfx] [--no-voice-polish] [--dry-run]`
     );
     process.exit(0);
   }
@@ -398,9 +472,12 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
       transcriptPath: getArg("--transcript") || null,
       workDir: getArg("--work") || "./edit_work",
       aspect: getArg("--aspect") || "9:16",
-      preset: getArg("--preset") || "bold-punch",
-      colorPreset: getArg("--color") || "clean-creator",
+      stylePack: getArg("--style") || null,
+      preset: getArg("--preset") || null,
+      colorPreset: getArg("--color") || null,
       voicePolish: !args.includes("--no-voice-polish"),
+      mixSfx: args.includes("--no-sfx") ? false : args.includes("--sfx") ? true : null,
+      fontsDir: getArg("--fonts-dir") || null,
       musicPath: getArg("--music") || null,
       fixesPath: getArg("--fixes") || null,
       keywords: (getArg("--keywords") || "").split(",").map((s) => s.trim()).filter(Boolean),

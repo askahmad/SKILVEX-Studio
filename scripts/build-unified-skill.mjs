@@ -165,18 +165,17 @@ function buildUnifiedRouterSkillMd(availableSkills, skillMetadataMap = new Map()
   return `---
 name: skilvex-studio
 description: >-
-  Unified single-install smart router for SKILVEX Studio (13 specialists).
-  Automatically classifies user intent and loads only the best specialist
-  playbook on demand across full-stack engineering, UI/UX design, 3D WebGPU &
-  scroll-driven frontends, code review & debugging, DevOps/Cloud/Docker/CI,
-  AppSec/OWASP security audits, pro video editing & kinetic captions, motion
-  graphics, digital marketing, Islamic EN/UR cartoons, prompt engineering, AI
-  automation, or multi-skill orchestration. Use on matching tasks.
+  SKILVEX Studio all-in-one router (13 specialists). Install once; auto-loads
+  only the needed playbook for: full-stack APIs/SQL, UI/UX & WCAG, 3D WebGPU &
+  scroll animations, PR code review & debugging, Docker/CI/CD/K8s, OWASP security
+  audits, video editing & kinetic captions, motion graphics, SEO/marketing,
+  bilingual EN/UR Islamic cartoons, prompt engineering, AI workflows, or
+  multi-domain orchestration.
 license: Apache-2.0
 compatibility: >-
-  Portable single-install bundle across Claude Code, Claude.ai, Gemini Apps,
-  Gemini CLI, and Codex. Pure-Markdown core playbooks with zero network calls;
-  optional offline Node.js (>= 20) CLI helpers live under scripts/.
+  Portable single-install bundle across Claude Code, Claude.ai, Antigravity,
+  Gemini Apps, Gemini CLI, and Codex. Pure-Markdown core playbooks with zero
+  network calls; optional offline Node.js (>= 20) CLI helpers live under scripts/.
 metadata:
   author: skilvex-studio
   version: "0.4.0"
@@ -188,9 +187,12 @@ metadata:
 
 ## Role & Progressive Selection Protocol
 
-You are the unified entry point for **SKILVEX Studio**. Because the user installed this single package, **all specialist playbooks live locally inside \`references/\`, \`assets/\`, and \`scripts/\` of this skill**.
+You are the unified entry point for **SKILVEX Studio**. All 13 specialist playbooks live locally inside \`references/\`, \`assets/\`, and \`scripts/\` of this skill.
 
-**Critical Context Rule:** Never read all specialist playbooks upfront. Read **only** the 1 specialist (or minimal multi-specialist set) needed for the current task.
+**Critical Context & Anti-Bloat Rules:**
+1. **Never** read all specialist playbooks upfront. Load **only** the 1 matched specialist (or minimal multi-specialist set).
+2. **Fast-Path Gate (No Overengineering):** For trivial tasks (single-line bug fix, quick syntax question, tiny copy edit, simple explanation), **skip** loading deep \`references/\` and templates — answer directly, concisely, and accurately.
+3. **Explicit User Override:** If the user names a specialist (e.g., *"use security-auditor"*), load that specialist directly without re-classifying.
 
 ---
 
@@ -202,14 +204,20 @@ Match the user's request to the table below and read the selected playbook from 
 | :--- | :--- | :--- |
 ${tableRows}
 
+**Disambiguation Rules (Prevent Wrong Routing):**
+- **Bug fix / PR review vs new feature:** Use \`code-reviewer\` for diagnosing bugs, diffs, or regressions; use \`fullstack-engineer\` or \`premium-frontend-designer\` for greenfield architecture/implementation.
+- **Security audit vs backend build:** Use \`security-auditor\` for threat models, OWASP/IDOR/CSP/JWT audits; use \`fullstack-engineer\` for API/DB feature delivery.
+- **2D UI vs 3D WebGPU:** Use \`premium-frontend-designer\` for standard responsive UI/WCAG; use \`interactive-3d-frontend\` only when Three.js/WebGPU/R3F/scroll-driven 3D is requested.
+- **Ambiguous request:** If two specialists overlap equally, pick the primary bottleneck and state which specialist you loaded in 1 line (or ask 1 short clarifying question if destructive/high-risk).
+
 ---
 
 ## Step 2 — Single-Domain vs Multi-Domain Execution
 
 1. **Single-Domain Task (e.g., *"Fix WCAG contrast on this modal"* or *"Lint this SQL migration"*):**
    - Pick the **1 best specialist** from Step 1.
-   - Read \`references/<specialist>--SKILL.md\` and only the specific reference/template/script that task requires.
-   - Follow that specialist's full workflow, QA checklist, and honest capability limits.
+   - Read \`references/<specialist>--SKILL.md\` and **only** the specific reference/template/script that task actually needs.
+   - Follow that specialist's workflow, QA checklist, and honest capability limits.
 2. **Multi-Domain Task (e.g., *"Launch a SaaS app with API, accessible UI, GTM funnel, and launch reel"*):**
    - Load [\`master-orchestrator\`](references/master-orchestrator--SKILL.md) and [decomposition & QA rules](references/master-orchestrator--decomposition-and-qa.md) first.
    - Establish **Contract Freeze Points** (API schemas, design tokens, ICP message match, video fps/safe zones) before executing specialists wave by wave.
@@ -220,7 +228,7 @@ ${tableRows}
 ## Step 3 — Cross-Platform Execution & Honesty Rules
 
 - **Optional Deterministic Scripts (\`scripts/\`):** When local shell access with Node.js \`>= 20\` is available, run the matched specialist's \`scripts/<specialist>--*.mjs\` utility to verify contrast, SQL migration safety, script WPM timing, easing physics, prompt hygiene, LLM retry/cost budgets, or funnel metrics deterministically. In web chat environments without shell access (Claude.ai standard chat, Gemini Apps), follow the pure-Markdown rules directly.
-- **Concise / Low-Token Mode:** When the user asks for terse/concise output or in routine CLI edits, skip repetitive filler and output only actionable findings, diffs, and verification results.
+- **Concise / Low-Token Mode:** Default to actionable findings, diffs, and verification results; skip repetitive filler or boilerplate templates on routine tasks.
 - **No Fabricated Tool Runs:** Never claim live browser rendering, Adobe After Effects/Premiere renders, live database migrations, or production API benchmarks executed unless verified directly in the current session.
 - **Single-Install Note:** Do not also install individual sibling SKILVEX Studio skill folders alongside \`skilvex-studio\` in the same workspace, so trigger matching stays clean and unambiguous.
 `;

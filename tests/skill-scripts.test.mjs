@@ -13,6 +13,9 @@ import { buildEditPlan } from "../skills/professional-video-director/scripts/pla
 import { selectBestTakes } from "../skills/professional-video-director/scripts/select-best-takes.mjs";
 import { buildLoudnormPass2Filter, buildReviewHtml, evaluateProbeReport, parseLoudnormJson } from "../skills/professional-video-director/scripts/verify-and-review.mjs";
 import { remappedWordsForEditedTimeline, runVideoPipeline } from "../skills/professional-video-director/scripts/run-video-pipeline.mjs";
+import { getStylePack, STYLE_PACK_NAMES } from "../skills/professional-video-director/scripts/style-packs.mjs";
+import { extractViralClips } from "../skills/professional-video-director/scripts/extract-viral-clips.mjs";
+import { buildMotionTemplateHtml, renderHtmlMotion } from "../skills/professional-video-director/scripts/render-html-motion.mjs";
 import { analyzeDiffRisk } from "../skills/code-reviewer/scripts/review-diff-risk.mjs";
 import { lintDockerfile } from "../skills/devops-cloud-architect/scripts/lint-dockerfile.mjs";
 import { auditSecurityConfig } from "../skills/security-auditor/scripts/audit-security-config.mjs";
@@ -295,6 +298,110 @@ test("professional-video-director one-command pipeline dry-run and word timestam
   assert.equal(remapped.length, 2);
   assert.equal(remapped[0].start, 0.2);
   assert.equal(remapped[1].start, 1.2); // shifted tight onto edited timeline
+
+  const styledDry = runVideoPipeline({
+    videoPath: "raw.mp4",
+    transcriptPath: "subs.srt",
+    stylePack: "/acid-night",
+    dryRun: true,
+    aspect: "9:16",
+  });
+  assert.equal(styledDry.ok, true);
+  assert.equal(styledDry.manifest.stylePack, "acid-night");
+  assert.equal(styledDry.manifest.preset, "acid-night");
+  assert.equal(styledDry.manifest.colorPreset, "acid-night");
+  assert.equal(styledDry.manifest.mixSfx, true);
+});
+
+test("professional-video-director 8 Style Packs lock color, boxed pill ASS captions, pacing, and Urdu RTL safety", () => {
+  assert.equal(STYLE_PACK_NAMES.length, 8);
+  const acid = getStylePack("/acid-night");
+  assert.equal(acid.id, "acid-night");
+  assert.equal(acid.caption.borderStyle, 3);
+
+  const sample = [
+    { word: "Stop", start: 0.0, end: 0.35 },
+    { word: "wasting", start: 0.38, end: 0.8 },
+    { word: "10", start: 0.82, end: 1.1 },
+    { word: "hours!", start: 1.12, end: 1.6 },
+  ];
+  const caps = buildKineticCaptions(sample, {
+    stylePack: "/glass-vox",
+    aspect: "9:16",
+    fontsDir: "C:\\fonts",
+  });
+  assert.equal(caps.ok, true);
+  assert.equal(caps.preset, "glass-vox");
+  assert.equal(caps.borderStyle, 3);
+  assert.ok(caps.ffmpegCommand.includes("fontsdir='C\\:/fonts'"));
+
+  const plan = buildEditPlan(sample, { stylePack: "/mindset-cut", aspect: "9:16" });
+  assert.equal(plan.ok, true);
+  assert.equal(plan.stats.stylePack, "mindset-cut");
+  assert.equal(plan.stats.colorPreset, "mindset-cut");
+  assert.equal(plan.stats.voicePolish, true);
+});
+
+test("professional-video-director viral auto-clipper ranks hook-heavy segments and avoids overlaps", () => {
+  const words = [];
+  let t = 0;
+  const pushSentence = (text, speaker = "SPEAKER_00") => {
+    for (const w of text.split(" ")) {
+      words.push({ word: w, start: +(t).toFixed(2), end: +(t + 0.32).toFixed(2), speaker });
+      t += 0.36;
+    }
+    t += 0.9;
+  };
+  // Segment 1: bland intro (~24s)
+  for (let i = 0; i < 6; i++) {
+    pushSentence("Today we are talking about general notes and background context here.");
+  }
+  // Segment 2: high-hook viral segment (~26s)
+  pushSentence("Why do 90 percent of developers fail with AI prompts?", "SPEAKER_00");
+  pushSentence("Stop copy-pasting broken text and watch this exact secret.", "SPEAKER_01");
+  pushSentence("Our 14 offline engines cut 5 hours down to 60 seconds with zero bloat.", "SPEAKER_00");
+  pushSentence("That is the real truth nobody tells you about production agents.", "SPEAKER_01");
+  pushSentence("Ship 3x faster right now with zero dependencies.", "SPEAKER_00");
+  pushSentence("Try it free today and double your output!", "SPEAKER_01");
+
+  const res = extractViralClips(words, {
+    videoFile: "podcast.mp4",
+    topN: 2,
+    minSec: 15,
+    maxSec: 32,
+    stylePack: "hot-mic",
+  });
+  assert.equal(res.ok, true);
+  assert.ok(res.clips.length >= 1);
+  assert.ok(res.clips[0].viralScore >= 65);
+  assert.ok(res.clips[0].hookQuote.includes("Why") || res.clips[0].text.includes("Stop"));
+  assert.equal(res.clips[0].remappedWords[0].start >= 0 && res.clips[0].remappedWords[0].start <= 0.5, true);
+  assert.ok(res.clips[0].pipelineCommand.includes("--style hot-mic"));
+});
+
+test("professional-video-director HTML motion renderer generates Style Pack templates and dry-run plans", async () => {
+  const html = buildMotionTemplateHtml({
+    stylePack: "acid-night",
+    aspect: "9:16",
+    title: "SKILVEX Demo",
+    rtl: true,
+  });
+  assert.ok(html.includes('dir="rtl"'));
+  assert.ok(html.includes("Noto Nastaliq Urdu"));
+  assert.ok(html.includes("window.__setTime"));
+  assert.ok(html.includes("#a3e635"));
+
+  const dry = await renderHtmlMotion({
+    htmlPath: "index.html",
+    outPath: "promo.mp4",
+    aspect: "9:16",
+    durationSec: 10,
+    fps: 30,
+    dryRun: true,
+  });
+  assert.equal(dry.ok, true);
+  assert.equal(dry.mode, "dry-run");
+  assert.equal(dry.totalFrames, 300);
 });
 
 test("motion-graphics-expert easing validator rejects layout-thrashing CSS and slow exits", () => {

@@ -3,7 +3,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
-import { installSkills, listAvailableSkills, runDoctor, scaffoldSkill } from "../bin/skilvex-studio.mjs";
+import { installSkills, listAvailableSkills, resolveTargetDir, runDoctor, scaffoldSkill } from "../bin/skilvex-studio.mjs";
 import { validateSkillDirectory } from "../scripts/lib/skill-validator.mjs";
 import { evaluateSkillCoverage } from "./scenario-runner.mjs";
 
@@ -62,4 +62,12 @@ test("CLI create scaffolds a skill that passes validator and scenario coverage",
   } finally {
     fs.rmSync(tmpDir, { recursive: true, force: true });
   }
+});
+
+test("CLI resolves Antigravity project and global skill directories accurately", () => {
+  const projDir = resolveTargetDir({ target: "antigravity", scope: "project", cwd: "/tmp/demo" });
+  assert.equal(projDir, path.join(path.resolve("/tmp/demo"), ".agents", "skills"));
+
+  const globalDir = resolveTargetDir({ target: "antigravity", scope: "global" });
+  assert.equal(globalDir, path.join(os.homedir(), ".gemini", "config", "skills"));
 });

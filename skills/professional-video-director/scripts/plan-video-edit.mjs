@@ -15,6 +15,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { isPivotWord, normalizeWordTimings } from "./generate-kinetic-captions.mjs";
+import { getStylePack, STYLE_PACKS } from "./style-packs.mjs";
 
 const FILLER_WORDS = new Set(["um", "uh", "uhh", "umm", "er", "erm", "ah", "hmm", "like,"]);
 
@@ -23,6 +24,7 @@ export const COLOR_PRESETS = {
   "clean-creator": "eq=contrast=1.06:brightness=0.02:saturation=1.05,unsharp=3:3:0.4:3:3:0.0",
   "warm-editorial": "eq=contrast=1.08:brightness=0.01:saturation=1.03,colorbalance=rs=0.03:gs=0.01:bs=-0.03:rm=0.02:bm=-0.02,unsharp=3:3:0.35:3:3:0.0",
   "moody-contrast": "eq=contrast=1.14:brightness=-0.02:saturation=0.92,colorbalance=rs=-0.02:bs=0.04:rh=0.02:bh=-0.02,unsharp=3:3:0.45:3:3:0.0",
+  ...Object.fromEntries(Object.entries(STYLE_PACKS).map(([id, pack]) => [id, pack.colorFilter])),
 };
 
 export const VOICE_POLISH_CHAIN =
@@ -35,6 +37,10 @@ export const PROCEDURAL_SFX_COMMANDS = {
     'ffmpeg -y -f lavfi -i "sine=frequency=420:duration=0.09:sample_rate=48000" -af "afade=t=in:st=0:d=0.008,afade=t=out:st=0.025:d=0.065,volume=-20dB" "sfx_pop.wav"',
   "hook-hit":
     'ffmpeg -y -f lavfi -i "sine=frequency=95:duration=0.45:sample_rate=48000" -af "afade=t=in:st=0:d=0.01,afade=t=out:st=0.06:d=0.39,lowpass=f=220,volume=-16dB" "sfx_hook_hit.wav"',
+  "ui-click":
+    'ffmpeg -y -f lavfi -i "sine=frequency=1180:duration=0.045:sample_rate=48000" -af "afade=t=in:st=0:d=0.004,afade=t=out:st=0.012:d=0.033,volume=-21dB" "sfx_ui_click.wav"',
+  "cash-hit":
+    'ffmpeg -y -f lavfi -i "sine=frequency=880:duration=0.16:sample_rate=48000" -af "afade=t=in:st=0:d=0.006,afade=t=out:st=0.03:d=0.13,volume=-18dB" "sfx_cash_hit.wav"',
 };
 
 function round3(n) {
@@ -45,22 +51,32 @@ export function buildEditPlan(wordInput, {
   inputFile = "raw.mp4",
   outputFile = "final_edit.mp4",
   musicFile = null,
+  stylePack = null,
   aspect = "9:16",
   sourceWidth = 2160,
   sourceHeight = 3840,
   fps = 30,
   isHdr = false,
-  colorPreset = "none",
-  voicePolish = false,
-  silenceThresholdSec = 0.25,
-  breathPadSec = 0.08,
+  colorPreset,
+  voicePolish,
+  silenceThresholdSec,
+  breathPadSec,
   removeFillers = true,
-  punchInScale = 1.2,
-  punchInEverySec = 5.0,
+  punchInScale,
+  punchInEverySec,
   keywords = [],
 } = {}) {
-  if (!(colorPreset in COLOR_PRESETS)) {
-    throw new Error(`Unknown colorPreset "${colorPreset}". Valid: ${Object.keys(COLOR_PRESETS).join(", ")}`);
+  const pack = stylePack ? getStylePack(stylePack) : null;
+  const effColor = colorPreset ?? (pack ? pack.id : "none");
+  const effVoicePolish = voicePolish ?? (pack ? pack.pacing.voicePolish : false);
+  const effSilence = silenceThresholdSec ?? (pack ? pack.pacing.silenceThresholdSec : 0.25);
+  const effBreathPad = breathPadSec ?? (pack ? pack.pacing.breathPadSec : 0.08);
+  const effPunchScale = punchInScale ?? (pack ? pack.pacing.punchInScale : 1.2);
+  const effPunchEvery = punchInEverySec ?? (pack ? pack.pacing.punchInEverySec : 5.0);
+  const sfxProfile = pack ? pack.sfxProfile : { primary: "soft-pop", transition: "subtle-whoosh", accent: "hook-hit", gainDb: -18 };
+
+  if (!(effColor in COLOR_PRESETS)) {
+    throw new Error(`Unknown colorPreset "${effColor}". Valid: ${Object.keys(COLOR_PRESETS).join(", ")}`);
   }
   const allWords = normalizeWordTimings(wordInput);
   if (allWords.length === 0) {
@@ -87,10 +103,10 @@ export function buildEditPlan(wordInput, {
     return { ok: false, error: "All words were filtered out as fillers." };
   }
 
-  // Build speech keep-segments by collapsing dead air > silenceThresholdSec
+  // Build speech keep-segments by collapsing dead air > effSilence
   const rawSegments = [];
-  let segStart = Math.max(0, cleanWords[0].start - breathPadSec);
-  let segEnd = cleanWords[0].end + breathPadSec;
+  let segStart = Math.max(0, cleanWords[0].start - effBreathPad);
+  let segEnd = cleanWords[0].end + effBreathPad;
   let segWords = [cleanWords[0]];
 
   for (let i = 1; i < cleanWords.length; i++) {
@@ -99,13 +115,13 @@ export function buildEditPlan(wordInput, {
     const gap = curr.start - prev.end;
     const speakerChanged = curr.speaker && prev.speaker && curr.speaker !== prev.speaker;
 
-    if (gap > silenceThresholdSec || speakerChanged) {
+    if (gap > effSilence || speakerChanged) {
       rawSegments.push({ start: round3(segStart), end: round3(segEnd), speaker: prev.speaker ?? null, words: segWords });
-      segStart = Math.max(segEnd - 0.02, curr.start - breathPadSec);
-      segEnd = curr.end + breathPadSec;
+      segStart = Math.max(segEnd - 0.02, curr.start - effBreathPad);
+      segEnd = curr.end + effBreathPad;
       segWords = [curr];
     } else {
-      segEnd = curr.end + breathPadSec;
+      segEnd = curr.end + effBreathPad;
       segWords.push(curr);
     }
   }
@@ -130,7 +146,7 @@ export function buildEditPlan(wordInput, {
 
   // Enforce 4K-to-1080p native pixel safety: cap punch-in so we never exceed crisp crop ceiling
   const maxCrispScale = Math.max(1.0, Math.min(2.0, Math.min(sourceWidth / targetWidth, sourceHeight / targetHeight)));
-  const effectivePunchIn = +Math.min(punchInScale, Math.max(1.15, maxCrispScale)).toFixed(2);
+  const effectivePunchIn = +Math.min(effPunchScale, Math.max(1.15, maxCrispScale)).toFixed(2);
 
   let timelineCursor = 0;
   let lastPunchTime = 0;
@@ -151,14 +167,14 @@ export function buildEditPlan(wordInput, {
     const duration = round3(Math.max(0.05, seg.end - seg.start));
     const prevSpeaker = i > 0 ? rawSegments[i - 1].speaker : null;
     const speakerSwitched = isMultiSpeaker && seg.speaker && prevSpeaker && seg.speaker !== prevSpeaker;
-    const shouldTogglePunch = i > 0 && (speakerSwitched || timelineCursor - lastPunchTime >= punchInEverySec);
+    const shouldTogglePunch = i > 0 && (speakerSwitched || timelineCursor - lastPunchTime >= effPunchEvery);
     if (shouldTogglePunch) {
       zoomed = speakerSwitched ? true : !zoomed;
       lastPunchTime = timelineCursor;
       sfxCues.push({
         timeSec: round3(timelineCursor),
-        type: speakerSwitched ? "soft-pop" : zoomed ? "subtle-whoosh" : "soft-pop",
-        gainDb: -18,
+        type: speakerSwitched ? sfxProfile.primary : zoomed ? sfxProfile.transition : sfxProfile.primary,
+        gainDb: sfxProfile.gainDb,
         reason: speakerSwitched ? `Active speaker switch to ${seg.speaker}` : zoomed ? "Motivated punch-in cut" : "Reset to wide framing",
       });
     }
@@ -198,7 +214,7 @@ export function buildEditPlan(wordInput, {
     timelineCursor += duration;
   }
 
-  const originalDurationSec = round3(allWords[allWords.length - 1].end + breathPadSec);
+  const originalDurationSec = round3(allWords[allWords.length - 1].end + effBreathPad);
   const editedDurationSec = round3(timelineCursor);
   const savedSeconds = round3(Math.max(0, originalDurationSec - editedDurationSec));
   const compressionRatio = originalDurationSec > 0 ? +(editedDurationSec / originalDurationSec).toFixed(2) : 1;
@@ -207,7 +223,7 @@ export function buildEditPlan(wordInput, {
   const tonemapChain = isHdr
     ? "zscale=t=linear:npl=100,format=gbrpf32le,zscale=p=bt709,tonemap=tonemap=hable:desat=0,zscale=t=bt709:m=bt709:r=tv,format=yuv420p"
     : "";
-  const colorChain = COLOR_PRESETS[colorPreset] || "";
+  const colorChain = COLOR_PRESETS[effColor] || "";
 
   const filterParts = [];
   const concatInputs = [];
@@ -232,7 +248,7 @@ export function buildEditPlan(wordInput, {
   }
 
   filterParts.push(`${concatInputs.join("")}concat=n=${keepSegments.length}:v=1:a=1[outv][cat_a]`);
-  if (voicePolish) {
+  if (effVoicePolish) {
     filterParts.push(`[cat_a]${VOICE_POLISH_CHAIN}[outa]`);
   } else {
     filterParts.push(`[cat_a]anull[outa]`);
@@ -301,8 +317,9 @@ export function buildEditPlan(wordInput, {
       removedFillerCount: removedFillers.length,
       multiSpeaker: isMultiSpeaker,
       speakerCount: uniqueSpeakers.length,
-      colorPreset,
-      voicePolish,
+      stylePack: pack ? pack.id : null,
+      colorPreset: effColor,
+      voicePolish: effVoicePolish,
       effectivePunchInScale: effectivePunchIn,
       maxCrispScaleFromSource: +maxCrispScale.toFixed(2),
     },
@@ -324,7 +341,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const args = process.argv.slice(2);
   if (args.length === 0 || args.includes("--help")) {
     console.log(
-      "Usage: node plan-video-edit.mjs --input words.json|subs.srt [--video raw.mp4] [--out final_edit.mp4] [--music bg.mp3] [--aspect 9:16|16:9|4:5] [--color none|clean-creator|warm-editorial|moody-contrast] [--voice-polish] [--src-w 2160] [--src-h 3840] [--fps 30] [--hdr] [--silence 0.25] [--pad 0.08] [--write-plan plan.json] [--write-otio timeline.otio]"
+      "Usage: node plan-video-edit.mjs --input words.json|subs.srt [--style acid-night|copper-luxe|tech-flash|hot-mic|money-motion|mindset-cut|glass-vox|cine-yellow] [--video raw.mp4] [--out final_edit.mp4] [--music bg.mp3] [--aspect 9:16|16:9|4:5] [--color none|clean-creator|warm-editorial|moody-contrast] [--voice-polish] [--src-w 2160] [--src-h 3840] [--fps 30] [--hdr] [--silence 0.25] [--pad 0.08] [--write-plan plan.json] [--write-otio timeline.otio]"
     );
     process.exit(0);
   }
@@ -344,15 +361,16 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     inputFile: getArg("--video") || "raw.mp4",
     outputFile: getArg("--out") || "final_edit.mp4",
     musicFile: getArg("--music") || null,
+    stylePack: getArg("--style") || null,
     aspect: getArg("--aspect") || "9:16",
-    colorPreset: getArg("--color") || "none",
-    voicePolish: args.includes("--voice-polish"),
+    colorPreset: getArg("--color"),
+    voicePolish: args.includes("--voice-polish") ? true : undefined,
     sourceWidth: Number(getArg("--src-w") || 2160),
     sourceHeight: Number(getArg("--src-h") || 3840),
     fps: Number(getArg("--fps") || 30),
     isHdr: args.includes("--hdr"),
-    silenceThresholdSec: Number(getArg("--silence") || 0.25),
-    breathPadSec: Number(getArg("--pad") || 0.08),
+    silenceThresholdSec: getArg("--silence") ? Number(getArg("--silence")) : undefined,
+    breathPadSec: getArg("--pad") ? Number(getArg("--pad")) : undefined,
     keywords: (getArg("--keywords") || "").split(",").map((s) => s.trim()).filter(Boolean),
   });
 
