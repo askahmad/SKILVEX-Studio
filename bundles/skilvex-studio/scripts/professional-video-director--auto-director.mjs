@@ -1,17 +1,17 @@
 #!/usr/bin/env node
 /**
  * Zero-Prompt 20-Year Senior Creative Director Autopilot Engine
- * for professional-video-director (v1.0.0). Zero npm deps, zero network calls.
+ * for professional-video-director (v1.3.0). Zero npm deps, zero network calls.
  *
  * When a user says "edit this video" WITHOUT specifying style, caption font,
  * color grade, aspect ratio, or SFX:
  *  1. Inspects video metadata (orientation, resolution, duration, HDR)
  *  2. Analyzes transcript content, speaker count, cadence & emotional tone
- *  3. Auto-selects the highest-performing Pinterest/2027 Style Pack (out of 11)
- *  4. Auto-selects the best caption engine (CSS3 transparent glass/serif vs ASS)
- *  5. Auto-extracts an opening 0.5s-2.6s hook title badge
- *  6. Optionally executes the complete end-to-end edit (or long-to-short viral
- *     clipping when source duration > 150s and short-form output is requested)
+ *  3. Auto-selects the highest-performing Pinterest/2027 Style Pack (out of 14)
+ *  4. Auto-selects the best caption engine (CSS3 transparent glass/serif/stacked vs ASS)
+ *  5. Auto-extracts an opening 0.5s-2.6s hook title badge & before/after showcase intent
+ *  6. Optionally executes the complete end-to-end edit (plus optional Pinterest Raw-to-Edit
+ *     Before/After showcase or long-to-short viral clipping when source > 150s)
  */
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
@@ -64,6 +64,24 @@ const NICHE_RULES = [
     regex: /\b(?:travel|journey|film|cinema|cinematic|sunset|city|mountains|memories|story|chapter|dream|life|سفر|کہانی|یادیں)\b/gi,
     weight: 2.5,
   },
+  {
+    style: "crimson-noir",
+    rationale: "High-tension warning/problem/contrarian hook detected -> Crimson Noir dark studio grade, [REC] HUD & vivid red italic emphasis",
+    regex: /\b(?:warning|stop doing|biggest mistake|nobody tells you|truth about|broken|nothing breaks|red flag|brutal|scam|exposed|خطرناک|حقیقت|خبردار)\b/gi,
+    weight: 2.9,
+  },
+  {
+    style: "cobalt-studio",
+    rationale: "Creator branding/quality/content strategy hook detected -> Cobalt Studio electric blue glow & 3-tier stacked kinetic hierarchy",
+    regex: /\b(?:personal brand|creator|content|editing|quality over quantity|audience|viral hook|retention|first step|algorithm|کنٹینٹ|ایڈیٹنگ)\b/gi,
+    weight: 2.7,
+  },
+  {
+    style: "amber-authority",
+    rationale: "Experience/coaching/milestone proof detected -> Amber Authority warm golden studio grade & circular glowing stat emblems",
+    regex: /\b(?:years creating|years experience|clients|agency|mentor|coaching|authority|portfolio|results|milestone|تجربہ|کلائنٹس|ایجنسی)\b/gi,
+    weight: 2.8,
+  },
 ];
 
 const PROMPT_STYLE_SIGNALS = [
@@ -107,6 +125,21 @@ const PROMPT_STYLE_SIGNALS = [
     label: "Cinematic / Travel / Film 35mm",
     regex: /\b(?:cinematic|film|movie|travel|vintage|retro|35mm|story|emotional|safar|kahani|vlog)\b|سنیماٹک|سفر|کہانی|فلم/i,
   },
+  {
+    style: "crimson-noir",
+    label: "Crimson Noir / Dark Studio / REC HUD / Red Accent",
+    regex: /\b(?:crimson|noir|dark studio|red accent|rec hud|viewfinder|podcast intro|alert card|horror|exposed|lal|surkh)\b|سرخ|ڈارک سٹوڈیو/i,
+  },
+  {
+    style: "cobalt-studio",
+    label: "Cobalt Studio / Blue Glow / Stacked Creator Edit",
+    regex: /\b(?:cobalt|blue glow|electric blue|nexcut|stacked text|creator edit|personal brand|neela|blue studio)\b|نیلا/i,
+  },
+  {
+    style: "amber-authority",
+    label: "Amber Authority / Warm Golden Studio / Milestone Badge",
+    regex: /\b(?:amber|golden badge|gold glow|warm studio|authority|coaching|agency reel|sunehri|golden)\b|سنہری/i,
+  },
 ];
 
 export function inferIntentFromPrompt(userPrompt = "") {
@@ -127,6 +160,7 @@ export function inferIntentFromPrompt(userPrompt = "") {
       wantsGraphicCards: true,
       wantsSfx: true,
       wantsTrendingCaptions: true,
+      wantsBeforeAfterShowcase: false,
       plainSummary: "Full 7-feature autopilot edit (background noise removal, quality boost, motion cuts/transitions, graphic cards, SFX, trending CSS3 captions, -14 LUFS).",
     };
   }
@@ -177,6 +211,7 @@ export function inferIntentFromPrompt(userPrompt = "") {
   // 5. Language & explicit feature hints
   const wantsUrdu = /\b(?:urdu|nastaliq|pakistan)\b|[\u0600-\u06FF]/i.test(text);
   const noCaptions = /\b(?:no captions|without captions|bina caption)\b/i.test(text);
+  const wantsBeforeAfterShowcase = /\b(?:raw to edit|raw vs edit|before\s*(?:and|&|\/|vs)?\s*after|transformation reel|portfolio showcase|comparison reel|pehle aur baad)\b|پہلے اور بعد/i.test(text);
 
   return {
     workflowMode,
@@ -193,7 +228,8 @@ export function inferIntentFromPrompt(userPrompt = "") {
     wantsGraphicCards: !noCaptions,
     wantsSfx: true,
     wantsTrendingCaptions: !noCaptions,
-    plainSummary: `Understood goal: ${workflowMode}${platform ? ` for ${platform}` : ""} (${inferredAspect || "auto-aspect"})${inferredStyle ? ` in ${inferredStyle} style` : " with transcript-matched style"} + noise removal, quality boost, transitions, graphic cards, SFX & trending captions.`,
+    wantsBeforeAfterShowcase,
+    plainSummary: `Understood goal: ${workflowMode}${platform ? ` for ${platform}` : ""} (${inferredAspect || "auto-aspect"})${inferredStyle ? ` in ${inferredStyle} style` : " with transcript-matched style"}${wantsBeforeAfterShowcase ? " + Pinterest Raw-to-Edit Before/After showcase" : ""} + noise removal, quality boost, transitions, graphic cards, SFX & trending captions.`,
   };
 }
 
@@ -304,6 +340,7 @@ export function autoDirectVideo({
       enhanceVideoQuality: intent.wantsQualityBoost,
       motionCutsAndTransitions: intent.wantsTransitions,
       autoGraphicCards: intent.wantsGraphicCards,
+      beforeAfterShowcase: intent.wantsBeforeAfterShowcase,
       hookTitle,
       clipCount: intent.clipCount,
       targetDurationSec: intent.targetDurationSec,
@@ -386,6 +423,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     ];
     if (transcriptPath) pipeArgs.push("--transcript", path.resolve(transcriptPath));
     if (dir.decision.hookTitle) pipeArgs.push("--hook-title", dir.decision.hookTitle);
+    if (dir.decision.beforeAfterShowcase || args.includes("--before-after")) pipeArgs.push("--before-after");
     const run = spawnSync(process.execPath, pipeArgs, { encoding: "utf8", maxBuffer: 25 * 1024 * 1024 });
     if (run.status !== 0) {
       console.error(run.stderr || run.stdout);

@@ -110,6 +110,7 @@ export function buildPipelineManifest({
   musicPath = null,
   fixesPath = null,
   keywords = [],
+  beforeAfter = false,
   dryRun = false,
 } = {}) {
   const isAutoStyle = String(stylePack || "").trim().toLowerCase() === "auto";
@@ -143,6 +144,7 @@ export function buildPipelineManifest({
     musicPath: musicPath ? path.resolve(musicPath) : null,
     fixesPath: fixesPath ? path.resolve(fixesPath) : null,
     keywords,
+    beforeAfter: Boolean(beforeAfter),
     dryRun,
     outputs: {
       planJson: path.join(absWork, "plan.json"),
@@ -155,6 +157,7 @@ export function buildPipelineManifest({
       masteredMp4: path.join(absWork, "02_master_audio.mp4"),
       mixedMp4: path.join(absWork, "03_music_mixed.mp4"),
       finalMp4: path.join(absWork, "final_captioned.mp4"),
+      beforeAfterMp4: path.join(absWork, "before_after_showcase.mp4"),
       reviewHtml: path.join(absWork, "review.html"),
     },
   };
@@ -562,6 +565,32 @@ export function runVideoPipeline(options) {
   });
   fs.writeFileSync(m.outputs.reviewHtml, html, "utf8");
 
+  // 10. Optional Pinterest Raw-to-Edit Before/After Showcase Reel
+  let beforeAfterResult = null;
+  if (m.beforeAfter) {
+    const scriptDir = path.dirname(fileURLToPath(import.meta.url));
+    const directBa = path.join(scriptDir, "render-before-after.mjs");
+    const baScript = fs.existsSync(directBa)
+      ? directBa
+      : path.join(scriptDir, "professional-video-director--render-before-after.mjs");
+    if (fs.existsSync(baScript)) {
+      const baRun = runChecked(
+        process.execPath,
+        [
+          baScript,
+          "--raw", m.videoPath,
+          "--edited", m.outputs.finalMp4,
+          "--out", m.outputs.beforeAfterMp4,
+          "--style", m.stylePack || "crimson-noir",
+          "--aspect", m.aspect === "16:9" ? "16:9" : "9:16",
+          "--fps", String(src.fps),
+        ],
+        "pinterest raw-to-edit before/after showcase"
+      );
+      try { beforeAfterResult = JSON.parse(baRun.stdout); } catch { beforeAfterResult = { ok: true, outPath: m.outputs.beforeAfterMp4 }; }
+    }
+  }
+
   return {
     ok: probeSummary.ok,
     mode: "executed",
@@ -569,6 +598,7 @@ export function runVideoPipeline(options) {
     captions: { wordCount: caps.wordCount, phraseCount: caps.phraseCount, preset: caps.preset, speakerCount: caps.speakerCount },
     probeSummary,
     loudness: finalLn.ok ? finalLn : null,
+    beforeAfterShowcase: beforeAfterResult,
     outputs: m.outputs,
     framesExtracted: frameEntries.length,
   };
@@ -578,7 +608,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const args = process.argv.slice(2);
   if (args.length === 0 || args.includes("--help")) {
     console.log(
-      `Usage: node run-video-pipeline.mjs --video raw.mp4 [--transcript words.json|subs.srt] [--style ${STYLE_PACK_NAMES.join("|")}] [--caption-engine ass|css] [--work ./edit_work] [--aspect 9:16|16:9|4:5] [--preset bold-punch|...] [--color clean-creator|...] [--fonts-dir ./fonts] [--music bg.mp3] [--fixes fixes.json] [--keywords a,b] [--sfx] [--no-sfx] [--no-voice-polish] [--dry-run]`
+      `Usage: node run-video-pipeline.mjs --video raw.mp4 [--transcript words.json|subs.srt] [--style ${STYLE_PACK_NAMES.join("|")}|auto] [--caption-engine ass|css] [--before-after] [--work ./edit_work] [--aspect 9:16|16:9|4:5] [--preset bold-punch|...] [--color clean-creator|...] [--fonts-dir ./fonts] [--music bg.mp3] [--fixes fixes.json] [--keywords a,b] [--sfx] [--no-sfx] [--no-voice-polish] [--dry-run]`
     );
     process.exit(0);
   }
@@ -611,6 +641,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
       musicPath: getArg("--music") || null,
       fixesPath: getArg("--fixes") || null,
       keywords: (getArg("--keywords") || "").split(",").map((s) => s.trim()).filter(Boolean),
+      beforeAfter: args.includes("--before-after"),
       dryRun: args.includes("--dry-run"),
     });
     console.log(JSON.stringify(result, null, 2));

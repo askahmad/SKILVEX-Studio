@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * 8 Unified One-Command Reel & Promo Style Packs for professional-video-director.
+ * 14 Unified One-Command Reel & Promo Style Packs for professional-video-director.
  * Zero dependencies, zero network calls.
  *
  * Each Style Pack locks together:
@@ -601,6 +601,179 @@ export const STYLE_PACKS = {
       fontHeading: "Segoe UI, Helvetica Neue, sans-serif",
       paperCutout: true,
       mixedSerifPivot: true,
+    },
+  },
+
+  "crimson-noir": {
+    id: "crimson-noir",
+    label: "Crimson Noir",
+    summary: "Pinterest raw-to-edit dark studio look: moody charcoal-crimson grade, [REC] viewfinder HUD, white sans + vivid crimson italic accents & dark frosted alert pills",
+    bestFor: "High-retention podcast intros, dark studio talking heads, warning/problem hooks, raw-to-edit reels",
+    colorFilter:
+      "eq=contrast=1.14:brightness=-0.02:saturation=0.98,colorbalance=rs=0.02:gs=-0.02:bs=-0.01:rh=0.02:bh=-0.01,unsharp=3:3:0.5:3:3:0.0",
+    pacing: {
+      silenceThresholdSec: 0.2,
+      breathPadSec: 0.07,
+      punchInEverySec: 3.2,
+      punchInScale: 1.22,
+      voicePolish: true,
+    },
+    sfxProfile: {
+      primary: "soft-pop",
+      transition: "subtle-whoosh",
+      accent: "hook-hit",
+      gainDb: -17,
+    },
+    caption: {
+      fontName: "Segoe UI Black",
+      fallbackFonts: ["Montserrat Black", "Arial Black", "DejaVu Sans Bold"],
+      fontSize916: 74,
+      fontSize169: 58,
+      bold: 1,
+      italic: 0,
+      uppercase: true,
+      borderStyle: 1,
+      baseAssColor: "&H00FFFFFF",
+      activeAssColor: "&H004444EF", // #EF4444 vivid crimson (BBGGRR)
+      pivotAssColor: "&H004444EF",
+      outlineColor: "&H0009090B",
+      backColor: "&H96000000",
+      outline: 5,
+      shadow: 5,
+      blur: 1.0,
+      maxWords: 3,
+      entranceTags: "\\fscx88\\fscy88\\t(0,65,\\fscx106\\fscy106)\\t(65,115,\\fscx100\\fscy100)",
+      activeWordScale: 115,
+      karaoke: false,
+    },
+    htmlTheme: {
+      bg: "#09070a",
+      surface: "rgba(18, 12, 16, 0.84)",
+      border: "rgba(239, 68, 68, 0.48)",
+      text: "#ffffff",
+      accent: "#ef4444",
+      secondary: "#f87171",
+      fontHeading: "PlusJakartaSans, Segoe UI, sans-serif",
+      mixedSerifPivot: true,
+      stackedHierarchy: true,
+      recHud: true,
+      hudAlertCards: true,
+      halation: true,
+      beforeAfterTheme: "dark-topo",
+    },
+  },
+
+  "cobalt-studio": {
+    id: "cobalt-studio",
+    label: "Cobalt Studio",
+    summary: "Pinterest viral creator blue-glow studio grade with 3-tier stacked kinetic hierarchy (context -> glowing italic emphasis -> punch)",
+    bestFor: "Personal brand reels, creator authority hooks, Nexcut-style raw-to-edit transformations, tech founders",
+    colorFilter:
+      "eq=contrast=1.13:brightness=-0.01:saturation=1.06,colorbalance=rs=-0.04:gs=0.0:bs=0.06:rm=-0.02:bm=0.04:rh=0.02,unsharp=3:3:0.5:3:3:0.0",
+    pacing: {
+      silenceThresholdSec: 0.22,
+      breathPadSec: 0.075,
+      punchInEverySec: 3.6,
+      punchInScale: 1.2,
+      voicePolish: true,
+    },
+    sfxProfile: {
+      primary: "soft-pop",
+      transition: "subtle-whoosh",
+      accent: "hook-hit",
+      gainDb: -18,
+    },
+    caption: {
+      fontName: "Segoe UI Black",
+      fallbackFonts: ["Plus Jakarta Sans", "Montserrat Black", "DejaVu Sans Bold"],
+      fontSize916: 72,
+      fontSize169: 56,
+      bold: 1,
+      italic: 0,
+      uppercase: false,
+      borderStyle: 1,
+      baseAssColor: "&H00FEF8F0", // crisp ice white
+      activeAssColor: "&H00FAA560", // #60A5FA electric cobalt glow (BBGGRR)
+      pivotAssColor: "&H00FEF2E0", // bright ice-blue highlight
+      outlineColor: "&H00140A05",
+      backColor: "&H88000000",
+      outline: 4,
+      shadow: 5,
+      blur: 1.3,
+      maxWords: 3,
+      entranceTags: "\\fscx90\\fscy90\\t(0,70,\\fscx105\\fscy105)\\t(70,120,\\fscx100\\fscy100)",
+      activeWordScale: 116,
+      karaoke: false,
+    },
+    htmlTheme: {
+      bg: "#050918",
+      surface: "rgba(10, 18, 42, 0.80)",
+      border: "rgba(96, 165, 250, 0.44)",
+      text: "#f8fafc",
+      accent: "#60a5fa",
+      secondary: "#c4b5fd",
+      fontHeading: "PlusJakartaSans, Segoe UI, sans-serif",
+      mixedSerifPivot: true,
+      stackedHierarchy: true,
+      halation: true,
+      beforeAfterTheme: "cobalt-glow",
+    },
+  },
+
+  "amber-authority": {
+    id: "amber-authority",
+    label: "Amber Authority",
+    summary: "Pinterest raw-to-edit warm golden studio transformation with deep shadows, alabaster captions & circular glowing golden stat emblems",
+    bestFor: "Coaching & authority reels, client proof showcases, experience milestones, warm studio raw-to-edit transformations",
+    colorFilter:
+      "eq=contrast=1.14:brightness=-0.01:saturation=1.03,colorbalance=rs=0.05:gs=0.02:bs=-0.05:rm=0.04:gm=0.01:bm=-0.04:rh=0.03:bh=-0.02,unsharp=3:3:0.45:3:3:0.0",
+    pacing: {
+      silenceThresholdSec: 0.24,
+      breathPadSec: 0.08,
+      punchInEverySec: 4.0,
+      punchInScale: 1.18,
+      voicePolish: true,
+    },
+    sfxProfile: {
+      primary: "cash-hit",
+      transition: "subtle-whoosh",
+      accent: "hook-hit",
+      gainDb: -18,
+    },
+    caption: {
+      fontName: "Segoe UI Black",
+      fallbackFonts: ["Montserrat Black", "Georgia", "DejaVu Sans Bold"],
+      fontSize916: 70,
+      fontSize169: 56,
+      bold: 1,
+      italic: 0,
+      uppercase: false,
+      borderStyle: 3,
+      baseAssColor: "&H00F4F6F9", // warm alabaster
+      activeAssColor: "&H000B9EF5", // #F59E0B warm studio amber (BBGGRR)
+      pivotAssColor: "&H0015CCFA", // #FACC15 glowing gold
+      outlineColor: "&H2A080C16", // deep warm espresso obsidian pill
+      backColor: "&H88000000",
+      outline: 14,
+      shadow: 0,
+      blur: 0.8,
+      maxWords: 3,
+      entranceTags: "\\fscx92\\fscy92\\t(0,70,\\fscx104\\fscy104)\\t(70,120,\\fscx100\\fscy100)",
+      activeWordScale: 112,
+      karaoke: false,
+    },
+    htmlTheme: {
+      bg: "#0c0905",
+      surface: "rgba(24, 17, 8, 0.84)",
+      border: "rgba(245, 158, 11, 0.48)",
+      text: "#faf5eb",
+      accent: "#f59e0b",
+      secondary: "#facc15",
+      fontHeading: "PlusJakartaSans, Segoe UI, sans-serif",
+      stackedHierarchy: true,
+      circularStatBadge: true,
+      halation: true,
+      beforeAfterTheme: "amber-glow",
     },
   },
 };

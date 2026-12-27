@@ -19,6 +19,7 @@ import { buildMotionTemplateHtml, renderHtmlMotion } from "../skills/professiona
 import { buildFcpxml, buildWaveformCutPlan, parseSilenceDetectLog } from "../skills/professional-video-director/scripts/auto-cut-waveform.mjs";
 import { compileTimelineSpec, generateBeatGrid } from "../skills/professional-video-director/scripts/compose-timeline.mjs";
 import { buildCssCaptionOverlayHtml, burnCssCaptionsOverVideo } from "../skills/professional-video-director/scripts/render-css-captions.mjs";
+import { buildBeforeAfterPlan, buildBeforeAfterShowcaseHtml, renderBeforeAfterVideo, SHOWCASE_THEME_NAMES } from "../skills/professional-video-director/scripts/render-before-after.mjs";
 import { autoDirectVideo, inferIntentFromPrompt } from "../skills/professional-video-director/scripts/auto-director.mjs";
 import { analyzeDiffRisk } from "../skills/code-reviewer/scripts/review-diff-risk.mjs";
 import { lintDockerfile } from "../skills/devops-cloud-architect/scripts/lint-dockerfile.mjs";
@@ -331,14 +332,22 @@ test("professional-video-director one-command pipeline dry-run and word timestam
   assert.equal(styledDry.manifest.mixSfx, true);
 });
 
-test("professional-video-director 11 Style Packs lock color, boxed pill ASS captions, pacing, and Urdu RTL safety", () => {
-  assert.equal(STYLE_PACK_NAMES.length, 11);
+test("professional-video-director 14 Style Packs lock color, boxed pill ASS captions, pacing, and Urdu RTL safety", () => {
+  assert.equal(STYLE_PACK_NAMES.length, 14);
   const acid = getStylePack("/acid-night");
   assert.equal(acid.id, "acid-night");
   assert.equal(acid.caption.borderStyle, 3);
   const lux = getStylePack("quiet-luxury");
   assert.equal(lux.htmlTheme.mixedSerifPivot, true);
   assert.ok(lux.colorFilter.includes("noise=alls=5"));
+  const crimson = getStylePack("/crimson-noir");
+  assert.equal(crimson.htmlTheme.recHud, true);
+  assert.equal(crimson.htmlTheme.hudAlertCards, true);
+  assert.equal(crimson.htmlTheme.stackedHierarchy, true);
+  const cobalt = getStylePack("cobalt-studio");
+  assert.equal(cobalt.htmlTheme.stackedHierarchy, true);
+  const amber = getStylePack("amber-authority");
+  assert.equal(amber.htmlTheme.circularStatBadge, true);
 
   const sample = [
     { word: "Stop", start: 0.0, end: 0.35 },
@@ -592,6 +601,97 @@ test("professional-video-director zero-prompt auto-director selects ideal Style 
   const promoOnly = inferIntentFromPrompt("meri app ka promo bana do mere pass video ni ha");
   assert.equal(promoOnly.workflowMode, "html-motion-promo");
   assert.equal(promoOnly.inferredStyle, "tech-flash");
+
+  // Pinterest Raw-to-Edit before/after showcase & new Style Pack intents
+  const baIntent = inferIntentFromPrompt("raw to edit before after reel bana do crimson dark studio style mein");
+  assert.equal(baIntent.wantsBeforeAfterShowcase, true);
+  assert.equal(baIntent.inferredStyle, "crimson-noir");
+  assert.equal(baIntent.inferredAspect, "9:16");
+
+  const cobaltDir = autoDirectVideo({
+    userPrompt: "cobalt blue glow creator edit reel",
+    sourceWidth: 1080,
+    sourceHeight: 1920,
+  });
+  assert.equal(cobaltDir.decision.stylePack, "cobalt-studio");
+
+  const amberDir = autoDirectVideo({
+    userPrompt: "golden badge warm studio authority reel",
+    sourceWidth: 1080,
+    sourceHeight: 1920,
+  });
+  assert.equal(amberDir.decision.stylePack, "amber-authority");
+});
+
+test("professional-video-director Pinterest raw-to-edit overlays (REC HUD, stacked hierarchy, circular badge) and Before/After showcase engine", async () => {
+  const words = [
+    { word: "I", start: 0.1, end: 0.25 },
+    { word: "left", start: 0.28, end: 0.55 },
+    { word: "$30,000", start: 0.6, end: 1.1 },
+    { word: "behind.", start: 1.15, end: 1.6 },
+    { word: "4-5", start: 3.1, end: 3.6 },
+    { word: "years", start: 3.65, end: 4.1 },
+    { word: "creating.", start: 4.15, end: 4.7 },
+  ];
+
+  const crimsonOv = buildCssCaptionOverlayHtml(words, { stylePack: "crimson-noir", aspect: "9:16" });
+  assert.equal(crimsonOv.ok, true);
+  assert.equal(crimsonOv.recHud, true);
+  assert.equal(crimsonOv.stackedHierarchy, true);
+  assert.equal(crimsonOv.hudAlertCards, true);
+  assert.ok(crimsonOv.html.includes("rec-hud"));
+  assert.ok(crimsonOv.html.includes("alert-hud"));
+  assert.ok(crimsonOv.html.includes("stack-hero"));
+
+  const amberOv = buildCssCaptionOverlayHtml(words, { stylePack: "amber-authority", aspect: "9:16" });
+  assert.equal(amberOv.circularStatBadge, true);
+  assert.ok(amberOv.html.includes("border-radius: 999px"));
+
+  assert.equal(SHOWCASE_THEME_NAMES.length, 4);
+  const htmlRes = buildBeforeAfterShowcaseHtml({
+    stylePack: "crimson-noir",
+    aspect: "9:16",
+    labelBefore: "RAW",
+    labelAfter: "PRO EDIT",
+  });
+  assert.equal(htmlRes.ok, true);
+  assert.equal(htmlRes.theme, "dark-topo");
+  assert.ok(htmlRes.html.includes("TIMELINE"));
+  assert.ok(htmlRes.html.includes("window.__setMode"));
+  assert.ok(htmlRes.html.includes("PRO EDIT"));
+
+  const plan = buildBeforeAfterPlan({
+    rawPath: "raw.mp4",
+    editedPath: "final.mp4",
+    stylePack: "cobalt-studio",
+    audioMode: "switch",
+    durationSec: 12,
+  });
+  assert.equal(plan.ok, true);
+  assert.equal(plan.theme, "cobalt-glow");
+  assert.ok(plan.filterComplex.includes("overlay=48:460"));
+  assert.ok(plan.filterComplex.includes("overlay=444:310"));
+  assert.ok(plan.filterComplex.includes("[a_raw][a_ed]concat=n=2:v=0:a=1[aout]"));
+
+  const dryShowcase = await renderBeforeAfterVideo({
+    rawPath: "raw.mp4",
+    editedPath: "final.mp4",
+    stylePack: "paper-editorial",
+    dryRun: true,
+  });
+  assert.equal(dryShowcase.ok, true);
+  assert.equal(dryShowcase.mode, "dry-run");
+  assert.equal(dryShowcase.theme, "cream-paper");
+
+  const pipeBa = runVideoPipeline({
+    videoPath: "raw.mp4",
+    transcriptPath: "words.json",
+    stylePack: "crimson-noir",
+    beforeAfter: true,
+    dryRun: true,
+  });
+  assert.equal(pipeBa.manifest.beforeAfter, true);
+  assert.ok(pipeBa.manifest.outputs.beforeAfterMp4.endsWith("before_after_showcase.mp4"));
 });
 
 test("motion-graphics-expert easing validator rejects layout-thrashing CSS and slow exits", () => {

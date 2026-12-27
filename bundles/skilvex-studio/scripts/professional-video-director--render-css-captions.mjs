@@ -57,6 +57,8 @@ export function buildCssCaptionOverlayHtml(wordInput, {
   graphicCards = null,
   autoGraphicCards = true,
   showProgressBar = true,
+  recHud = null,
+  stackedHierarchy = null,
   totalDurationSec = null,
 } = {}) {
   const pack = getStylePack(stylePack);
@@ -80,6 +82,10 @@ export function buildCssCaptionOverlayHtml(wordInput, {
   const isCentered = pack.caption.alignment === 5;
   const useMixedSerif = !isRtl && Boolean(th.mixedSerifPivot);
   const useHalation = Boolean(th.halation);
+  const useRecHud = recHud ?? Boolean(th.recHud);
+  const useStackedHierarchy = !isRtl && (stackedHierarchy ?? Boolean(th.stackedHierarchy || pack.id === "money-motion"));
+  const useCircularBadge = Boolean(th.circularStatBadge);
+  const useHudAlertCards = Boolean(th.hudAlertCards);
 
   const pillBg = th.paperCutout
     ? "rgba(250, 247, 242, 0.96)"
@@ -105,6 +111,10 @@ export function buildCssCaptionOverlayHtml(wordInput, {
     dur,
     uppercase,
     isRtl,
+    useStackedHierarchy,
+    useRecHud,
+    useCircularBadge,
+    useHudAlertCards,
     hookTitle: hookTitle ? String(hookTitle).slice(0, 56) : null,
     cards: resolvedCards,
     phrases: phrases.map((p) => ({
@@ -115,6 +125,7 @@ export function buildCssCaptionOverlayHtml(wordInput, {
         start: w.start,
         end: w.end,
         isPivot: w.isPivot,
+        isMetric: /\d|\$|%|€|£/.test(w.word),
       })),
     })),
   });
@@ -124,6 +135,10 @@ export function buildCssCaptionOverlayHtml(wordInput, {
     stylePack: pack.id,
     aspect,
     rtl: isRtl,
+    recHud: useRecHud,
+    stackedHierarchy: useStackedHierarchy,
+    circularStatBadge: useCircularBadge,
+    hudAlertCards: useHudAlertCards,
     width: layout.width,
     height: layout.height,
     wordCount: words.length,
@@ -189,12 +204,58 @@ export function buildCssCaptionOverlayHtml(wordInput, {
     position: absolute;
     top: ${isVertical ? 256 : 56}px;
     left: 50%; transform: translateX(-50%) scale(0.92);
-    padding: ${isRtl ? "14px 32px 20px 32px" : "18px 34px"};
-    border-radius: ${th.paperCutout ? "10px" : "20px"};
-    background: ${pillBg};
-    border: 2px solid ${th.border};
-    box-shadow: ${pillShadow};
-    text-align: center; opacity: 0; min-width: 280px; max-width: ${isVertical ? 820 : 720}px;
+    padding: ${useCircularBadge ? "28px 34px" : isRtl ? "14px 32px 20px 32px" : "18px 34px"};
+    border-radius: ${useCircularBadge ? "999px" : th.paperCutout ? "10px" : "20px"};
+    background: ${useHudAlertCards ? "rgba(18, 10, 12, 0.88)" : pillBg};
+    border: ${useCircularBadge ? `4px solid ${th.accent}` : `2px solid ${th.border}`};
+    box-shadow: ${useCircularBadge ? `0 0 42px ${th.accent}77, inset 0 0 24px ${th.accent}33, 0 18px 46px rgba(0,0,0,0.6)` : pillShadow};
+    text-align: center; opacity: 0; min-width: ${useCircularBadge ? "240px" : "280px"}; max-width: ${isVertical ? 820 : 720}px;
+  }
+  .stat-card.alert-hud {
+    display: flex; align-items: center; gap: 16px; text-align: left;
+    border-radius: 16px; border-color: rgba(239, 68, 68, 0.72);
+    box-shadow: 0 14px 40px rgba(0,0,0,0.6), 0 0 28px rgba(239,68,68,0.32);
+  }
+  .alert-ico {
+    display: ${useHudAlertCards ? "inline-flex" : "none"};
+    align-items: center; justify-content: center;
+    width: 44px; height: 44px; border-radius: 12px; flex-shrink: 0;
+    background: rgba(239, 68, 68, 0.22); color: #ef4444;
+    font-size: 26px; font-weight: 900;
+  }
+  .rec-hud {
+    display: ${useRecHud ? "block" : "none"};
+    position: absolute; inset: ${isVertical ? "232px 44px 468px 44px" : "36px 52px 36px 52px"};
+    pointer-events: none;
+  }
+  .rec-corner { position: absolute; width: 34px; height: 34px; border: 3px solid rgba(255,255,255,0.42); }
+  .rec-tl { top: 0; left: 0; border-right: none; border-bottom: none; }
+  .rec-tr { top: 0; right: 0; border-left: none; border-bottom: none; }
+  .rec-bl { bottom: 0; left: 0; border-right: none; border-top: none; }
+  .rec-br { bottom: 0; right: 0; border-left: none; border-top: none; }
+  .rec-pill {
+    position: absolute; top: 14px; left: 20px;
+    display: inline-flex; align-items: center; gap: 10px;
+    padding: 6px 14px; border-radius: 8px;
+    background: rgba(10, 10, 14, 0.56);
+    color: rgba(255,255,255,0.88); font-size: 20px; font-weight: 800; letter-spacing: 0.14em;
+    font-family: Consolas, monospace;
+  }
+  .rec-dot { width: 12px; height: 12px; border-radius: 50%; background: #ef4444; box-shadow: 0 0 12px #ef4444; }
+  .cap-pill.stacked {
+    flex-direction: column; gap: 6px; padding: 20px 36px;
+    background: ${useHalation ? "rgba(8, 10, 18, 0.42)" : pillBg};
+    border-color: ${useHalation ? "transparent" : th.border};
+    box-shadow: none;
+  }
+  .stack-context { font-size: ${Math.round((aspect === "16:9" ? pack.caption.fontSize169 : pack.caption.fontSize916) * 0.58)}px; font-weight: 700; opacity: 0.90; }
+  .stack-hero {
+    font-size: ${Math.round((aspect === "16:9" ? pack.caption.fontSize169 : pack.caption.fontSize916) * 1.38)}px;
+    font-weight: 900; line-height: 0.98;
+    font-family: ${useMixedSerif ? "Georgia, 'Playfair Display', serif" : th.fontHeading};
+    font-style: ${useMixedSerif ? "italic" : "normal"};
+    color: ${th.accent};
+    text-shadow: 0 0 42px ${th.accent}aa, 0 8px 26px rgba(0,0,0,0.75);
   }
   .stat-metric {
     font-size: ${isVertical ? 64 : 54}px; font-weight: 900; line-height: 1.05;
@@ -231,10 +292,20 @@ export function buildCssCaptionOverlayHtml(wordInput, {
 </head>
 <body>
   <div class="prog-track"><div class="prog-fill" id="prog"></div></div>
+  <div class="rec-hud" id="recHud">
+    <div class="rec-corner rec-tl"></div>
+    <div class="rec-corner rec-tr"></div>
+    <div class="rec-corner rec-bl"></div>
+    <div class="rec-corner rec-br"></div>
+    <div class="rec-pill"><span class="rec-dot" id="recDot"></span><span>REC</span><span id="recTc">00:00</span></div>
+  </div>
   <div class="hook-badge" id="hookBadge"></div>
-  <div class="stat-card" id="statCard">
-    <div class="stat-metric" id="statMetric"></div>
-    <div class="stat-label" id="statLabel"></div>
+  <div class="stat-card${useHudAlertCards ? " alert-hud" : ""}" id="statCard">
+    <div class="alert-ico">!</div>
+    <div>
+      <div class="stat-metric" id="statMetric"></div>
+      <div class="stat-label" id="statLabel"></div>
+    </div>
   </div>
   <div class="cap-wrap"><div class="cap-pill" id="pill"></div></div>
 <script>
@@ -245,10 +316,19 @@ const hookBadge = document.getElementById('hookBadge');
 const statCard = document.getElementById('statCard');
 const statMetric = document.getElementById('statMetric');
 const statLabel = document.getElementById('statLabel');
+const recDot = document.getElementById('recDot');
+const recTc = document.getElementById('recTc');
 
 window.__setTime = function(t) {
   const pct = Math.min(100, Math.max(0, (t / DATA.dur) * 100));
   prog.style.width = pct.toFixed(2) + '%';
+
+  if (DATA.useRecHud && recDot && recTc) {
+    recDot.style.opacity = Math.floor(t * 2) % 2 === 0 ? '1' : '0.32';
+    const mm = String(Math.floor(t / 60)).padStart(2, '0');
+    const ss = String(Math.floor(t % 60)).padStart(2, '0');
+    recTc.textContent = mm + ':' + ss;
+  }
 
   if (DATA.hookTitle && t >= 0.05 && t <= 2.65) {
     const enter = Math.min(1, (t - 0.05) / 0.18);
@@ -294,14 +374,31 @@ window.__setTime = function(t) {
     activeIdx = ph.words.reduce((best, w, i) => (t >= w.start ? i : best), 0);
   }
 
-  pill.innerHTML = ph.words
-    .map((w, i) => {
-      const cls = ['tok'];
-      if (w.isPivot) cls.push('pivot');
-      if (i === activeIdx) cls.push('active');
-      return '<span class="' + cls.join(' ') + '">' + w.word + '</span>';
-    })
-    .join(' ');
+  const heroIdx = DATA.useStackedHierarchy
+    ? ph.words.findIndex((w) => w.isMetric || w.isPivot)
+    : -1;
+
+  if (heroIdx !== -1 && ph.words.length >= 2) {
+    pill.classList.add('stacked');
+    const before = ph.words.slice(0, heroIdx).map((w) => w.word).join(' ');
+    const hero = ph.words[heroIdx].word;
+    const after = ph.words.slice(heroIdx + 1).map((w) => w.word).join(' ');
+    const parts = [];
+    if (before) parts.push('<div class="tok stack-context">' + before + '</div>');
+    parts.push('<div class="tok stack-hero' + (activeIdx === heroIdx ? ' active' : '') + '">' + hero + '</div>');
+    if (after) parts.push('<div class="tok stack-context">' + after + '</div>');
+    pill.innerHTML = parts.join('');
+  } else {
+    pill.classList.remove('stacked');
+    pill.innerHTML = ph.words
+      .map((w, i) => {
+        const cls = ['tok'];
+        if (w.isPivot) cls.push('pivot');
+        if (i === activeIdx) cls.push('active');
+        return '<span class="' + cls.join(' ') + '">' + w.word + '</span>';
+      })
+      .join(' ');
+  }
 };
 </script>
 </body>
@@ -356,6 +453,8 @@ export async function burnCssCaptionsOverVideo({
   keywords = [],
   fixes = {},
   hookTitle = null,
+  recHud = null,
+  stackedHierarchy = null,
   chromePath = null,
   dryRun = false,
 } = {}) {
@@ -381,6 +480,8 @@ export async function burnCssCaptionsOverVideo({
     keywords,
     fixes,
     hookTitle,
+    recHud,
+    stackedHierarchy,
     totalDurationSec: durationSec,
   });
 
@@ -529,6 +630,8 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     keywords: (getArg("--keywords") || "").split(",").map((s) => s.trim()).filter(Boolean),
     fixes,
     hookTitle: getArg("--hook-title") || null,
+    recHud: args.includes("--rec-hud") ? true : args.includes("--no-rec-hud") ? false : null,
+    stackedHierarchy: args.includes("--stacked") ? true : args.includes("--no-stacked") ? false : null,
     dryRun: args.includes("--dry-run"),
   })
     .then((res) => {

@@ -35,7 +35,16 @@ export const VIDEO_QUALITY_ENHANCE_CHAIN =
   "hqdn3d=1.4:1.4:4:4,unsharp=5:5:0.55:3:3:0.0";
 
 export const VIGNETTE_STYLE_PACKS = new Set([
-  "acid-night", "hot-mic", "money-motion", "mindset-cut", "copper-luxe", "cine-yellow", "film-35mm",
+  "acid-night",
+  "hot-mic",
+  "money-motion",
+  "mindset-cut",
+  "copper-luxe",
+  "cine-yellow",
+  "film-35mm",
+  "crimson-noir",
+  "cobalt-studio",
+  "amber-authority",
 ]);
 
 export const PROCEDURAL_SFX_COMMANDS = {
@@ -380,7 +389,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const args = process.argv.slice(2);
   if (args.length === 0 || args.includes("--help")) {
     console.log(
-      "Usage: node plan-video-edit.mjs --input words.json|subs.srt [--style acid-night|copper-luxe|tech-flash|hot-mic|money-motion|mindset-cut|glass-vox|cine-yellow] [--video raw.mp4] [--out final_edit.mp4] [--music bg.mp3] [--aspect 9:16|16:9|4:5] [--color none|clean-creator|warm-editorial|moody-contrast] [--voice-polish] [--src-w 2160] [--src-h 3840] [--fps 30] [--hdr] [--silence 0.25] [--pad 0.08] [--write-plan plan.json] [--write-otio timeline.otio]"
+      `Usage: node plan-video-edit.mjs --input words.json|subs.srt [--style ${Object.keys(STYLE_PACKS).join("|")}] [--video raw.mp4] [--out final_edit.mp4] [--music bg.mp3] [--aspect 9:16|16:9|4:5] [--color none|clean-creator|warm-editorial|moody-contrast] [--voice-polish] [--src-w 2160] [--src-h 3840] [--fps 30] [--hdr] [--silence 0.25] [--pad 0.08] [--write-plan plan.json] [--write-otio timeline.otio] [--write-fcpxml edit.fcpxml]`
     );
     process.exit(0);
   }
