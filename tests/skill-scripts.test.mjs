@@ -12,7 +12,7 @@ import { estimateScriptTiming } from "../skills/professional-video-director/scri
 import { buildKineticCaptions, escapeFfmpegFilterPath } from "../skills/professional-video-director/scripts/generate-kinetic-captions.mjs";
 import { buildEditPlan } from "../skills/professional-video-director/scripts/plan-video-edit.mjs";
 import { selectBestTakes } from "../skills/professional-video-director/scripts/select-best-takes.mjs";
-import { buildLoudnormPass2Filter, buildReviewHtml, evaluateProbeReport, parseLoudnormJson } from "../skills/professional-video-director/scripts/verify-and-review.mjs";
+import { buildLoudnormPass2Filter, buildReviewHtml, checkEnvironment, evaluateProbeReport, parseLoudnormJson } from "../skills/professional-video-director/scripts/verify-and-review.mjs";
 import { remappedWordsForEditedTimeline, runVideoPipeline } from "../skills/professional-video-director/scripts/run-video-pipeline.mjs";
 import { getStylePack, STYLE_PACK_NAMES } from "../skills/professional-video-director/scripts/style-packs.mjs";
 import { extractViralClips } from "../skills/professional-video-director/scripts/extract-viral-clips.mjs";
@@ -333,6 +333,12 @@ test("professional-video-director verifier parses loudnorm JSON, audits ffprobe,
   assert.ok(html.includes("BOTTOM 450px"));
   assert.ok(!html.includes("reel<test>.mp4")); // XSS-escaped
   assert.ok(html.includes("reel&lt;test&gt;.mp4"));
+
+  const env = checkEnvironment();
+  assert.equal(typeof env.hasLocalTranscriber, "boolean");
+  assert.equal(typeof env.ytDlp, "boolean");
+  assert.equal(typeof env.remotionReady, "boolean");
+  assert.equal(typeof env.hyperframesLocalReady, "boolean");
 });
 
 test("professional-video-director one-command pipeline dry-run and word timestamp remapping work cleanly", () => {

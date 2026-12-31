@@ -9,6 +9,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { detectBrowserBinary } from "./professional-video-director--render-html-motion.mjs";
 
 function escapeHtml(str) {
   return String(str)
@@ -28,12 +29,46 @@ function commandExists(bin, args = ["-version"]) {
   }
 }
 
+export function detectPythonWithModule(moduleName) {
+  const candidates =
+    process.platform === "win32"
+      ? [
+          path.join(os.homedir(), "AppData", "Local", "Python", "bin", "python.exe"),
+          "py",
+          "python",
+          "python3",
+        ]
+      : ["python3", "python"];
+
+  for (const bin of candidates) {
+    if (bin.includes(path.sep) && !fs.existsSync(bin)) continue;
+    const args = bin === "py" ? ["-3", "-c", `import ${moduleName}; print('ok')`] : ["-c", `import ${moduleName}; print('ok')`];
+    const probe = commandExists(bin, args);
+    if (probe.installed && probe.detail === "ok") {
+      return { installed: true, pythonBin: bin };
+    }
+  }
+  return { installed: false, pythonBin: null };
+}
+
 export function checkEnvironment() {
   const platform = os.platform();
   const ffmpeg = commandExists("ffmpeg", ["-version"]);
   const ffprobe = commandExists("ffprobe", ["-version"]);
   const whisperx = commandExists("whisperx", ["--help"]);
-  const fasterWhisper = commandExists("python3", ["-c", "import faster_whisper; print('ok')"]);
+  const fasterWhisper = detectPythonWithModule("faster_whisper");
+  const whisperCpp = commandExists("whisper-cli", ["--help"]).installed
+    ? { installed: true, bin: "whisper-cli" }
+    : commandExists("whisper", ["--help"]).installed
+      ? { installed: true, bin: "whisper" }
+      : { installed: false, bin: null };
+  const ytDlpBin = commandExists("yt-dlp", ["--version"]);
+  const ytDlpPy = ytDlpBin.installed ? { installed: true, pythonBin: null } : detectPythonWithModule("yt_dlp");
+  const npxBin =
+    platform === "win32"
+      ? { installed: fs.existsSync(path.join(path.dirname(process.execPath), "npx.cmd")) }
+      : commandExists("npx", ["--version"]);
+  const chromePath = detectBrowserBinary();
   let hasLibass = false;
 
   if (ffmpeg.installed) {
@@ -56,6 +91,16 @@ export function checkEnvironment() {
         ? "brew install ffmpeg"
         : "sudo apt install -y ffmpeg";
 
+  const ytDlpHint =
+    platform === "win32"
+      ? "winget install --id yt-dlp.yt-dlp -e"
+      : platform === "darwin"
+        ? "brew install yt-dlp"
+        : "pip install yt-dlp";
+
+  const hasLocalTranscriber = whisperx.installed || fasterWhisper.installed || whisperCpp.installed;
+  const hasYtDlp = ytDlpBin.installed || ytDlpPy.installed;
+
   return {
     os: platform,
     arch: os.arch(),
@@ -66,10 +111,21 @@ export function checkEnvironment() {
     ffprobe: ffprobe.installed,
     whisperx: whisperx.installed,
     fasterWhisper: fasterWhisper.installed,
+    fasterWhisperPython: fasterWhisper.pythonBin,
+    whisperCpp: whisperCpp.installed,
+    whisperCppBin: whisperCpp.bin,
+    hasLocalTranscriber,
+    ytDlp: hasYtDlp,
+    ytDlpVersion: ytDlpBin.detail || (ytDlpPy.installed ? `python:${ytDlpPy.pythonBin}` : null),
+    remotionReady: npxBin.installed,
+    hyperframesLocalReady: Boolean(chromePath && ffmpeg.installed),
+    chromeBrowser: chromePath,
     readyForAutoRender: ffmpeg.installed && ffprobe.installed && hasLibass,
     installHints: {
       ffmpeg: ffmpeg.installed ? null : installHint,
-      whisperx: whisperx.installed ? null : "pip install whisperx",
+      transcriber: hasLocalTranscriber ? null : "pip install faster-whisper (or pip install whisperx)",
+      ytDlp: hasYtDlp ? null : ytDlpHint,
+      hyperframesLocal: chromePath ? null : "Install Google Chrome, Edge, or Chromium for local HTML/CSS motion & CSS3 caption compositing",
     },
   };
 }

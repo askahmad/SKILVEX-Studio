@@ -246,6 +246,24 @@ export function runVideoPipeline(options) {
       throw new Error(`whisperx completed but expected JSON not found: ${generatedJson}`);
     }
     transcriptInput = JSON.parse(fs.readFileSync(generatedJson, "utf8"));
+  } else if (env.fasterWhisper && env.fasterWhisperPython) {
+    // Auto-transcribe word-level timestamps locally via installed faster-whisper!
+    const fwJson = path.join(m.workDir, "faster_whisper_words.json");
+    const fwPy = [
+      "import json, sys",
+      "from faster_whisper import WhisperModel",
+      "model = WhisperModel('small', device='cpu', compute_type='int8')",
+      "segs, _ = model.transcribe(sys.argv[1], word_timestamps=True, vad_filter=True)",
+      "words = []",
+      "for s in segs:",
+      "  for w in (s.words or []):",
+      "    t = (w.word or '').strip()",
+      "    if t: words.append({'word': t, 'start': round(float(w.start), 3), 'end': round(float(w.end), 3), 'confidence': round(float(getattr(w, 'probability', 0.95)), 3)})",
+      "open(sys.argv[2], 'w', encoding='utf-8').write(json.dumps(words, ensure_ascii=False, indent=2))",
+    ].join("\n");
+    const pyArgs = env.fasterWhisperPython === "py" ? ["-3", "-c", fwPy, m.videoPath, fwJson] : ["-c", fwPy, m.videoPath, fwJson];
+    runChecked(env.fasterWhisperPython, pyArgs, "faster-whisper word-level transcription");
+    transcriptInput = JSON.parse(fs.readFileSync(fwJson, "utf8"));
   } else {
     // Graceful auto-editor fallback: cut dead air via audio waveform silencedetect when no transcript/whisperx exists
     const { totalDurationSec, silences } = detectSilencesWithFfmpeg(m.videoPath);
