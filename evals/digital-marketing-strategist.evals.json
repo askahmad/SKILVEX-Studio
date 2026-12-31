@@ -1,6 +1,6 @@
 {
   "skill": "digital-marketing-strategist",
-  "version": "0.3.0",
+  "version": "0.6.0",
   "scenarios": [
     {
       "id": "DMS-01",
@@ -115,6 +115,34 @@
       ],
       "mustAvoid": [
         "Fabricating keyword search volumes, CPC bids, or guaranteed ad ROAS"
+      ]
+    },
+    {
+      "id": "DMS-05",
+      "title": "Offline Technical SEO, JSON-LD schema, robots.txt, sitemap.xml, and GEO/AEO llms.txt audit",
+      "category": "core-workflow",
+      "platforms": ["claude-code", "gemini-cli", "codex"],
+      "prompt": "Audit our landing page HTML, robots.txt, sitemap.xml, and llms.txt for Technical SEO and GEO/AEO AI-search readiness, validate JSON-LD schema, and flag AI-slop clichés.",
+      "environmentContext": {
+        "hasFilesystem": true,
+        "hasShell": true,
+        "installedSkills": ["digital-marketing-strategist"]
+      },
+      "expectedWorkflowSteps": [
+        "Conversion Copy, CRO & Anti-AI-Slop Humanizer Pass",
+        "Technical SEO, GEO/AEO, Attribution & Experiment Design"
+      ],
+      "requiredReferences": [
+        "references/seo-attribution-and-experiments.md"
+      ],
+      "mustInclude": [
+        "Run scripts/audit-seo-geo.mjs on HTML, robots.txt, sitemap.xml, and llms.txt for SEO + GEO scores",
+        "Check JSON-LD required fields, canonical URLs, heading hierarchy, image alt/dimensions, and AI crawler directives (OAI-SearchBot/PerplexityBot)",
+        "Run auditMarketingCopy() to flag generic AI-slop clichés"
+      ],
+      "mustAvoid": [
+        "Fabricating Google Search Console impressions or live Ahrefs backlink counts",
+        "Accidentally blocking all crawlers with Disallow: /"
       ]
     }
   ]

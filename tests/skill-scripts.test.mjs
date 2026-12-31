@@ -3,6 +3,7 @@ import test from "node:test";
 import { auditPromptTemplate } from "../skills/advanced-prompt-engineer/scripts/audit-prompt.mjs";
 import { estimatePipelineBudget } from "../skills/ai-automation-engineer/scripts/estimate-pipeline-budget.mjs";
 import { analyzeUnitEconomics, auditMarketingCopy, validateUtmParams } from "../skills/digital-marketing-strategist/scripts/funnel-metrics.mjs";
+import { auditHtmlSeoGeo, auditLlmsTxt, auditRobotsTxt, auditSitemapXml } from "../skills/digital-marketing-strategist/scripts/audit-seo-geo.mjs";
 import { lintMigrationSql } from "../skills/fullstack-engineer/scripts/lint-migration.mjs";
 import { analyzeBilingualScript, validateSrtSubtitles, validateUrduTypographyConfig } from "../skills/islamic-cartoon-producer/scripts/check-bilingual-timing.mjs";
 import { checkMotionSpec } from "../skills/motion-graphics-expert/scripts/check-easing.mjs";
@@ -63,6 +64,43 @@ test("digital-marketing-strategist metrics helper computes gross-margin LTV, val
   const crisp = auditMarketingCopy("Cut CI build times by 62% in 10 mins with zero config drift.");
   assert.equal(crisp.clean, true);
   assert.equal(crisp.hasConcreteNumber, true);
+});
+
+test("digital-marketing-strategist offline SEO & GEO/AEO auditor validates HTML, JSON-LD, robots.txt, sitemap.xml, and llms.txt", () => {
+  const badHtml = `<html><head><title>Short</title><link rel="canonical" href="/rel"><script type="application/ld+json">{bad json}</script></head><body><img src="a.png"><h3>Skipped</h3></body></html>`;
+  const badRes = auditHtmlSeoGeo(badHtml);
+  assert.equal(badRes.ok, false);
+  assert.ok(badRes.findings.some((f) => f.rule === "missing-h1"));
+  assert.ok(badRes.findings.some((f) => f.rule === "relative-canonical"));
+  assert.ok(badRes.findings.some((f) => f.rule === "img-missing-alt"));
+  assert.ok(badRes.findings.some((f) => f.rule === "jsonld-invalid-json"));
+
+  const filler = "Deterministic technical SEO and GEO workflows improve crawlability and AI search citations. ".repeat(30);
+  const goodHtml = `<!doctype html><html lang="en"><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>SKILVEX Studio — Production Agent Skills Ecosystem</title><meta name="description" content="Open-source SKILL.md agent skills ecosystem with 13 specialists, offline Node.js engines, and technical SEO + GEO auditing for modern teams."><link rel="canonical" href="https://example.com/skilvex"><meta property="og:title" content="SKILVEX"><meta property="og:description" content="Agent skills"><meta property="og:image" content="https://example.com/og.png"><meta name="twitter:card" content="summary_large_image"><script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"SKILVEX Studio","applicationCategory":"DeveloperApplication"}</script></head><body><h1>SKILVEX Studio Agent Skills</h1><h2>How does SKILVEX cut build times by 62%?</h2><p>${filler}</p><table><tr><th>Metric</th><th>Value</th></tr><tr><td>Tests</td><td>44/44</td></tr></table><img src="hero.png" alt="SKILVEX architecture" width="1200" height="630"></body></html>`;
+  const goodRes = auditHtmlSeoGeo(goodHtml);
+  assert.equal(goodRes.ok, true);
+  assert.ok(goodRes.seoScore >= 95);
+  assert.ok(goodRes.geoScore >= 95);
+  assert.deepEqual(goodRes.summary.jsonLdTypes, ["SoftwareApplication"]);
+
+  const badRobots = auditRobotsTxt("User-agent: *\nDisallow: /\nUser-agent: OAI-SearchBot\nDisallow: /");
+  assert.equal(badRobots.ok, false);
+  assert.ok(badRobots.findings.some((f) => f.rule === "robots-blocks-entire-site"));
+  assert.ok(badRobots.blockedAiBots.includes("OAI-SearchBot"));
+
+  const goodRobots = auditRobotsTxt("User-agent: *\nAllow: /\nSitemap: https://example.com/sitemap.xml");
+  assert.equal(goodRobots.ok, true);
+
+  const badSitemap = auditSitemapXml("<urlset><url><loc>/relative</loc><lastmod>12/31/2026</lastmod></url></urlset>");
+  assert.equal(badSitemap.ok, false);
+  assert.ok(badSitemap.findings.some((f) => f.rule === "sitemap-non-absolute-url"));
+
+  const goodSitemap = auditSitemapXml("<urlset><url><loc>https://example.com/</loc><lastmod>2026-12-31</lastmod></url></urlset>");
+  assert.equal(goodSitemap.ok, true);
+
+  const goodLlms = auditLlmsTxt("# SKILVEX Studio\n> Open-source Agent Skills ecosystem.\n## Docs\n- [Guide](https://example.com/docs): Full guide\n");
+  assert.equal(goodLlms.ok, true);
+  assert.equal(goodLlms.linkCount, 1);
 });
 
 test("professional-video-director script timing helper ignores cues and flags overruns", () => {

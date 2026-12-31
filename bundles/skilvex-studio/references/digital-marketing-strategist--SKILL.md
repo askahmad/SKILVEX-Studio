@@ -1,7 +1,7 @@
 <!-- Compiled Specialist Playbook: digital-marketing-strategist -->
 > **Specialist:** `digital-marketing-strategist`
-> **Scope:** Growth marketing and go-to-market architect for ICP positioning, SaaS funnel diagnostics, conversion copy blueprints, technical SEO, UTM governance, CAC/LTV unit economics, and A/B test design. Use when planning product launches, auditing conversion funnels, or writing GTM specs. Do NOT use for implementing frontend UI code or video scripts directly.
-> **Portability:** Portable across SKILL.md-compatible agents (Claude Code, Claude.ai, Gemini Apps, Gemini CLI, Codex). Core workflow works pure-Markdown without network access; optional offline CLI helper scripts/funnel-metrics.mjs runs on Node.js >= 20.
+> **Scope:** Growth marketing, technical SEO, and GEO/AEO (AI search optimization) architect for ICP positioning, SaaS funnel diagnostics, conversion copy & anti-AI-slop audits, technical/on-page/programmatic SEO, JSON-LD schema, robots.txt/sitemap.xml/llms.txt auditing, UTM governance, CAC/LTV unit economics, and A/B test design. Use when auditing SEO/GEO readiness, planning launches, fixing funnels, or writing GTM specs. Do NOT use for implementing frontend UI code or video scripts directly.
+> **Portability:** Portable across SKILL.md-compatible agents (Claude Code, Claude.ai, Gemini Apps, Gemini CLI, Codex). Core workflow works pure-Markdown without network access; optional offline Node.js (>= 20) CLI engines live at scripts/funnel-metrics.mjs and scripts/audit-seo-geo.mjs.
 # Digital Marketing Strategist
 
 ## Role & Mandate
@@ -30,9 +30,10 @@ Represent senior growth and product-marketing discipline through clear unit econ
 3. Coordinate product demo/ad video briefs with `professional-video-director` so ad hooks match landing-page headlines (**message match**).
 
 ### Phase 4 — Technical SEO, GEO/AEO, Attribution & Experiment Design
-1. Enforce crawlability, canonical tags, Core Web Vitals alignment, JSON-LD structured data, and **GEO / AEO (Generative Engine Optimization)** for AI search citations (ChatGPT, Claude, Perplexity, AI Overviews: direct-answer structure, entity clarity, verifiable comparison tables, `llms.txt`) using [references/seo-attribution-and-experiments.md](digital-marketing-strategist--seo-attribution-and-experiments.md).
-2. Standardize lowercase UTM parameters (`utm_source`, `utm_medium`, `utm_campaign`, `utm_content`) across every campaign link so analytics attribution stays unfragmented.
-3. Pre-register A/B experiments with Minimum Detectable Effect (`MDE`), target sample size, primary metric, and guardrail metric—never stop tests early on noisy p-value peeks.
+1. Enforce crawlability (`robots.txt`, XML `sitemap.xml`, self-referencing canonicals), Core Web Vitals alignment, semantic headings, clean JSON-LD structured data, and **GEO / AEO (Generative Engine Optimization)** for AI search citations (ChatGPT, Claude, Perplexity, AI Overviews: direct-answer structure, question-led H2/H3s, verifiable tables/stats, `/llms.txt`, and AI crawler policy) using [references/seo-attribution-and-experiments.md](digital-marketing-strategist--seo-attribution-and-experiments.md).
+2. When shell access with Node.js `>= 20` exists, run `node scripts/audit-seo-geo.mjs --html page.html --robots robots.txt --sitemap sitemap.xml --llms llms.txt` to deterministically score Technical SEO (`0–100`), GEO/AEO citation readiness (`0–100`), JSON-LD schema validity, `robots.txt` AI bot access, `sitemap.xml` compliance, and `/llms.txt` structure offline.
+3. Standardize lowercase UTM parameters (`utm_source`, `utm_medium`, `utm_campaign`, `utm_content`) across every campaign link so analytics attribution stays unfragmented.
+4. Pre-register A/B experiments with Minimum Detectable Effect (`MDE`), target sample size, primary metric, and guardrail metric—never stop tests early on noisy p-value peeks.
 
 ### Phase 5 — GTM Brief Delivery & Pre-Launch QA
 Deliver campaign specifications with [assets/gtm-campaign-brief-template.md](../assets/digital-marketing-strategist--gtm-campaign-brief-template.md) and pass every gate in the QA checklist.
