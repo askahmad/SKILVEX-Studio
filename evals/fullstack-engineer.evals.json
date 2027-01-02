@@ -1,6 +1,6 @@
 {
   "skill": "fullstack-engineer",
-  "version": "0.1.0",
+  "version": "0.7.0",
   "scenarios": [
     {
       "id": "FSE-01",
@@ -14,9 +14,9 @@
       },
       "expectedWorkflowSteps": [
         "Codebase & Requirement Discovery",
-        "Boundaries & API Contract Design",
-        "Data Modeling, Migrations & Security Hardening",
-        "Implementation, Testing & Observability",
+        "Boundaries, Stack Architecture & API Contracts",
+        "Data Modeling, RLS, Migrations & Security Hardening",
+        "Surgical Implementation, TDD, Playwright E2E & Observability",
         "Verification & Pre-Merge Audit"
       ],
       "requiredReferences": [
@@ -44,7 +44,7 @@
         "hasShell": true
       },
       "expectedWorkflowSteps": [
-        "Data Modeling, Migrations & Security Hardening"
+        "Data Modeling, RLS, Migrations & Security Hardening"
       ],
       "requiredReferences": [
         "references/data-security-and-testing.md",
@@ -96,7 +96,7 @@
         "hasShell": false
       },
       "expectedWorkflowSteps": [
-        "Boundaries & API Contract Design",
+        "Boundaries, Stack Architecture & API Contracts",
         "Verification & Pre-Merge Audit"
       ],
       "requiredReferences": [
@@ -108,6 +108,65 @@
       ],
       "mustAvoid": [
         "Claiming staging database migration succeeded without actually executing it"
+      ]
+    },
+    {
+      "id": "FSE-05",
+      "title": "Next.js App Router Server Actions, Drizzle/Postgres RLS & Playwright E2E",
+      "category": "core-workflow",
+      "platforms": ["claude-code", "gemini-cli", "codex"],
+      "prompt": "Build a multi-tenant Next.js App Router billing settings page with a Server Action to update org billing email, Drizzle Postgres schema with RLS, Better Auth cookie sessions, and a resilient Playwright E2E spec.",
+      "environmentContext": {
+        "hasFilesystem": true,
+        "hasShell": true
+      },
+      "expectedWorkflowSteps": [
+        "Boundaries, Stack Architecture & API Contracts",
+        "Data Modeling, RLS, Migrations & Security Hardening",
+        "Surgical Implementation, TDD, Playwright E2E & Observability",
+        "Verification & Pre-Merge Audit"
+      ],
+      "requiredReferences": [
+        "references/modern-stacks-and-e2e-patterns.md",
+        "references/data-security-and-testing.md"
+      ],
+      "mustInclude": [
+        "Keep page.tsx as a Server Component and isolate only the form in a leaf 'use client' component",
+        "Re-verify Better Auth session + org role and validate inputs with Zod inside the 'use server' Server Action",
+        "Use GENERATED ALWAYS AS IDENTITY or UUIDv7, explicit FK indexes, and Postgres RLS policies",
+        "Write Playwright E2E assertions with getByRole/getByLabel and zero waitForTimeout calls"
+      ],
+      "mustAvoid": [
+        "Storing session tokens in localStorage or placing 'use client' on the root layout/page",
+        "Trusting client-submitted orgId without server-side session membership checks"
+      ]
+    },
+    {
+      "id": "FSE-06",
+      "title": "FastAPI async blocking-I/O & full-stack static audit",
+      "category": "error-recovery",
+      "platforms": ["claude-code", "gemini-cli", "codex"],
+      "prompt": "Audit a slow Python FastAPI async service and TypeScript Next.js frontend that intermittently stalls under concurrency and leaks internal fields.",
+      "environmentContext": {
+        "hasFilesystem": true,
+        "hasShell": true
+      },
+      "expectedWorkflowSteps": [
+        "Codebase & Requirement Discovery",
+        "Verification & Pre-Merge Audit"
+      ],
+      "requiredReferences": [
+        "references/modern-stacks-and-e2e-patterns.md",
+        "references/error-recovery-and-qa.md"
+      ],
+      "mustInclude": [
+        "Run scripts/audit-fullstack-code.mjs to flag blocking sync I/O inside async def routes and missing Pydantic v2 response_model declarations",
+        "Replace requests/time.sleep with httpx.AsyncClient/asyncio.sleep and explicit Pydantic response schemas",
+        "Verify zero stack-trace leaks and zero NEXT_PUBLIC_ secret exposures"
+      ],
+      "mustAvoid": [
+        "Leaving synchronous requests calls inside async def FastAPI handlers",
+        "Returning raw SQLAlchemy ORM models directly to HTTP clients"
       ]
     }
   ]

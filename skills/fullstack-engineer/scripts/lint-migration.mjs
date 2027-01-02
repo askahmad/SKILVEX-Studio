@@ -38,6 +38,18 @@ const MIGRATION_RULES = [
     regex: /\bCREATE\s+(?:UNIQUE\s+)?INDEX\s+(?!CONCURRENTLY\b)/i,
     message: "Prefer CREATE INDEX CONCURRENTLY on live Postgres tables to avoid blocking writes.",
   },
+  {
+    id: "legacy-serial-pk",
+    severity: "warning",
+    regex: /\b(?:SMALL|BIG)?SERIAL\b/i,
+    message: "Prefer SQL-standard GENERATED ALWAYS AS IDENTITY over legacy SERIAL/BIGSERIAL in Postgres and Drizzle.",
+  },
+  {
+    id: "not-null-without-default",
+    severity: "error",
+    regex: /\bALTER\s+TABLE\b[^\n;]*\bADD\s+(?:COLUMN\s+)?[a-z0-9_"]+\s+[^\n;]*\bNOT\s+NULL\b(?![^\n;]*\bDEFAULT\b)/i,
+    message: "ADD COLUMN ... NOT NULL without DEFAULT fails on non-empty tables; add nullable, backfill in batches, then validate NOT NULL constraint.",
+  },
 ];
 
 export function lintMigrationSql(sqlText) {
@@ -70,6 +82,25 @@ export function lintMigrationSql(sqlText) {
       severity: "warning",
       message: "Multi-tenant table created without ENABLE ROW LEVEL SECURITY; enforce RLS policies or explicit server-side tenant scoping.",
     });
+  }
+  // Postgres foreign-key index check (Postgres does not auto-index FK columns)
+  const fkCols = new Set();
+  for (const match of raw.matchAll(/(?:^|[(,])\s*(?!FOREIGN\s+KEY\b|CONSTRAINT\b)([a-z_][a-z0-9_]*)\s+[^,();]+?\bREFERENCES\b/gim)) {
+    fkCols.add(match[1]);
+  }
+  for (const match of raw.matchAll(/\bFOREIGN\s+KEY\s*\(\s*([a-z_][a-z0-9_]*)\s*\)\s*REFERENCES\b/gim)) {
+    fkCols.add(match[1]);
+  }
+  for (const col of fkCols) {
+    const hasIndexForCol = new RegExp(`\\bCREATE\\s+(?:UNIQUE\\s+)?INDEX\\b[^;]*\\(\\s*[^)]*\\b${col}\\b`, "i").test(raw);
+    if (!hasIndexForCol) {
+      findings.push({
+        line: 1,
+        rule: "missing-fk-index",
+        severity: "warning",
+        message: `Foreign-key column '${col}' has no explicit CREATE INDEX; Postgres does not auto-index foreign keys, causing slow joins and deletes.`,
+      });
+    }
   }
   return {
     safe: !findings.some((f) => f.severity === "error"),

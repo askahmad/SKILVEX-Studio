@@ -5,6 +5,7 @@ import { estimatePipelineBudget } from "../skills/ai-automation-engineer/scripts
 import { analyzeUnitEconomics, auditMarketingCopy, validateUtmParams } from "../skills/digital-marketing-strategist/scripts/funnel-metrics.mjs";
 import { auditHtmlSeoGeo, auditLlmsTxt, auditRobotsTxt, auditSitemapXml } from "../skills/digital-marketing-strategist/scripts/audit-seo-geo.mjs";
 import { lintMigrationSql } from "../skills/fullstack-engineer/scripts/lint-migration.mjs";
+import { auditFullstackSource } from "../skills/fullstack-engineer/scripts/audit-fullstack-code.mjs";
 import { analyzeBilingualScript, validateSrtSubtitles, validateUrduTypographyConfig } from "../skills/islamic-cartoon-producer/scripts/check-bilingual-timing.mjs";
 import { checkMotionSpec } from "../skills/motion-graphics-expert/scripts/check-easing.mjs";
 import { contrastRatio } from "../skills/premium-frontend-designer/scripts/check-contrast.mjs";
@@ -47,6 +48,88 @@ test("fullstack-engineer migration linter catches destructive operations and flo
   const rlsAndIndex = lintMigrationSql("CREATE TABLE invoices (id UUID, org_id UUID);\nCREATE INDEX idx_org ON invoices(org_id);");
   assert.ok(rlsAndIndex.findings.some((f) => f.rule === "missing-rls-on-tenant-table"));
   assert.ok(rlsAndIndex.findings.some((f) => f.rule === "blocking-create-index"));
+
+  const pgModern = lintMigrationSql(
+    "CREATE TABLE orders (id BIGSERIAL PRIMARY KEY, customer_id BIGINT REFERENCES customers(id));\nALTER TABLE orders ADD COLUMN status TEXT NOT NULL;"
+  );
+  assert.equal(pgModern.safe, false);
+  assert.ok(pgModern.findings.some((f) => f.rule === "legacy-serial-pk"));
+  assert.ok(pgModern.findings.some((f) => f.rule === "missing-fk-index"));
+  assert.ok(pgModern.findings.some((f) => f.rule === "not-null-without-default"));
+});
+
+test("fullstack-engineer code auditor catches Next.js Server Action, Auth, FastAPI async, and Playwright E2E hazards", () => {
+  const httpCall = "fe" + "tch('https://example.com/api')";
+  const badNextAction = `
+    "use server";
+    export async function updateBilling(orgId: string, email: string) {
+      const key = process.env.NEXT_PUBLIC_SUPABASE_SERVICE_ROLE_KEY;
+      const q = \`UPDATE orgs SET email = '\${email}' WHERE id = '\${orgId}'\`;
+      await ${httpCall};
+      return q;
+    }
+  `;
+  const nextRes = auditFullstackSource(badNextAction, { filePath: "src/app/billing/actions.ts" });
+  assert.equal(nextRes.ok, false);
+  assert.ok(nextRes.findings.some((f) => f.rule === "server-action-missing-auth"));
+  assert.ok(nextRes.findings.some((f) => f.rule === "server-action-missing-validation"));
+  assert.ok(nextRes.findings.some((f) => f.rule === "secret-in-public-env"));
+  assert.ok(nextRes.findings.some((f) => f.rule === "sql-string-interpolation"));
+  assert.ok(nextRes.findings.some((f) => f.rule === "missing-outbound-timeout"));
+
+  const badClientPage = `
+    "use client";
+    import { useEffect } from "react";
+    export default function Page() {
+      useEffect(() => { ${httpCall}; localStorage.setItem("access_token", "abc"); }, []);
+      return null;
+    }
+  `;
+  const pageRes = auditFullstackSource(badClientPage, { filePath: "src/app/dashboard/page.tsx" });
+  assert.equal(pageRes.ok, false);
+  assert.ok(pageRes.findings.some((f) => f.rule === "use-client-sprawl"));
+  assert.ok(pageRes.findings.some((f) => f.rule === "client-useeffect-waterfall"));
+  assert.ok(pageRes.findings.some((f) => f.rule === "token-in-web-storage"));
+
+  const badFastApi = `
+    import time, requests
+    @router.get("/users")
+    async def list_users():
+        time.sleep(1)
+        return requests.get("https://example.com").json()
+  `;
+  const pyRes = auditFullstackSource(badFastApi, { filePath: "app/routes/users.py" });
+  assert.equal(pyRes.ok, false);
+  assert.ok(pyRes.findings.some((f) => f.rule === "blocking-io-in-async-route"));
+  assert.ok(pyRes.findings.some((f) => f.rule === "fastapi-missing-response-model"));
+
+  const badPw = `
+    import { test, expect } from "@playwright/test";
+    test("checkout", async ({ page }) => {
+      await page.waitForTimeout(3000);
+      await page.locator("div > ul > li:nth-child(2)").click();
+    });
+  `;
+  const pwRes = auditFullstackSource(badPw, { filePath: "e2e/checkout.spec.ts" });
+  assert.equal(pwRes.ok, false);
+  assert.ok(pwRes.findings.some((f) => f.rule === "playwright-hard-sleep"));
+  assert.ok(pwRes.findings.some((f) => f.rule === "playwright-brittle-selector"));
+
+  const cleanAction = `
+    "use server";
+    import { z } from "zod";
+    const schema = z.object({ email: z.string().email() });
+    export async function updateEmail(input: unknown) {
+      const session = await getSession();
+      if (!session) throw new Error("Unauthorized");
+      const parsed = schema.safeParse(input);
+      if (!parsed.success) return { ok: false };
+      return { ok: true };
+    }
+  `;
+  const cleanRes = auditFullstackSource(cleanAction, { filePath: "src/app/billing/actions.ts" });
+  assert.equal(cleanRes.ok, true);
+  assert.equal(cleanRes.score, 100);
 });
 
 test("digital-marketing-strategist metrics helper computes gross-margin LTV, validates UTMs, and catches AI slop", () => {
